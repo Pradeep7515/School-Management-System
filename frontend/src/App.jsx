@@ -1,0 +1,99 @@
+import "./App.css";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import School from "./school/School";
+import Dashboard from "./school/components/dashboard/Dashboard";
+import Class from "./school/components/class/class";
+import Examinations from "./school/components/examinations/Examinations";
+import Notice from "./school/components/notice/Notice";
+import Schedule from "./school/components/schedule/Schedule";
+import Students from "./school/components/students/Students";
+import Teachers from "./school/components/teachers/Teachers";
+import Attendance from "./school/components/attendance/Attendance";
+import Subjects from "./school/components/subjects/Subjects";
+import Home from "./client/conponents/home/Home";
+import Client from "./client/Client";
+import Login from "./client/conponents/login/Login";
+import Register from "./client/conponents/register/register";
+import TeacherDetails from "./teacher/components/teacher details/TeacherDetails";
+import ScheduleTeacher from "./teacher/components/schedule/ScheduleTeacher";
+import AttendanceTeacher from "./teacher/components/attendance/AttendanceTeacher";
+import ExaminationsTeacher from "./teacher/components/examinations/ExaminationsTeacher";
+import NoticeTeacher from "./teacher/components/notice/NoticeTeacher";
+import Teacher from "./teacher/Teacher";
+import Student from "./student/Student";
+import StudentDetails from "./student/components/student details/StudentDetails";
+import AttendanceStudent from "./student/components/attendance/AttendanceStudent";
+import ExaminationsStudent from "./student/components/examinations/ExaminationsStudent";
+import NoticeStudent from "./student/components/notice/NoticeStudent";
+import ScheduleStudent from "./student/components/schedule/ScheduleStudent";
+import ProtectedRoute from "./guard/ProtectedRoute.jsx";
+import { AuthProvider } from "./context/AuthContext";
+function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* School */}
+          <Route
+            path="school"
+            element={
+              <ProtectedRoute allowedRoles={["SCHOOL"]}>
+                <School />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="attendance" element={<Attendance />} />
+            <Route path="class" element={<Class />} />
+            <Route path="examinations" element={<Examinations />} />
+            <Route path="notice" element={<Notice />} />
+            <Route path="schedule" element={<Schedule />} />
+            <Route path="students" element={<Students />} />
+            <Route path="teachers" element={<Teachers />} />
+            <Route path="subjects" element={<Subjects />} />
+          </Route>
+
+          {/* Student */}
+          <Route
+            path="student"
+            element={
+              <ProtectedRoute allowedRoles={["STUDENT"]}>
+                <Student />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<StudentDetails />} />
+            <Route path="attendance" element={<AttendanceStudent />} />
+            <Route path="examinations" element={<ExaminationsStudent />} />
+            <Route path="notice" element={<NoticeStudent />} />
+            <Route path="schedule" element={<ScheduleStudent />} />
+          </Route>
+          {/* Teacher */}
+          <Route
+            path="teacher"
+            element={
+              <ProtectedRoute allowedRoles={["TEACHER"]}>
+                <Teacher />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<TeacherDetails />} />
+            <Route path="attendance" element={<AttendanceTeacher />} />
+            <Route path="examinations" element={<ExaminationsTeacher />} />
+            <Route path="notice" element={<NoticeTeacher />} />
+            <Route path="schedule" element={<ScheduleTeacher />} />
+          </Route>
+          {/* Client */}
+          <Route path="/" element={<Client />}>
+            <Route index element={<Home />} />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;
