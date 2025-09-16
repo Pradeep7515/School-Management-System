@@ -207,7 +207,13 @@ export default function Register() {
             </p>
           ) : null}
 
-          <Button type="submit">Submit</Button>
+          <Button
+            sx={{ width: "150px", marginTop: "10px", alignSelf: "center" }}
+            type="submit"
+            variant="contained"
+          >
+            Submit
+          </Button>
         </Box>
       </Box>
     </>

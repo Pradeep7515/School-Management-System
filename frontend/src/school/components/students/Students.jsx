@@ -6,7 +6,10 @@ import Button from "@mui/material/Button";
 import CardMedia from "@mui/material/CardMedia";
 import Typography from "@mui/material/Typography";
 import axios from "axios";
-import { studentSchema } from "../../../yupSchema/studentSchema";
+import {
+  studentEditSchema,
+  studentSchema,
+} from "../../../yupSchema/studentSchema";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
@@ -16,8 +19,12 @@ import { baseApi } from "../../../environment.js";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import CardActionArea from "@mui/material/CardActionArea";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function Students() {
+  const [edit, setEdit] = React.useState(false);
+  const [editId, setEditId] = React.useState(null);
   const [classes, setClasses] = React.useState([]);
   const [file, setFile] = React.useState(null);
   const [imageUrl, setImageUrl] = React.useState(null);
@@ -38,6 +45,45 @@ export default function Students() {
     setImageUrl(null);
   };
 
+  const handleDelete = (id) => {
+    if (confirm("Are you sure you want to delete this student?")) {
+      axios
+        .delete(`${baseApi}/student/delete/${id}`)
+        .then((resp) => {
+          console.log(resp);
+          setMessage(resp.data.message);
+          setMessageType("success");
+        })
+        .catch((err) => {
+          console.log(err);
+          setMessage(err.response.data.message);
+          setMessageType("error");
+        });
+    }
+  };
+
+  const cancelEdit = () => {
+    setEdit(false);
+    setEditId(null);
+    Formik.resetForm();
+    // handleClearFile();
+  };
+
+  const handleEdit = (id) => {
+    setEdit(true);
+    setEditId(id);
+    const filteredStudent = students.filter((x) => x.id === id);
+    console.log("filtered Student", filteredStudent);
+    Formik.setFieldValue("email", filteredStudent[0].email);
+    // Formik.setFieldValue("name", filteredStudent.name);
+    // Formik.setFieldValue("student_class", filteredStudent.student_class._id);
+    // Formik.setFieldValue("age", filteredStudent.age);
+    // Formik.setFieldValue("gender", filteredStudent.gender);
+    // Formik.setFieldValue("guardian", filteredStudent.guardian);
+    // Formik.setFieldValue("guardian_phone", filteredStudent.guardian_phone);
+    // Formik.setFieldValue("password", filteredStudent.password);
+    // Formik.setFieldValue("confirm_password", filteredStudent.confirm_password);
+  };
   const initialValues = {
     email: "",
     name: "",
@@ -51,12 +97,11 @@ export default function Students() {
   };
   const Formik = useFormik({
     initialValues,
-    validationSchema: studentSchema,
+    validationSchema: edit ? studentEditSchema : studentSchema,
     onSubmit: (values) => {
-      if (file) {
-        console.log("register submit values", values);
+      console.log("register submit values", values);
+      if (edit) {
         const fd = new FormData();
-        fd.append("image", file, file.name);
         fd.append("email", values.email);
         fd.append("name", values.name);
         fd.append("student_class", values.student_class);
@@ -64,10 +109,15 @@ export default function Students() {
         fd.append("gender", values.gender);
         fd.append("guardian", values.guardian);
         fd.append("guardian_phone", values.guardian_phone);
-        fd.append("password", values.password);
 
+        if (file) {
+          fd.append("image", file, file.name);
+        }
+        if (values.password) {
+          fd.append("password", values.password);
+        }
         axios
-          .post(`http://localhost:5000/api/student/register`, fd)
+          .patch(`${baseApi}/student/update/${editId}`, fd)
           .then((resp) => {
             console.log("student register response", resp);
             setMessage(resp.data.message);
@@ -76,13 +126,44 @@ export default function Students() {
             handleClearFile();
           })
           .catch((e) => {
-            setMessage("Error creating student", e.response.data.message);
+            const backendMessage = e.response?.data?.message || e.message;
+            setMessage("Error creating student: " + backendMessage);
             setMessageType("error");
-            console.log("Error", e);
+            console.error("Error", e);
           });
       } else {
-        setMessage("Please Add School Image");
-        setMessageType("error");
+        if (file) {
+          console.log("register submit values", values);
+          const fd = new FormData();
+          fd.append("image", file, file.name);
+          fd.append("email", values.email);
+          fd.append("name", values.name);
+          fd.append("student_class", values.student_class);
+          fd.append("age", values.age);
+          fd.append("gender", values.gender);
+          fd.append("guardian", values.guardian);
+          fd.append("guardian_phone", values.guardian_phone);
+          fd.append("password", values.password);
+
+          axios
+            .post(`${baseApi}/student/register`, fd)
+            .then((resp) => {
+              console.log("student register response", resp);
+              setMessage(resp.data.message);
+              setMessageType("success");
+              Formik.resetForm();
+              handleClearFile();
+            })
+            .catch((e) => {
+              const backendMessage = e.response?.data?.message || e.message;
+              setMessage("Error creating student: " + backendMessage);
+              setMessageType("error");
+              console.error("Error", e);
+            });
+        } else {
+          setMessage("Please Add School Image");
+          setMessageType("error");
+        }
       }
     },
   });
@@ -120,27 +201,22 @@ export default function Students() {
 
   const [students, setStudents] = React.useState([]);
 
-  const fetchStudents = async () => {
-    try {
-      const resp = await axios
-        .get(`${baseApi}/student/all`, { params })
-        .then((resp) => {
-          setStudents(resp.data.data);
-          setMessage(resp.data.message);
-          setMessageType("success");
-        })
-        .catch((error) => {
-          setMessage("Error fetching students", error.response.data.message);
-          setMessageType("error");
-          console.log(error);
-        });
-    } catch (error) {
-      console.log(error);
-    }
+  const fetchStudents = () => {
+    axios
+      .get(`${baseApi}/student/all`, { params })
+      .then((resp) => {
+        setStudents(resp.data.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   React.useEffect(() => {
     fetchClasses();
+  }, []);
+
+  React.useEffect(() => {
     fetchStudents();
   }, [message, params]);
 
@@ -178,8 +254,26 @@ export default function Students() {
             margin: "auto",
             background: "#fff",
           }}
+          noValidate
+          autoComplete="off"
           onSubmit={Formik.handleSubmit}
         >
+          {edit ? (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", fontWeight: "400" }}
+            >
+              EditStudent
+            </Typography>
+          ) : (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", fontWeight: "400" }}
+            >
+              Add New Student
+            </Typography>
+          )}
+
           <Typography sx={{ textAlign: "left", fontWeight: "400" }}>
             Add Student Picture
           </Typography>
@@ -347,7 +441,19 @@ export default function Students() {
             </p>
           ) : null}
 
-          <Button type="submit">Submit</Button>
+          <Button type="submit" variant="contained">
+            Submit
+          </Button>
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ width: "120px" }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
         </Box>
 
         <Box
@@ -359,15 +465,22 @@ export default function Students() {
             marginTop: "40px",
           }}
         >
-          <TextField label="Search" onChange={(e) => handleSearch(e)} />
+          <TextField
+            label="Search"
+            value={params.search ? params.search : ""}
+            onChange={(e) => handleSearch(e)}
+          />
 
           <FormControl sx={{ width: "180px", ml: "10px" }}>
             <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
             <Select
-              value={""}
               label="Student Class"
-              onChange={(e) => handleClass(e)}
+              value={params.student_class ? params.student_class : ""}
+              onChange={(e) => {
+                handleClass(e);
+              }}
             >
+              <MenuItem value="">Select class</MenuItem>
               {classes &&
                 classes.map((x) => {
                   return (
@@ -391,7 +504,10 @@ export default function Students() {
           {students &&
             students.map((student) => {
               return (
-                <Card key={student._id} sx={{ maxWidth: 345 }}>
+                <Card
+                  key={student._id}
+                  sx={{ maxWidth: 345, marginRight: "10px" }}
+                >
                   <CardActionArea>
                     <CardMedia
                       component="img"
@@ -436,6 +552,12 @@ export default function Students() {
                       </Typography>
                     </CardContent>
                   </CardActionArea>
+                  <Button onClick={() => handleEdit(student._id)}>
+                    <EditIcon sx={{ marginLeft: "10px" }} />
+                  </Button>
+                  <Button onClick={() => handleDelete(student._id)}>
+                    <DeleteIcon sx={{ color: "red" }} />
+                  </Button>
                 </Card>
               );
             })}

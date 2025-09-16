@@ -17,6 +17,14 @@ const studentSchema = new mongoose.Schema({
     type: mongoose.Schema.ObjectId,
     ref: "Class",
   },
+  // student_class: {
+  //   type: String,
+  //   required: true,
+  // },
+  age: {
+    type: String,
+    required: true,
+  },
   gender: {
     type: String,
     required: true,
@@ -43,6 +51,4 @@ const studentSchema = new mongoose.Schema({
   },
 });
 
-// ✅ Use existing model if already compiled
-module.exports =
-  mongoose.models.Student || mongoose.model("Student", studentSchema);
+module.exports = mongoose.model("Student", studentSchema);
