@@ -72,21 +72,27 @@ export default function Students() {
   const handleEdit = (id) => {
     setEdit(true);
     setEditId(id);
-    const filteredStudent = students.filter((x) => x.id === id);
-    console.log("filtered Student", filteredStudent);
-    Formik.setFieldValue("email", filteredStudent[0].email);
-    // Formik.setFieldValue("name", filteredStudent.name);
-    // Formik.setFieldValue("student_class", filteredStudent.student_class._id);
-    // Formik.setFieldValue("age", filteredStudent.age);
-    // Formik.setFieldValue("gender", filteredStudent.gender);
-    // Formik.setFieldValue("guardian", filteredStudent.guardian);
-    // Formik.setFieldValue("guardian_phone", filteredStudent.guardian_phone);
-    // Formik.setFieldValue("password", filteredStudent.password);
-    // Formik.setFieldValue("confirm_password", filteredStudent.confirm_password);
+
+    const filteredStudent = students.filter((x) => x._id === id); // ✅ use _id
+    if (filteredStudent.length === 0) {
+      console.error("No student found with id", id);
+      return;
+    }
+
+    const student = filteredStudent[0];
+
+    Formik.setFieldValue("email", student.email);
+    Formik.setFieldValue("name", student.name);
+    Formik.setFieldValue("student_class", student.student_class._id);
+    Formik.setFieldValue("age", student.age);
+    Formik.setFieldValue("gender", student.gender);
+    Formik.setFieldValue("guardian", student.guardian);
+    Formik.setFieldValue("guardian_phone", student.guardian_phone);
   };
+
   const initialValues = {
-    email: "",
     name: "",
+    email: "",
     student_class: "",
     age: "",
     gender: "",
@@ -102,8 +108,8 @@ export default function Students() {
       console.log("register submit values", values);
       if (edit) {
         const fd = new FormData();
-        fd.append("email", values.email);
         fd.append("name", values.name);
+        fd.append("email", values.email);
         fd.append("student_class", values.student_class);
         fd.append("age", values.age);
         fd.append("gender", values.gender);
@@ -136,8 +142,8 @@ export default function Students() {
           console.log("register submit values", values);
           const fd = new FormData();
           fd.append("image", file, file.name);
-          fd.append("email", values.email);
           fd.append("name", values.name);
+          fd.append("email", values.email);
           fd.append("student_class", values.student_class);
           fd.append("age", values.age);
           fd.append("gender", values.gender);

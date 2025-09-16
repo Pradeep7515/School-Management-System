@@ -184,22 +184,9 @@ export default function Teachers() {
   };
 
   // fetch class data
-  const fetchClasses = async () => {
-    try {
-      const resp = await axios.get(`${baseApi}/class/all`).then((resp) => {
-        setClasses(resp.data.data);
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  };
+
   const [params, setParams] = React.useState({});
-  const handleClass = (e) => {
-    setParams((prevParams) => ({
-      ...prevParams,
-      teacher_class: e.target.value || "",
-    }));
-  };
+
   const handleSearch = (e) => {
     setParams((prevParams) => ({
       ...prevParams,
@@ -219,10 +206,6 @@ export default function Teachers() {
         console.log(error);
       });
   };
-
-  React.useEffect(() => {
-    fetchClasses();
-  }, []);
 
   React.useEffect(() => {
     fetchteachers();
@@ -438,27 +421,6 @@ export default function Teachers() {
             value={params.search ? params.search : ""}
             onChange={(e) => handleSearch(e)}
           />
-
-          <FormControl sx={{ width: "180px", ml: "10px" }}>
-            <InputLabel id="demo-simple-select-label">teacher Class</InputLabel>
-            <Select
-              label="teacher Class"
-              value={params.teacher_class ? params.teacher_class : ""}
-              onChange={(e) => {
-                handleClass(e);
-              }}
-            >
-              <MenuItem value="">Select class</MenuItem>
-              {classes &&
-                classes.map((x) => {
-                  return (
-                    <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
-                    </MenuItem>
-                  );
-                })}
-            </Select>
-          </FormControl>
         </Box>
         <Box
           component={"div"}
