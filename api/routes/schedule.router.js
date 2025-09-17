@@ -17,7 +17,7 @@ router.get(
   getScheduleWithClass
 );
 router.get("/fetch/:id", authMiddleware(["SCHOOL"]), getScheduleWithId);
-router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateScheduleWithId);
+router.post("/update/:id", authMiddleware(["SCHOOL"]), updateScheduleWithId);
 router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteScheduleWithId);
 
 module.exports = router;

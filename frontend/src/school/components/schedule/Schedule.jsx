@@ -4,10 +4,8 @@ import moment from "moment";
 import { useState } from "react";
 import ScheduleEvent from "./ScheduleEvent";
 import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import { useFormik } from "formik";
 import React from "react";
 import axios from "axios";
 import { baseApi } from "../../../environment";
@@ -28,7 +26,7 @@ export default function Schedule() {
     setMessageType(type);
   };
   const [classes, setClasses] = useState([]);
-  const [selectedClass, setSelectedClass] = useState(null);
+  const [selectedClass, setSelectedClass] = useState("");
   const [newPeriod, setNewPeriod] = useState(false);
   const date = new Date();
 
@@ -62,6 +60,8 @@ export default function Schedule() {
 
   const handleEventClose = () => {
     setNewPeriod(false);
+    setEdit(false);
+    setSelectedEventId("");
   };
   const [edit, setEdit] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState("");
@@ -75,11 +75,10 @@ export default function Schedule() {
   }, []);
 
   useEffect(() => {
-    console.log("selectedClass", selectedClass);
     axios
       .get(`${baseApi}/schedule/fetch-with-class/${selectedClass}`)
       .then((resp) => {
-        console.log(resp.data.data);
+        // console.log(resp.data.data);
         const resData = resp.data.data.map((x) => {
           return {
             id: x._id,

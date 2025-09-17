@@ -56,10 +56,12 @@ module.exports = {
     try {
       const id = req.params.id;
       const schoolId = req.user.schoolId;
-      const schedule = await Schedule.find({
-        school: schoolId,
-        _id: id,
-      }).populate(["teacher", "subject"]);
+      const schedule = (
+        await Schedule.find({
+          school: schoolId,
+          _id: id,
+        })
+      )[0];
 
       res.status(200).json({
         success: true,

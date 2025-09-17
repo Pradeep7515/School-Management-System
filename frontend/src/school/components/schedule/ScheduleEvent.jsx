@@ -86,20 +86,13 @@ export default function ScheduleEvent({
       let date = new Date(values.date);
       let startTime = values.period.split("-")[0];
       let endTime = values.period.split("-")[1];
-      console.log("shedule", {
-        ...values,
-        selectedClass,
-        startTime: new Date(date).setHours(
-          startTime.split(":")[0],
-          startTime.split(":")[1]
-        ),
-        endTime: new Date(date).setHours(
-          endTime.split(":")[0],
-          endTime.split(":")[1]
-        ),
-      });
+      let BACKEND_URL = `${baseApi}/schedule/create`;
+
+      if (edit) {
+        BACKEND_URL = `${baseApi}/schedule/update/${selectedEventId}`;
+      }
       axios
-        .post(`${baseApi}/schedule/create`, {
+        .post(BACKEND_URL, {
           ...values,
           selectedClass,
           startTime: new Date(date).setHours(
@@ -137,6 +130,34 @@ export default function ScheduleEvent({
     fetchData();
   }, []);
 
+  const dateFormat = (date) => {
+    const dateHours = date.getHours();
+    const dateMinutes = date.getMinutes();
+    return `${dateHours}:${dateMinutes < 10 ? "0" : ""}${dateMinutes}`;
+  };
+
+  const handleCancel = () => {
+    handleEventClose();
+    Formik.resetForm();
+  };
+
+  const handleDelete = () => {
+    if (confirm("Are you sure you want to delete this period?")) {
+      axios
+        .delete(`${baseApi}/schedule/delete/${selectedEventId}`)
+        .then((resp) => {
+          console.log(resp);
+          handleMessageNew(resp.data.message, "success");
+          // Formik.resetForm();
+          handleCancel();
+        })
+        .catch((error) => {
+          console.log(error);
+          handleMessageNew("Error deleting period", "error");
+        });
+    }
+  };
+
   useEffect(() => {
     if (selectedEventId) {
       axios
@@ -145,8 +166,11 @@ export default function ScheduleEvent({
           console.log(resp.data.data);
           Formik.setFieldValue("teacher", resp.data.data.teacher);
           Formik.setFieldValue("subject", resp.data.data.subject);
-          Formik.setFieldValue("period", resp.data.data.period);
-          Formik.setFieldValue("date", resp.data.data.date);
+          let start = new Date(resp.data.data.startTime);
+          let end = new Date(resp.data.data.endTime);
+          const finalFormatedTime = dateFormat(start) + "-" + dateFormat(end);
+          Formik.setFieldValue("period", finalFormatedTime);
+          Formik.setFieldValue("date", start);
         })
         .catch((error) => {
           console.log(error);
@@ -272,6 +296,17 @@ export default function ScheduleEvent({
 
         <Button type="submit" variant="contained">
           Submit
+        </Button>
+        <Button
+          type="button"
+          variant="contained"
+          sx={{ backgroundColor: "red", color: "white" }}
+          onClick={handleDelete}
+        >
+          Delete
+        </Button>
+        <Button type="button" variant="outlined" onClick={handleCancel}>
+          Cancel
         </Button>
       </Box>
     </>
