@@ -8,7 +8,6 @@ import Notice from "./school/components/notice/Notice";
 import Schedule from "./school/components/schedule/Schedule";
 import Students from "./school/components/students/Students";
 import Teachers from "./school/components/teachers/Teachers";
-import Attendance from "./school/components/attendance/Attendance";
 import Subjects from "./school/components/subjects/Subjects";
 import Home from "./client/conponents/home/Home";
 import Client from "./client/Client";
@@ -28,6 +27,7 @@ import NoticeStudent from "./student/components/notice/NoticeStudent";
 import ScheduleStudent from "./student/components/schedule/ScheduleStudent";
 import ProtectedRoute from "./guard/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthContext";
+import AttendanceStudentList from "./school/components/attendance/AttendanceStudentList.jsx";
 function App() {
   return (
     <AuthProvider>
@@ -44,7 +44,7 @@ function App() {
           >
             <Route index element={<Dashboard />} />
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="attendance" element={<Attendance />} />
+            <Route path="attendance" element={<AttendanceStudentList />} />
             <Route path="class" element={<Class />} />
             <Route path="examinations" element={<Examinations />} />
             <Route path="notice" element={<Notice />} />

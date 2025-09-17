@@ -6,11 +6,13 @@ const {
   updateCalssWithId,
   deleteClassWithId,
   getAllClasses,
+  getSingleClass,
 } = require("../controllers/class.controller");
 
 const router = express.Router();
 router.post("/create", authMiddleware(["SCHOOL"]), createClass);
 router.get("/all", authMiddleware(["SCHOOL"]), getAllClasses);
+router.get("/single/:id", authMiddleware(["SCHOOL"]), getSingleClass);
 router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateCalssWithId);
 router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteClassWithId);
 

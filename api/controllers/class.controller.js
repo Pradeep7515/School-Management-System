@@ -21,6 +21,27 @@ module.exports = {
     }
   },
 
+  getSingleClass: async (req, res) => {
+    try {
+      const schoolId = req.user.schoolId;
+      const classId = req.params.id;
+      const allClasses = await Class.find({
+        school: schoolId,
+        _id: classId,
+      }).populate("attendee");
+      res.status(200).json({
+        success: true,
+        message: "Success in fetching single class",
+        data: allClasses,
+      });
+    } catch (error) {
+      console.log("Error fetching classes", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal Server Error [Single fetched Classes Data]",
+      });
+    }
+  },
   createClass: async (req, res) => {
     try {
       const newClass = new Class({

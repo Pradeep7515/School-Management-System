@@ -11,6 +11,7 @@ const subjectRouter = require("./routes/subject.router");
 const studentRouter = require("./routes/student.router");
 const teacherRouter = require("./routes/teacher.router");
 const scheduleRouter = require("./routes/schedule.router");
+const attendanceRouter = require("./routes/attendance.router");
 const app = express();
 
 // Middleware
@@ -27,6 +28,7 @@ app.use("/api/subject", subjectRouter);
 app.use("/api/student", studentRouter);
 app.use("/api/teacher", teacherRouter);
 app.use("/api/schedule", scheduleRouter);
+app.use("/api/attendance", attendanceRouter);
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
