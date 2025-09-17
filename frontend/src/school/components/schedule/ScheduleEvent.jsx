@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import TextField from "@mui/material/TextField";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
@@ -17,8 +16,15 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import Typography from "@mui/material/Typography";
+import React from "react";
 
-export default function ScheduleEvent() {
+export default function ScheduleEvent({
+  selectedClass,
+  handleEventClose,
+  handleMessageNew,
+  edit,
+  selectedEventId,
+}) {
   const periods = [
     {
       id: 1,
@@ -40,21 +46,27 @@ export default function ScheduleEvent() {
     },
     {
       id: 4,
-      label: "Period 4 (1:00 PM - 2:00 PM)",
+      label: "Lunch Break(1:00 PM - 2:00 PM)",
       StartTime: "13:00",
       EndTime: "14:00",
     },
     {
       id: 5,
-      label: "Period 5 (2:00 PM - 3:00 PM)",
+      label: "Period 4 (2:00 PM - 3:00 PM)",
       StartTime: "14:00",
       EndTime: "15:00",
     },
     {
       id: 6,
-      label: "Period 6 (3:00 PM - 4:00 PM)",
+      label: "Period 5 (3:00 PM - 4:00 PM)",
       StartTime: "15:00",
       EndTime: "16:00",
+    },
+    {
+      id: 7,
+      label: "Period 6 (4:00 PM - 5:00 PM)",
+      StartTime: "16:00",
+      EndTime: "17:00",
     },
   ];
 
@@ -62,7 +74,6 @@ export default function ScheduleEvent() {
   const [subjects, setSubjects] = useState([]);
 
   const initialValues = {
-    email: "",
     teacher: "",
     subject: "",
     period: "",
@@ -72,7 +83,44 @@ export default function ScheduleEvent() {
     initialValues,
     validationSchema: periodSchema,
     onSubmit: (values) => {
-      console.log(values);
+      let date = new Date(values.date);
+      let startTime = values.period.split("-")[0];
+      let endTime = values.period.split("-")[1];
+      console.log("shedule", {
+        ...values,
+        selectedClass,
+        startTime: new Date(date).setHours(
+          startTime.split(":")[0],
+          startTime.split(":")[1]
+        ),
+        endTime: new Date(date).setHours(
+          endTime.split(":")[0],
+          endTime.split(":")[1]
+        ),
+      });
+      axios
+        .post(`${baseApi}/schedule/create`, {
+          ...values,
+          selectedClass,
+          startTime: new Date(date).setHours(
+            startTime.split(":")[0],
+            startTime.split(":")[1]
+          ),
+          endTime: new Date(date).setHours(
+            endTime.split(":")[0],
+            endTime.split(":")[1]
+          ),
+        })
+        .then((resp) => {
+          console.log(resp);
+          Formik.resetForm();
+          handleEventClose();
+          handleMessageNew(resp.data.message, "success");
+        })
+        .catch((error) => {
+          console.log(error);
+          handleMessageNew("Error adding new period", "error");
+        });
     },
   });
 
@@ -81,9 +129,7 @@ export default function ScheduleEvent() {
       params: {},
     });
     setTeachers(teacherResponse.data.data);
-    const subjectResponse = await axios.get(`${baseApi}/subject/all`, {
-      params: {},
-    });
+    const subjectResponse = await axios.get(`${baseApi}/subject/all`);
     setSubjects(subjectResponse.data.data);
   };
 
@@ -91,6 +137,22 @@ export default function ScheduleEvent() {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (selectedEventId) {
+      axios
+        .get(`${baseApi}/schedule/fetch/${selectedEventId}`)
+        .then((resp) => {
+          console.log(resp.data.data);
+          Formik.setFieldValue("teacher", resp.data.data.teacher);
+          Formik.setFieldValue("subject", resp.data.data.subject);
+          Formik.setFieldValue("period", resp.data.data.period);
+          Formik.setFieldValue("date", resp.data.data.date);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
+  }, [selectedEventId]);
   return (
     <>
       <Box
@@ -108,9 +170,15 @@ export default function ScheduleEvent() {
         autoComplete="off"
         onSubmit={Formik.handleSubmit}
       >
-        <Typography variant="h5" sx={{ textAlign: "center" }}>
-          Add New Period
-        </Typography>
+        {edit ? (
+          <Typography variant="h5" sx={{ textAlign: "center" }}>
+            Edit Period
+          </Typography>
+        ) : (
+          <Typography variant="h5" sx={{ textAlign: "center" }}>
+            Add New Period
+          </Typography>
+        )}
         <FormControl fullWidth>
           <InputLabel>Teachers</InputLabel>
           <Select
@@ -174,8 +242,8 @@ export default function ScheduleEvent() {
             {periods &&
               periods.map((x) => {
                 return (
-                  <MenuItem key={x.id} value={[x.StartTime, x.EndTime]}>
-                    {x.label}
+                  <MenuItem key={x.id} value={`${x.StartTime}-${x.EndTime}`}>
+                    {x.label}{" "}
                   </MenuItem>
                 );
               })}
@@ -192,10 +260,12 @@ export default function ScheduleEvent() {
           <DemoContainer components={["DatePicker"]}>
             <DatePicker
               label="Select Date"
-              onChange={Formik.handleChange}
               onBlur={Formik.handleBlur}
               name="date"
-              value={dayjs(Formik.values.date)}
+              // onChange={Formik.handleChange}
+              // value={dayjs(Formik.values.date)}
+              value={Formik.values.date ? dayjs(Formik.values.date) : null}
+              onChange={(newValue) => Formik.setFieldValue("date", newValue)}
             />
           </DemoContainer>
         </LocalizationProvider>

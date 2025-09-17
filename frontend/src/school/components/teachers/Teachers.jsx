@@ -25,7 +25,6 @@ import DeleteIcon from "@mui/icons-material/Delete";
 export default function Teachers() {
   const [edit, setEdit] = React.useState(false);
   const [editId, setEditId] = React.useState(null);
-  const [classes, setClasses] = React.useState([]);
   const [file, setFile] = React.useState(null);
   const [imageUrl, setImageUrl] = React.useState(null);
   const addImage = (e) => {
