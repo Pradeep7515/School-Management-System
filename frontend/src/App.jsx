@@ -28,6 +28,7 @@ import ScheduleStudent from "./student/components/schedule/ScheduleStudent";
 import ProtectedRoute from "./guard/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthContext";
 import AttendanceStudentList from "./school/components/attendance/AttendanceStudentList.jsx";
+import AttendanceDetails from "./school/components/attendance/AttendanceDetails.jsx";
 function App() {
   return (
     <AuthProvider>
@@ -45,6 +46,7 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="attendance" element={<AttendanceStudentList />} />
+            <Route path="attendance/:id" element={<AttendanceDetails />} />
             <Route path="class" element={<Class />} />
             <Route path="examinations" element={<Examinations />} />
             <Route path="notice" element={<Notice />} />

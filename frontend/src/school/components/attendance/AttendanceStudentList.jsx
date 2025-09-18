@@ -22,6 +22,7 @@ import Paper from "@mui/material/Paper";
 import { styled } from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import Attendee from "./Attendee.jsx";
+import { Link } from "react-router-dom";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: "#fff",
@@ -37,28 +38,16 @@ const Item = styled(Paper)(({ theme }) => ({
 export default function AttendanceStudentList() {
   const [classes, setClasses] = React.useState([]);
 
-  const handleDelete = (id) => {
-    if (confirm("Are you sure you want to delete this student?")) {
-      axios
-        .delete(`${baseApi}/student/delete/${id}`)
-        .then((resp) => {
-          console.log(resp);
-          setMessage(resp.data.message);
-          setMessageType("success");
-        })
-        .catch((err) => {
-          console.log(err);
-          setMessage(err.response.data.message);
-          setMessageType("error");
-        });
-    }
-  };
-
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
 
   const handleMessageClose = () => {
     setMessage("");
+  };
+
+  const handleMessage = (message, type) => {
+    setMessage(message);
+    setMessageType(type);
   };
 
   // fetch class data
@@ -156,23 +145,13 @@ export default function AttendanceStudentList() {
     }
   };
 
-  const fectchClassDetails = async () => {
-    if (selectedClass) {
-      const response = await axios.get(
-        `${baseApi}/class/single/${selectedClass}`
-      );
-      console.log("Singleclass details", response);
-    }
-  };
-
   React.useEffect(() => {
     fetchClasses();
   }, []);
 
   React.useEffect(() => {
     fetchStudents();
-    fectchClassDetails();
-  }, [message, params]);
+  }, [params]);
 
   React.useEffect(() => {
     fetchAttendanceForStudents(students);
@@ -244,7 +223,15 @@ export default function AttendanceStudentList() {
                 </FormControl>
               </Box>
 
-              <Box>{selectedClass && <Attendee classId={selectedClass} />}</Box>
+              <Box>
+                {selectedClass && (
+                  <Attendee
+                    classId={selectedClass}
+                    handleMessage={handleMessage}
+                    message={message}
+                  />
+                )}
+              </Box>
             </Item>
           </Grid>
           <Grid size={{ xs: 6, md: 8 }}>
@@ -287,9 +274,9 @@ export default function AttendanceStudentList() {
                               : "No Data"}
                           </TableCell>
                           <TableCell align="right">
-                            <DeleteIcon
-                              onClick={() => handleDelete(student._id)}
-                            />
+                            <Link to={`/school/attendance/${student._id}`}>
+                              Details
+                            </Link>
                           </TableCell>
                         </TableRow>
                       ))}

@@ -25,7 +25,7 @@ module.exports = {
     try {
       const schoolId = req.user.schoolId;
       const classId = req.params.id;
-      const allClasses = await Class.find({
+      const allClasses = await Class.findOne({
         school: schoolId,
         _id: classId,
       }).populate("attendee");
