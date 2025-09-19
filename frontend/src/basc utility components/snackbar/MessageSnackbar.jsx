@@ -31,7 +31,7 @@ export default function MessageSnackbar({ message, messageType, handleClose }) {
         action={action}
         ContentProps={{
           sx: {
-            background: messageType == "success" ? "red" : "green",
+            background: messageType === "success" ? "red" : "green",
             color: "white",
             fontWeight: "bold",
           },

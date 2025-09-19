@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 dotenv.config();
 
+// Routes
 const schoolRouter = require("./routes/school.router");
 const classRouter = require("./routes/class.router");
 const subjectRouter = require("./routes/subject.router");
@@ -12,6 +13,8 @@ const studentRouter = require("./routes/student.router");
 const teacherRouter = require("./routes/teacher.router");
 const scheduleRouter = require("./routes/schedule.router");
 const attendanceRouter = require("./routes/attendance.router");
+const examinationRouter = require("./routes/examination.router");
+const noticeRouter = require("./routes/notice.router");
 const app = express();
 
 // Middleware
@@ -21,7 +24,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-const PORT = process.env.PORT || 5000;
+// Routes
 app.use("/api/school", schoolRouter);
 app.use("/api/class", classRouter);
 app.use("/api/subject", subjectRouter);
@@ -29,6 +32,11 @@ app.use("/api/student", studentRouter);
 app.use("/api/teacher", teacherRouter);
 app.use("/api/schedule", scheduleRouter);
 app.use("/api/attendance", attendanceRouter);
+app.use("/api/examination", examinationRouter);
+app.use("/api/notice", noticeRouter);
+
+// Server
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
