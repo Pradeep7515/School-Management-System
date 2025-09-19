@@ -12,7 +12,11 @@ const {
 
 const router = express.Router();
 router.post("/register", authMiddleware(["SCHOOL"]), registerStudent);
-router.get("/all", authMiddleware(["SCHOOL"]), getStudentsWithQuery);
+router.get(
+  "/all",
+  authMiddleware(["SCHOOL", "STUDENT", "TEACHER"]),
+  getStudentsWithQuery
+);
 router.post("/login", loginStudent);
 router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateStudent);
 router.get("/fetch-single", authMiddleware(["STUDENT"]), getStudentOwnData);

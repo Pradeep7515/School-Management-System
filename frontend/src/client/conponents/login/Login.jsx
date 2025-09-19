@@ -9,8 +9,13 @@ import MessageSnackbar from "../../../basc utility components/snackbar/MessageSn
 import { loginSchema } from "../../../yupSchema/loginSchema";
 import { AuthContext } from "../../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
 
 export default function Login() {
+  const [role, setRole] = React.useState("student");
   const navigate = useNavigate();
   const { login } = React.useContext(AuthContext);
 
@@ -27,8 +32,16 @@ export default function Login() {
     initialValues,
     validationSchema: loginSchema,
     onSubmit: (values) => {
+      let URL;
+      if (role === "student") {
+        URL = "http://localhost:5000/api/student/login";
+      } else if (role === "teacher") {
+        URL = "http://localhost:5000/api/teacher/login";
+      } else if (role === "school") {
+        URL = "http://localhost:5000/api/school/login";
+      }
       axios
-        .post(`http://localhost:5000/api/school/login`, { ...values })
+        .post(URL, { ...values })
         .then((resp) => {
           const token = resp.headers.get("Authorization");
           if (token) {
@@ -42,7 +55,13 @@ export default function Login() {
           setMessage(resp.data.message);
           setMessageType("success");
           Formik.resetForm();
-          navigate("/school");
+          navigate(
+            role === "school"
+              ? "/school"
+              : role === "student"
+              ? "/student"
+              : "/teacher"
+          );
         })
         .catch((e) => {
           setMessage(e.response.data.message);
@@ -91,6 +110,23 @@ export default function Login() {
           <Typography variant="h2" sx={{ textAlign: "center", margin: "20px" }}>
             Login
           </Typography>
+          <FormControl fullWidth>
+            <InputLabel id="demo-simple-select-label">Role</InputLabel>
+            <Select
+              labelId="demo-simple-select-label"
+              id="demo-simple-select"
+              value={role}
+              label="Role"
+              onChange={(e) => {
+                setRole(e.target.value);
+              }}
+            >
+              <MenuItem value={"student"}>Student</MenuItem>
+              <MenuItem value={"teacher"}>Teacher</MenuItem>
+              <MenuItem value={"school"}>School</MenuItem>
+            </Select>
+          </FormControl>
+
           <TextField
             // helperText="Please enter your name"
             name="email"

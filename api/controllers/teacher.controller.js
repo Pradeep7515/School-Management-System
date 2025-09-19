@@ -181,7 +181,7 @@ module.exports = {
         "-password", // hide password
       ]);
       if (teacher) {
-        res.status(200).json({ success: true, Teacher });
+        res.status(200).json({ success: true, data: teacher });
       } else {
         res.status(404).json({
           success: false,

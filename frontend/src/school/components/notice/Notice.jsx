@@ -219,12 +219,23 @@ export default function Notice() {
             return (
               <Paper key={x._id} sx={{ m: 2, p: 2 }}>
                 <Box component={"div"}>
-                  <Typography variant="h4">Title: {x.title}</Typography>
-                  <Typography variant="h4">Message:{x.message}</Typography>
-                  <Typography variant="h4">Audience: {x.audience}</Typography>
+                  <Typography variant="h4">
+                    <b>Title:</b> {x.title}
+                  </Typography>
+                  <Typography variant="h4">
+                    <b>Message:</b>
+                    {x.message}
+                  </Typography>
+                  <Typography variant="h4">
+                    <b>Audience:</b> {x.audience}
+                  </Typography>
                 </Box>
                 <Box>
-                  <Button onClick={() => handleEdit(x._id, x.title, x.message)}>
+                  <Button
+                    onClick={() => {
+                      handleEdit(x._id, x.title, x.message, x.audience);
+                    }}
+                  >
                     <EditIcon />
                   </Button>
                   <Button

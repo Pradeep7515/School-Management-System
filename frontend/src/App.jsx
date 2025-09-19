@@ -29,6 +29,7 @@ import ProtectedRoute from "./guard/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthContext";
 import AttendanceStudentList from "./school/components/attendance/AttendanceStudentList.jsx";
 import AttendanceDetails from "./school/components/attendance/AttendanceDetails.jsx";
+import LogOut from "./client/conponents/logout/logOut.jsx";
 function App() {
   return (
     <AuthProvider>
@@ -91,6 +92,9 @@ function App() {
             <Route index element={<Home />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
+            <Route path="school/logout" element={<LogOut />} />
+            <Route path="student/logout" element={<LogOut />} />
+            <Route path="teacher/logout" element={<LogOut />} />
           </Route>
         </Routes>
       </BrowserRouter>

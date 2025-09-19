@@ -1,5 +1,204 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { baseApi } from "../../../environment";
+import Paper from "@mui/material/Paper";
+import Box from "@mui/material/Box";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import InputLabel from "@mui/material/InputLabel";
+import Alert from "@mui/material/Alert";
+import CheckIcon from "@mui/icons-material/Check";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Button from "@mui/material/Button";
+import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 
 export default function AttendanceTeacher() {
-  return <div>AttendanceTeacher</div>;
+  const [classes, setClasses] = useState([]);
+  const [selectedClass, setSelectedClass] = useState("");
+  const [message, setMessage] = React.useState("");
+  const [messageType, setMessageType] = React.useState("success");
+  const handleMessageClose = () => {
+    setMessage("");
+  };
+
+  const [attendanceStatus, setAttendanceStatus] = useState([]);
+  const handleAttendance = (studentId, status) => {
+    setAttendanceStatus((prevStatus) => ({
+      ...prevStatus,
+      [studentId]: status,
+    }));
+  };
+
+  const singleStudentAttendance = async (studentId, status) => {
+    try {
+      const response = await axios.post(`${baseApi}/attendance/mark`, {
+        studentId,
+        status,
+        date: new Date(),
+        classId: selectedClass,
+      });
+      console.log(response.data);
+      setMessage(response.data.message);
+      setMessageType("success");
+    } catch (error) {
+      console.log("error -> marking attendance", error);
+      setMessage(error.response?.data?.message || "Error marking attendance");
+      setMessageType("error");
+    }
+  };
+  const handleSubmitAttendance = async () => {
+    try {
+      await Promise.all(
+        students.map((student) =>
+          singleStudentAttendance(student._id, attendanceStatus[student._id])
+        )
+      );
+    } catch (error) {
+      console.log("error -> marking all submit attendance", error);
+    }
+  };
+
+  const fetchAttendeeClass = async () => {
+    try {
+      const response = await axios.get(`${baseApi}/class/attendee`);
+      console.log(response.data);
+      setClasses(response.data.data);
+      if (response.data.data.length > 0) {
+        setSelectedClass(response.data.data[0]._id);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAttendeeClass();
+  }, []);
+
+  const [students, setStudents] = React.useState([]);
+
+  const fetchStudents = () => {
+    axios
+      .get(`${baseApi}/student/all`, {
+        params: { student_class: selectedClass },
+      })
+      .then((resp) => {
+        setStudents(resp.data.data);
+        resp.data.data.forEach((student) => {
+          handleAttendance(student._id, "Present");
+        });
+      })
+      .catch((error) => {
+        console.log("Error fetching students", error);
+      });
+  };
+  useEffect(() => {
+    fetchStudents();
+  }, [selectedClass, message]);
+  return (
+    <>
+      {message && (
+        <MessageSnackbar
+          message={message}
+          messageType={messageType}
+          handleClose={handleMessageClose}
+        />
+      )}
+      {classes.length > 0 ? (
+        <Paper sx={{ mb: "20px" }}>
+          <Box>
+            <Alert icon={<CheckIcon fontSize="inherit" />} severity="success">
+              You are attendee of {classes.length} classes
+            </Alert>
+            <FormControl sx={{ minWidth: "210px", mt: "10px" }}>
+              <InputLabel id="demo-simple-select-label">
+                Student Class
+              </InputLabel>
+              <Select
+                label="Student Class"
+                onChange={(e) => {
+                  setSelectedClass(e.target.value);
+                }}
+                value={selectedClass}
+              >
+                <MenuItem value="">Select class</MenuItem>
+                {classes &&
+                  classes.map((x) => {
+                    return (
+                      <MenuItem key={x.id} value={x._id}>
+                        {x.class_text} ({x.class_num})
+                      </MenuItem>
+                    );
+                  })}
+              </Select>
+            </FormControl>
+          </Box>
+        </Paper>
+      ) : (
+        <Alert icon={<CheckIcon fontSize="inherit" />} severity="error">
+          You are not attendee of any classes.
+        </Alert>
+      )}
+
+      {students.length > 0 ? (
+        <TableContainer component={Paper}>
+          <Table sx={{ minWidth: 650 }} aria-label="simple table">
+            <TableHead>
+              <TableRow>
+                <TableCell align="right">
+                  <b>Name</b>
+                </TableCell>
+                <TableCell align="right">
+                  <b>Action</b>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {students.map((student) => (
+                <TableRow
+                  key={student._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="right" component="th" scope="row">
+                    {student.name}
+                  </TableCell>
+                  <TableCell align="right">
+                    <FormControl sx={{ minWidth: "210px", mt: "10px" }}>
+                      <InputLabel id="demo-simple-select-label">
+                        Attendance
+                      </InputLabel>
+                      <Select
+                        label="Attendance"
+                        onChange={(e) => {
+                          handleAttendance(student._id);
+                        }}
+                        value={attendanceStatus[student._id]}
+                      >
+                        {/* <MenuItem value="">Select class</MenuItem> */}
+                        <MenuItem value="Present">Present</MenuItem>
+                        <MenuItem value="Absent">Absent</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Button variant="contained" onClick={handleSubmitAttendance}>
+            Take Attendance
+          </Button>
+        </TableContainer>
+      ) : (
+        <Alert icon={<CheckIcon fontSize="inherit" />} severity="error">
+          No students found in this class.
+        </Alert>
+      )}
+    </>
+  );
 }

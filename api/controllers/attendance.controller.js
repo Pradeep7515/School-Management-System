@@ -17,6 +17,7 @@ module.exports = {
         .status(201)
         .json({ message: "Attendance marked successfully", newAttendance });
     } catch (error) {
+      console.log("error -> marking attendance", error);
       res.status(500).json({ message: "Error marking attendance", error });
     }
   },

@@ -13,7 +13,7 @@ const router = express.Router();
 router.post("/create", authMiddleware(["SCHOOL"]), createSchedule);
 router.get(
   "/fetch-with-class/:id",
-  authMiddleware(["SCHOOL"]),
+  authMiddleware(["SCHOOL", "TEACHER"]),
   getScheduleWithClass
 );
 router.get("/fetch/:id", authMiddleware(["SCHOOL"]), getScheduleWithId);

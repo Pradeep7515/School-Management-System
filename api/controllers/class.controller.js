@@ -42,6 +42,29 @@ module.exports = {
       });
     }
   },
+
+  getAttendeeClass: async (req, res) => {
+    try {
+      const schoolId = req.user.schoolId;
+      const attendeeId = req.user.id;
+      const Classes = await Class.find({
+        school: schoolId,
+        attendee: attendeeId,
+      }).populate("attendee");
+      res.status(200).json({
+        success: true,
+        message: "Success in fetching attendee class",
+        data: Classes,
+      });
+    } catch (error) {
+      console.log("Error fetching classes", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal Server Error [Attendee fetched Classes Data]",
+      });
+    }
+  },
+
   createClass: async (req, res) => {
     try {
       const newClass = new Class({
