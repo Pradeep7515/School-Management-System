@@ -11,15 +11,17 @@ import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import AdbIcon from "@mui/icons-material/Adb";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../../../context/AuthContext";
 
 // const pages = ["Products", "Pricing", "Blog"];
-const pages = [
-  { link: "/", component: "Home" },
-  { link: "/login", component: "Login" },
-  { link: "/register", component: "Register" },
-];
 
 function Navbar() {
+  const { user, authenticated } = React.useContext(AuthContext);
+  const [pages, setPages] = React.useState([
+    { link: "/", component: "Home" },
+    { link: "/login", component: "Login" },
+    { link: "/register", component: "Register" },
+  ]);
   const [anchorElNav, setAnchorElNav] = React.useState(null);
 
   const handleOpenNavMenu = (event) => {
@@ -40,6 +42,16 @@ function Navbar() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
+
+  React.useEffect(() => {
+    if (authenticated) {
+      setPages([
+        { link: "/", component: "Home" },
+        { link: "/logout", component: "Logout" },
+        { link: `/${user.role.toLowerCase()}`, component: "Dashboard" },
+      ]);
+    }
+  }, [authenticated]);
 
   return (
     <AppBar position="static">

@@ -26,13 +26,21 @@ import ExaminationsStudent from "./student/components/examinations/ExaminationsS
 import NoticeStudent from "./student/components/notice/NoticeStudent";
 import ScheduleStudent from "./student/components/schedule/ScheduleStudent";
 import ProtectedRoute from "./guard/ProtectedRoute.jsx";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthContext, AuthProvider } from "./context/AuthContext";
 import AttendanceStudentList from "./school/components/attendance/AttendanceStudentList.jsx";
 import AttendanceDetails from "./school/components/attendance/AttendanceDetails.jsx";
 import LogOut from "./client/conponents/logout/logOut.jsx";
+import DraggableButton from "./basc utility components/draggable/DraggableButton.jsx";
+import { ThemeProvider } from "@emotion/react";
+import { useContext } from "react";
+import lightTheme from "./basc utility components/light theme/lightTheme.js";
+import darkTheme from "./basc utility components/dark theme/darkTheme.js";
 function App() {
+  const { dark } = useContext(AuthContext);
+
   return (
-    <AuthProvider>
+    <ThemeProvider theme={dark ? darkTheme : lightTheme}>
+      <DraggableButton />
       <BrowserRouter>
         <Routes>
           {/* School */}
@@ -98,7 +106,7 @@ function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-    </AuthProvider>
+    </ThemeProvider>
   );
 }
 

@@ -281,9 +281,11 @@ module.exports = {
       const student = await Student.findOne({
         _id: id,
         school: schoolId,
-      }).select([
-        "-password", // hide password
-      ]);
+      })
+        .select([
+          "-password", // hide password
+        ])
+        .populate("student_class");
       if (student) {
         res.status(200).json({ success: true, student });
       } else {

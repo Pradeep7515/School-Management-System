@@ -36,6 +36,7 @@ module.exports = {
   },
 
   checkAttendance: async (req, res) => {
+    // console.log("req.params", req.params);
     try {
       //   const { studentId, classId, date } = req.params;
       const today = moment().startOf("day");

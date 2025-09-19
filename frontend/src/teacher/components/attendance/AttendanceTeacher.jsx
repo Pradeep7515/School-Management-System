@@ -43,13 +43,9 @@ export default function AttendanceTeacher() {
         date: new Date(),
         classId: selectedClass,
       });
-      console.log(response.data);
-      setMessage(response.data.message);
-      setMessageType("success");
+      // console.log(response.data);
     } catch (error) {
       console.log("error -> marking attendance", error);
-      setMessage(error.response?.data?.message || "Error marking attendance");
-      setMessageType("error");
     }
   };
   const handleSubmitAttendance = async () => {
@@ -59,8 +55,12 @@ export default function AttendanceTeacher() {
           singleStudentAttendance(student._id, attendanceStatus[student._id])
         )
       );
+      setMessage("Attendance Submited succes sfully");
+      setMessageType("success");
     } catch (error) {
       console.log("error -> marking all submit attendance", error);
+      setMessage(error.response?.data?.message || "Error marking attendance");
+      setMessageType("error");
     }
   };
 
@@ -80,27 +80,37 @@ export default function AttendanceTeacher() {
   useEffect(() => {
     fetchAttendeeClass();
   }, []);
+  const [attendanceChecked, setattendanceChecked] = useState(false);
 
   const [students, setStudents] = React.useState([]);
 
-  const fetchStudents = () => {
-    axios
-      .get(`${baseApi}/student/all`, {
-        params: { student_class: selectedClass },
-      })
-      .then((resp) => {
-        setStudents(resp.data.data);
-        resp.data.data.forEach((student) => {
-          handleAttendance(student._id, "Present");
+  const checkAttendanceAndFetchStudents = async () => {
+    try {
+      if (selectedClass) {
+        const responseStudent = await axios.get(`${baseApi}/student/all`, {
+          params: { student_class: selectedClass },
         });
-      })
-      .catch((error) => {
-        console.log("Error fetching students", error);
-      });
+        const responseCheck = await axios.get(
+          `${baseApi}/attendance/check/${selectedClass}`
+        );
+        console.log("Check attendance", responseCheck.data);
+        if (!responseCheck.data.attendanceTaken) {
+          setStudents(responseStudent.data.data);
+          responseStudent.data.data.forEach((student) => {
+            handleAttendance(student._id, "Present");
+          });
+        } else {
+          setattendanceChecked(true);
+        }
+      }
+    } catch (error) {
+      console.log("error -> checking attendance", error);
+    }
   };
+
   useEffect(() => {
-    fetchStudents();
-  }, [selectedClass, message]);
+    checkAttendanceAndFetchStudents();
+  }, [selectedClass, message, attendanceChecked]);
   return (
     <>
       {message && (
@@ -124,6 +134,7 @@ export default function AttendanceTeacher() {
                 label="Student Class"
                 onChange={(e) => {
                   setSelectedClass(e.target.value);
+                  setattendanceChecked(false);
                 }}
                 value={selectedClass}
               >
@@ -196,7 +207,9 @@ export default function AttendanceTeacher() {
         </TableContainer>
       ) : (
         <Alert icon={<CheckIcon fontSize="inherit" />} severity="error">
-          No students found in this class.
+          {attendanceChecked
+            ? "Attendance already taken for this class."
+            : "No students found in this class."}
         </Alert>
       )}
     </>

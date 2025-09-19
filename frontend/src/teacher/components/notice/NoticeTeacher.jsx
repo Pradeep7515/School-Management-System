@@ -35,14 +35,14 @@ export default function NoticeTeacher() {
             return (
               <Paper key={x._id} sx={{ m: 2, p: 2 }}>
                 <Box component={"div"}>
-                  <Typography variant="h4">
+                  <Typography variant="h6">
                     <b>Title:</b> {x.title}
                   </Typography>
-                  <Typography variant="h4">
+                  <Typography variant="h6">
                     <b>Message:</b>
                     {x.message}
                   </Typography>
-                  <Typography variant="h4">
+                  <Typography variant="h6">
                     <b>Audience:</b> {x.audience}
                   </Typography>
                 </Box>
