@@ -25,7 +25,7 @@ export default function Gallery() {
     axios
       .get(`http://localhost:5000/api/school/all`)
       .then((resp) => {
-        console.log("school", resp);
+        // console.log("school", resp);
         setSchools(resp.data.data);
       })
       .catch((e) => {

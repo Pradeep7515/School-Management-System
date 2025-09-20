@@ -46,7 +46,7 @@ function Navbar() {
   React.useEffect(() => {
     if (authenticated) {
       setPages([
-        { link: "/", component: "Home" },
+        // { link: "/", component: "Home" },
         { link: "/logout", component: "Logout" },
         { link: `/${user.role.toLowerCase()}`, component: "Dashboard" },
       ]);
@@ -131,22 +131,48 @@ function Navbar() {
               textDecoration: "none",
             }}
           >
-            LOGO
+            SCHOOL MANAGEMENT SYSTEM
           </Typography>
 
           {/* Desktop Menu */}
+          {/* Desktop Menu - Left Side (Home, Login, Register) */}
           <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
-            {pages.map((page, i) => (
-              <Button
-                key={i}
-                onClick={() => {
-                  handleCloseNavMenu(page.link);
-                }}
-                sx={{ my: 2, color: "white", display: "block" }}
-              >
-                {page.component}
-              </Button>
-            ))}
+            {pages
+              .filter(
+                (page) =>
+                  page.component !== "Logout" && page.component !== "Dashboard"
+              )
+              .map((page, i) => (
+                <Button
+                  key={i}
+                  onClick={() => {
+                    handleCloseNavMenu(page.link);
+                  }}
+                  sx={{ my: 2, color: "white", display: "block" }}
+                >
+                  {page.component}
+                </Button>
+              ))}
+          </Box>
+
+          {/* Desktop Menu - Right Side (Logout, Dashboard) */}
+          <Box sx={{ display: { xs: "none", md: "flex" } }}>
+            {pages
+              .filter(
+                (page) =>
+                  page.component === "Logout" || page.component === "Dashboard"
+              )
+              .map((page, i) => (
+                <Button
+                  key={i}
+                  onClick={() => {
+                    handleCloseNavMenu(page.link);
+                  }}
+                  sx={{ my: 2, color: "white", display: "block" }}
+                >
+                  {page.component}
+                </Button>
+              ))}
           </Box>
         </Toolbar>
       </Container>

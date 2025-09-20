@@ -1,73 +1,51 @@
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import moment from "moment";
-import { useState } from "react";
-import ScheduleEvent from "./ScheduleEvent";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import React from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { baseApi } from "../../../environment";
-import Typography from "@mui/material/Typography";
+import {
+  Button,
+  ButtonGroup,
+  Box,
+  Select,
+  MenuItem,
+  Typography,
+} from "@mui/material";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
-import { useEffect } from "react";
+import ScheduleEvent from "./ScheduleEvent";
 
 const localizer = momentLocalizer(moment);
 
 export default function Schedule() {
-  const [message, setMessage] = React.useState("");
-  const [messageType, setMessageType] = React.useState("success");
-  const handleMessageClose = () => {
-    setMessage("");
-  };
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+  const [classes, setClasses] = useState([]);
+  const [selectedClass, setSelectedClass] = useState("");
+  const [events, setEvents] = useState([]);
+  const [newPeriod, setNewPeriod] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState("");
+
+  // Calendar state
+  const [date, setDate] = useState(new Date());
+  const [view, setView] = useState("week");
+
+  const handleMessageClose = () => setMessage("");
   const handleMessageNew = (msg, type) => {
     setMessage(msg);
     setMessageType(type);
   };
-  const [classes, setClasses] = useState([]);
-  const [selectedClass, setSelectedClass] = useState("");
-  const [newPeriod, setNewPeriod] = useState(false);
-  const date = new Date();
 
-  const myEventsList = [
-    {
-      id: 1,
-      title: "Subject:History, Teacher:Hamid",
-      start: new Date(date.setHours(11, 30)),
-      end: new Date(date.setHours(12, 30)),
-    },
-    // {
-    //   id: 2,
-    //   title: "Subject:Math, Teacher:Ali",
-    //   start: new Date(date.setHours(12, 30)),
-    //   end: new Date(date.setHours(13, 30)),
-    // },
-  ];
-  const [events, setEvents] = useState(myEventsList);
-
-  // fetch class data
+  // Fetch classes from API
   const fetchClasses = async () => {
     try {
-      const resp = await axios.get(`${baseApi}/class/all`).then((resp) => {
-        setClasses(resp.data.data);
-        setSelectedClass(resp.data.data[0]._id || "");
-      });
+      const resp = await axios.get(`${baseApi}/class/all`);
+      setClasses(resp.data.data);
+      setSelectedClass(resp.data.data[0]?._id || "");
     } catch (error) {
       console.log(error);
     }
-  };
-
-  const handleEventClose = () => {
-    setNewPeriod(false);
-    setEdit(false);
-    setSelectedEventId("");
-  };
-  const [edit, setEdit] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState("");
-  const handleSelectEvent = (e) => {
-    setEdit(true);
-    setSelectedEventId(e.id);
   };
 
   useEffect(() => {
@@ -75,27 +53,53 @@ export default function Schedule() {
   }, []);
 
   useEffect(() => {
+    if (!selectedClass) return;
     axios
       .get(`${baseApi}/schedule/fetch-with-class/${selectedClass}`)
       .then((resp) => {
-        // console.log(resp.data.data);
-        const resData = resp.data.data.map((x) => {
-          return {
-            id: x._id,
-            title: `Subject:${x.subject.subject_name}, Teacher:${x.teacher.name}`,
-            start: new Date(x.startTime),
-            end: new Date(x.endTime),
-          };
-        });
+        const resData = resp.data.data.map((x) => ({
+          id: x._id,
+          title: `Subject:${x.subject.subject_name}, Teacher:${x.teacher.name}`,
+          start: new Date(x.startTime),
+          end: new Date(x.endTime),
+        }));
         setEvents(resData);
       })
-      .catch((error) => {
-        console.log(error);
-      });
+      .catch((error) => console.log(error));
   }, [selectedClass, message]);
+
+  const handleEventClose = () => {
+    setNewPeriod(false);
+    setEdit(false);
+    setSelectedEventId("");
+  };
+
+  const handleSelectEvent = (e) => {
+    setEdit(true);
+    setSelectedEventId(e.id);
+  };
+
+  // Generate calendar title based on view
+  const getCalendarTitle = () => {
+    switch (view) {
+      case "day":
+        return moment(date).format("dddd, MMMM D, YYYY");
+      case "week":
+        const startOfWeek = moment(date).startOf("week").format("MMM D");
+        const endOfWeek = moment(date).endOf("week").format("MMM D, YYYY");
+        return `${startOfWeek} - ${endOfWeek}`;
+      case "month":
+        return moment(date).format("MMMM YYYY");
+      case "agenda":
+        return "Agenda View";
+      default:
+        return "";
+    }
+  };
 
   return (
     <>
+      {/* Snackbar */}
       {message && (
         <MessageSnackbar
           message={message}
@@ -103,28 +107,32 @@ export default function Schedule() {
           handleClose={handleMessageClose}
         />
       )}
-      <h1>Schedule</h1>
 
-      <FormControl sx={{ width: "180px", ml: "10px" }}>
-        <Typography>Class</Typography>
+      {/* Page Title */}
+      <Typography variant="h4" gutterBottom>
+        Schedule
+      </Typography>
+
+      {/* Class Selector & Add Period */}
+      <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+        <Typography sx={{ mr: 2 }}>Class</Typography>
         <Select
           value={selectedClass}
-          onChange={(e) => {
-            setSelectedClass(e.target.value);
-          }}
+          onChange={(e) => setSelectedClass(e.target.value)}
+          sx={{ width: "180px", mr: 2 }}
         >
-          {classes &&
-            classes.map((x) => {
-              return (
-                <MenuItem key={x._id} value={x._id}>
-                  {x.class_text}
-                  {/* ({x.class_num}) */}
-                </MenuItem>
-              );
-            })}
+          {classes.map((x) => (
+            <MenuItem key={x._id} value={x._id}>
+              {x.class_text}
+            </MenuItem>
+          ))}
         </Select>
-      </FormControl>
-      <button onClick={() => setNewPeriod(true)}>Add New Period</button>
+        <Button variant="contained" onClick={() => setNewPeriod(true)}>
+          Add New Period
+        </Button>
+      </Box>
+
+      {/* Schedule Event Modal */}
       {(newPeriod || edit) && (
         <ScheduleEvent
           selectedClass={selectedClass}
@@ -134,24 +142,67 @@ export default function Schedule() {
           selectedEventId={selectedEventId}
         />
       )}
-      <div>
-        <Calendar
-          localizer={localizer}
-          events={events}
-          defaultView="week"
-          views={["day", "week", "month", "agenda"]}
-          step={30}
-          timeslots={1}
-          min={new Date(1970, 1, 1, 10, 0, 0)}
-          startAccessor="start"
-          endAccessor="end"
-          onSelectEvent={handleSelectEvent}
-          max={new Date(1970, 1, 1, 17, 0, 0)}
-          defaultDate={new Date()}
-          showMultiDayTimes
-          style={{ height: "100vh", width: "100%" }}
-        />
-      </div>
+
+      {/* Custom Toolbar */}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
+        {/* Left: Navigation Buttons */}
+        <ButtonGroup variant="outlined">
+          <Button
+            onClick={() => setDate(moment(date).subtract(1, view).toDate())}
+          >
+            Back
+          </Button>
+          <Button onClick={() => setDate(new Date())}>Today</Button>
+          <Button onClick={() => setDate(moment(date).add(1, view).toDate())}>
+            Next
+          </Button>
+        </ButtonGroup>
+
+        {/* Center: Title */}
+        <Typography variant="h6" sx={{ textAlign: "center" }}>
+          {getCalendarTitle()}
+        </Typography>
+
+        {/* Right: View Selector */}
+        <Select
+          value={view}
+          onChange={(e) => setView(e.target.value)}
+          sx={{ ml: 2 }}
+        >
+          <MenuItem value="day">Day</MenuItem>
+          <MenuItem value="week">Week</MenuItem>
+          <MenuItem value="month">Month</MenuItem>
+          <MenuItem value="agenda">Agenda</MenuItem>
+        </Select>
+      </Box>
+
+      {/* Calendar */}
+      <Calendar
+        localizer={localizer}
+        events={events}
+        date={date}
+        view={view}
+        onNavigate={(newDate) => setDate(newDate)}
+        onView={(newView) => setView(newView)}
+        views={["day", "week", "month", "agenda"]}
+        step={30}
+        timeslots={1}
+        min={new Date(1970, 1, 1, 10, 0, 0)}
+        max={new Date(1970, 1, 1, 17, 0, 0)}
+        startAccessor="start"
+        endAccessor="end"
+        onSelectEvent={handleSelectEvent}
+        showMultiDayTimes
+        toolbar={false} // hide default react-big-calendar toolbar
+        style={{ height: "80vh", width: "100%" }}
+      />
     </>
   );
 }

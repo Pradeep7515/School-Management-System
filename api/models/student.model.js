@@ -17,10 +17,6 @@ const studentSchema = new mongoose.Schema({
     type: mongoose.Schema.ObjectId,
     ref: "Class",
   },
-  // student_class: {
-  //   type: String,
-  //   required: true,
-  // },
   age: {
     type: String,
     required: true,

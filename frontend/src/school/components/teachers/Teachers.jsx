@@ -68,18 +68,6 @@ export default function Teachers() {
     // handleClearFile();
   };
 
-  // const handleEdit = (id) => {
-  //   setEdit(true);
-  //   setEditId(id);
-  //   const filteredteacher = teachers.filter((x) => x.id === id);
-  //   console.log("filtered teacher", filteredteacher);
-  //   Formik.setFieldValue("email", filteredteacher[0].email);
-  //   Formik.setFieldValue("name", filteredteacher[0].name);
-  //   Formik.setFieldValue("age", filteredteacher[0].age);
-  //   Formik.setFieldValue("gender", filteredteacher[0].gender);
-  //   Formik.setFieldValue("qualification", filteredteacher[0].qualification);
-  // };
-
   const handleEdit = (id) => {
     setEdit(true);
     setEditId(id);

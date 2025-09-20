@@ -4,7 +4,7 @@ let lightTheme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#197602",
+      main: "#0d74db",
     },
     secondary: {
       main: "#FF4001",
@@ -38,11 +38,11 @@ let lightTheme = createTheme({
             borderColor: "#CCCCCC",
           },
           "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
-            borderColor: "#197602",
+            borderColor: "#0d74db",
           },
           "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
             {
-              borderColor: "#197602",
+              borderColor: "#0d74db",
             },
         },
       },
@@ -52,7 +52,7 @@ let lightTheme = createTheme({
         root: {
           color: "#666666",
           "&.Mui-focused": {
-            color: "#197602",
+            color: "#0d74db",
           },
         },
       },

@@ -9,7 +9,7 @@ export const studentSchema = yup.object({
   student_class: yup.string().required("Student class is required"),
   age: yup.string().required("Age is required"),
   gender: yup.string().required("Gender is required"),
-  guardian_name: yup
+  guardian: yup
     .string()
     .min(3, "Guardian name must be at least 3 characters long")
     .required("Guardian name is required"),
@@ -40,7 +40,7 @@ export const studentEditSchema = yup.object({
   student_class: yup.string().required("Student class is required"),
   age: yup.string().required("Age is required"),
   gender: yup.string().required("Gender is required"),
-  guardian_name: yup
+  guardian: yup
     .string()
     .min(3, "Guardian name must be at least 3 characters long")
     .required("Guardian name is required"),

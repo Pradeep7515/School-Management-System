@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { AuthContext } from "../../context/AuthContext";
@@ -6,7 +6,14 @@ import { AuthContext } from "../../context/AuthContext";
 export default function DraggableButton() {
   const { dark, modeChange } = useContext(AuthContext);
 
-  const [position, setPosition] = useState({ x: 100, y: 100 });
+  const BUTTON_SIZE = 40; // adjust based on your design
+  const MARGIN = 20;
+
+  // start at top-right
+  const [position, setPosition] = useState({
+    x: window.innerWidth - BUTTON_SIZE - MARGIN,
+    y: MARGIN,
+  });
   const [dragging, setDragging] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
@@ -18,15 +25,27 @@ export default function DraggableButton() {
     });
   };
 
-  const handleMouseMove = (e) => {
-    if (!dragging) return;
-    setPosition({
-      x: e.clientX - offset.x,
-      y: e.clientY - offset.y,
-    });
-  };
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!dragging) return;
+      setPosition({
+        x: e.clientX - offset.x,
+        y: e.clientY - offset.y,
+      });
+    };
 
-  const handleMouseUp = () => setDragging(false);
+    const handleMouseUp = () => setDragging(false);
+
+    if (dragging) {
+      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mouseup", handleMouseUp);
+    }
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [dragging, offset]);
 
   return (
     <div
@@ -34,19 +53,23 @@ export default function DraggableButton() {
         position: "fixed",
         left: position.x,
         top: position.y,
-        cursor: "grab",
+        cursor: "pointer",
         zIndex: 9999,
       }}
       onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
     >
-      <button onClick={modeChange}>
-        {dark ? (
-          <DarkModeIcon sx={{ color: "black" }} />
-        ) : (
-          <LightModeIcon sx={{ color: "#fff" }} />
-        )}
+      <button
+        onClick={modeChange}
+        style={{
+          width: BUTTON_SIZE,
+          height: BUTTON_SIZE,
+          borderRadius: "50%",
+          border: "none",
+          background: dark ? "#fff" : "#000",
+          color: dark ? "#000" : "#fff",
+        }}
+      >
+        {dark ? <DarkModeIcon /> : <LightModeIcon />}
       </button>
     </div>
   );

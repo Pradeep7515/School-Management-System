@@ -43,7 +43,7 @@ export default function Dashboard() {
     axios
       .get(`${baseApi}/school/fetch-single`)
       .then((resp) => {
-        console.log(resp);
+        // console.log(resp);
         setSchool(resp.data.school);
         setSchoolName(resp.data.school.school_name);
       })

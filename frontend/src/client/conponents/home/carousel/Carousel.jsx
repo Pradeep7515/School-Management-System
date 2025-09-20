@@ -6,21 +6,18 @@ import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 
 const carouseItems = [
   {
-    image:
-      "https://cdn.pixabay.com/photo/2020/12/10/20/40/color-5821297_1280.png",
+    image: "https://images.unsplash.com/photo-1636772523547-5577d04e8dc1?w=60",
     title: "Explore Our Classrooms",
     description:
       "Explore our classrooms and learn about the different subjects we offer.",
   },
   {
-    image:
-      "https://cdn.pixabay.com/photo/2017/10/10/00/03/child-2835430_1280.png",
+    image: "https://images.unsplash.com/photo-1679785580069-657e6d23698c?w=600",
     title: "Empowering Students",
     description: "Empowering students to reach their full potential.",
   },
   {
-    image:
-      "https://cdn.pixabay.com/photo/2019/09/03/01/51/child-4448370_1280.png",
+    image: "https://images.unsplash.com/photo-1560361635-9d6b6befc49b?w=600",
     title: "Learning Tools",
     description: "Learning tools to make learning fun and engaging.",
   },
