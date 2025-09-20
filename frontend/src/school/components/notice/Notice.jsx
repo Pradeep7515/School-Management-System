@@ -217,7 +217,7 @@ export default function Notice() {
         {notices &&
           notices.map((x) => {
             return (
-              <Paper key={x._id} sx={{ m: 2, p: 2 }}>
+              <Paper key={x._id} sx={{ m: 2, p: 2, width: "100vw" }}>
                 <Box component={"div"}>
                   <Typography variant="h4">
                     <b>Title:</b> {x.title}

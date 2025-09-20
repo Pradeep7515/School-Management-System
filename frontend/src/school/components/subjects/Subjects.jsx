@@ -11,16 +11,21 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import Paper from "@mui/material/Paper";
 import { subjectSchema } from "../../../yupSchema/subjectSchema.js";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 
 export default function Subjects() {
   const [subjects, setSubjects] = useState([]);
   const [edit, setEdit] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [message, setMessage] = React.useState("");
-  const [messageType, setMessageType] = React.useState("success");
-  const handleMessageClose = () => {
-    setMessage("");
-  };
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+
+  const handleMessageClose = () => setMessage("");
 
   const cancelEdit = () => {
     setEdit(false);
@@ -34,23 +39,22 @@ export default function Subjects() {
     axios
       .delete(`${baseApi}/subject/delete/${id}`)
       .then((resp) => {
-        console.log(resp);
         setMessage(resp.data.message);
         setMessageType("success");
       })
       .catch((e) => {
-        console.log(e);
         setMessage(e.response?.data?.message || "Error deleting subject");
         setMessageType("error");
       });
   };
+
   const handleEdit = (id, subject_name, subject_codename) => {
-    console.log(id);
     setEdit(true);
     setEditId(id);
     Formik.setFieldValue("subject_name", subject_name);
     Formik.setFieldValue("subject_codename", subject_codename);
   };
+
   const Formik = useFormik({
     initialValues: {
       subject_name: "",
@@ -58,54 +62,48 @@ export default function Subjects() {
     },
     validationSchema: subjectSchema,
     onSubmit: (values) => {
-      console.log(values);
       if (edit) {
         axios
           .patch(`${baseApi}/subject/update/${editId}`, { ...values })
           .then((resp) => {
             setMessage(resp.data.message);
             setMessageType("success");
-            // cancelEdit();
+            cancelEdit();
           })
           .catch((e) => {
-            console.log("Error in updated subject", e.response?.data?.message);
             setMessage(e.response?.data?.message || "Error updating subject");
             setMessageType("error");
           });
-
         Formik.resetForm();
       } else {
         axios
           .post(`${baseApi}/subject/create`, { ...values })
           .then((resp) => {
-            console.log("Subject added successfully", resp);
             setMessage(resp.data.message);
             setMessageType("success");
           })
           .catch((e) => {
-            console.log("Error in added subject", e.response?.data?.message);
             setMessage(e.response?.data?.message || "Error adding subject");
             setMessageType("error");
           });
-
         Formik.resetForm();
       }
     },
   });
+
   const fetchAllSubjects = () => {
     axios
       .get(`${baseApi}/subject/all`)
       .then((resp) => {
-        // console.log(resp);
         setSubjects(resp.data.data);
       })
-      .catch((e) => {
-        console.log(e);
-      });
+      .catch((e) => console.log(e));
   };
+
   useEffect(() => {
     fetchAllSubjects();
   }, [message]);
+
   return (
     <>
       {message && (
@@ -115,9 +113,15 @@ export default function Subjects() {
           handleClose={handleMessageClose}
         />
       )}
-      <Typography variant="h3" sx={{ textAlign: "center", fontWeight: "700" }}>
+
+      <Typography
+        variant="h4"
+        sx={{ textAlign: "center", fontWeight: 700, mb: "20px" }}
+      >
         Subjects
-      </Typography>{" "}
+      </Typography>
+
+      {/* Subject Form */}
       <Box
         component="form"
         sx={{
@@ -131,21 +135,12 @@ export default function Subjects() {
         }}
         onSubmit={Formik.handleSubmit}
       >
-        {edit ? (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Edit Subject
-          </Typography>
-        ) : (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Add New Subject
-          </Typography>
-        )}
+        <Typography
+          variant="h4"
+          sx={{ textAlign: "center", margin: "20px", fontWeight: 700 }}
+        >
+          {edit ? "Edit Subject" : "Add New Subject"}
+        </Typography>
 
         <TextField
           name="subject_name"
@@ -154,11 +149,11 @@ export default function Subjects() {
           value={Formik.values.subject_name}
           onBlur={Formik.handleBlur}
         />
-        {Formik.errors.subject_name && Formik.touched.subject_name ? (
+        {Formik.errors.subject_name && Formik.touched.subject_name && (
           <p style={{ color: "red", textTransform: "capitalize" }}>
             {Formik.errors.subject_name}
           </p>
-        ) : null}
+        )}
 
         <TextField
           name="subject_codename"
@@ -167,11 +162,12 @@ export default function Subjects() {
           value={Formik.values.subject_codename}
           onBlur={Formik.handleBlur}
         />
-        {Formik.errors.subject_codename && Formik.touched.subject_codename ? (
+        {Formik.errors.subject_codename && Formik.touched.subject_codename && (
           <p style={{ color: "red", textTransform: "capitalize" }}>
             {Formik.errors.subject_codename}
           </p>
-        ) : null}
+        )}
+
         <Button sx={{ width: "120px" }} variant="contained" type="submit">
           Submit
         </Button>
@@ -187,38 +183,49 @@ export default function Subjects() {
           </Button>
         )}
       </Box>
-      <Box
-        component={"div"}
-        sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
-      >
-        {subjects &&
-          subjects.map((x) => {
-            return (
-              <Paper key={x._id} sx={{ m: 2, p: 2 }}>
-                <Box component={"div"}>
-                  <Typography variant="h4">
-                    Subject: {x.subject_name} [{x.subject_codename}]
-                  </Typography>
-                </Box>
-                <Box>
-                  <Button
-                    onClick={() =>
-                      handleEdit(x._id, x.subject_name, x.subject_codename)
-                    }
-                  >
-                    <EditIcon />
-                  </Button>
-                  <Button
-                    onClick={() => handleDelete(x._id)}
-                    sx={{ color: "red" }}
-                  >
-                    <DeleteIcon />
-                  </Button>
-                </Box>
-              </Paper>
-            );
-          })}
-      </Box>
+
+      {/* Subjects Table */}
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="right">Subject</TableCell>
+              <TableCell align="right">Standard</TableCell>
+              <TableCell align="right">Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {subjects.map((x) => (
+              <TableRow
+                key={x._id}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell align="right" component="th" scope="row">
+                  {x.subject_name} [{x.subject_codename}]
+                </TableCell>
+                <TableCell align="right">default</TableCell>
+                <TableCell align="right">
+                  <Box>
+                    <Button
+                      onClick={() =>
+                        handleEdit(x._id, x.subject_name, x.subject_codename)
+                      }
+                    >
+                      <EditIcon />
+                    </Button>
+                    <Button
+                      onClick={() => handleDelete(x._id)}
+                      sx={{ color: "red" }}
+                    >
+                      <DeleteIcon />
+                    </Button>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }
