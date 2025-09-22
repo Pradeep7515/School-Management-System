@@ -39,6 +39,8 @@ export default function Login() {
         URL = "http://localhost:5000/api/teacher/login";
       } else if (role === "school") {
         URL = "http://localhost:5000/api/school/login";
+      } else if (role === "parent") {
+        URL = "http://localhost:5000/api/parent/login";
       }
       axios
         .post(URL, { ...values })
@@ -60,7 +62,11 @@ export default function Login() {
               ? "/school"
               : role === "student"
               ? "/student"
-              : "/teacher"
+              : role === "teacher"
+              ? "/teacher"
+              : role === "parent"
+              ? "/parent"
+              : "/"
           );
         })
         .catch((e) => {
@@ -124,8 +130,20 @@ export default function Login() {
               <MenuItem value={"student"}>Student</MenuItem>
               <MenuItem value={"teacher"}>Teacher</MenuItem>
               <MenuItem value={"school"}>School</MenuItem>
+              <MenuItem value={"parent"}>Parent</MenuItem>
             </Select>
           </FormControl>
+
+          {role === "school" ? (
+            <TextField
+              // helperText="Please enter your name"
+              name="school"
+              label="School"
+              onChange={Formik.handleChange}
+              value={Formik.values.school}
+              onBlur={Formik.handleBlur}
+            />
+          ) : null}
 
           <TextField
             // helperText="Please enter your name"

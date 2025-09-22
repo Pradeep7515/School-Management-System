@@ -8,4 +8,3 @@ export const classSchema = yup.object({
 
   class_num: yup.string().required("Class number is required"),
 });
-  

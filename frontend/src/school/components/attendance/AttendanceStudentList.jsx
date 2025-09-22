@@ -53,7 +53,7 @@ export default function AttendanceStudentList() {
   // fetch class data
   const fetchClasses = async () => {
     try {
-      const resp = await axios.get(`${baseApi}/class/all`).then((resp) => {
+      await axios.get(`${baseApi}/class/all`).then((resp) => {
         setClasses(resp.data.data);
       });
     } catch (error) {

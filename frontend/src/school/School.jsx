@@ -31,6 +31,7 @@ import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import EventIcon from "@mui/icons-material/Event";
 import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
+import AssignmentIcon from "@mui/icons-material/Assignment";
 
 const drawerWidth = 240;
 
@@ -131,6 +132,11 @@ export default function School() {
       link: "/school/attendance",
       component: "Attendance",
       icon: RecentActorsIcon,
+    },
+    {
+      link: "/school/assignments",
+      component: "Assignments",
+      icon: AssignmentIcon,
     },
     {
       link: "/school/examinations",

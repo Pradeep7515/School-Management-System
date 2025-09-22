@@ -139,7 +139,7 @@ export default function Students() {
           });
       } else {
         if (file) {
-          console.log("register submit values", values);
+          // console.log("register submit values", values);
           const fd = new FormData();
           fd.append("image", file, file.name);
           fd.append("name", values.name);
@@ -154,7 +154,7 @@ export default function Students() {
           axios
             .post(`${baseApi}/student/register`, fd)
             .then((resp) => {
-              console.log("student register response", resp);
+              // console.log("student register response", resp);
               setMessage(resp.data.message);
               setMessageType("success");
               Formik.resetForm();
@@ -419,7 +419,6 @@ export default function Students() {
               {Formik.errors.guardian_phone}
             </p>
           ) : null}
-
           <TextField
             type="password"
             name="password"

@@ -15,6 +15,7 @@ const scheduleRouter = require("./routes/schedule.router");
 const attendanceRouter = require("./routes/attendance.router");
 const examinationRouter = require("./routes/examination.router");
 const noticeRouter = require("./routes/notice.router");
+const assignmentRouter = require("./routes/assignment.router");
 const app = express();
 
 // Middleware
@@ -34,6 +35,7 @@ app.use("/api/schedule", scheduleRouter);
 app.use("/api/attendance", attendanceRouter);
 app.use("/api/examination", examinationRouter);
 app.use("/api/notice", noticeRouter);
+app.use("/api/assignment", assignmentRouter);
 
 // Server
 const PORT = process.env.PORT || 5000;
