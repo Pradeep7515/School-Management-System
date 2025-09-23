@@ -39,6 +39,9 @@ module.exports = {
             gender: fields.gender[0],
             teacher_image: originalFilename,
             password: hashpassowrd,
+            proxy_teacher: fields.proxy_teacher
+              ? fields.proxy_teacher[0]
+              : null,
           });
 
           const savedTeacher = await newTeacher.save();
@@ -113,16 +116,15 @@ module.exports = {
       const schoolId = req.user.schoolId;
       filterQuery["school"] = schoolId;
 
-      // Debugging logs (helps you track what’s being passed from frontend)
-      // console.log("Incoming query:", query);
-
       // Search by Teacher name
       if (query.search) {
         filterQuery["name"] = { $regex: query.search, $options: "i" }; // case-insensitive
       }
 
-      // Fetch teachers while excluding sensitive fields
-      const teachers = await Teacher.find(filterQuery);
+      // Fetch teachers while excluding sensitive fields and populate proxy_teacher
+      const teachers = await Teacher.find(filterQuery)
+        .select("-password") // exclude password
+        .populate("proxy_teacher", "name email"); // populate only name and email of proxy teacher
 
       res.status(200).json({
         success: true,
@@ -200,12 +202,10 @@ module.exports = {
     try {
       const id = req.params.id;
       const schoolId = req.user.schoolId;
-      const teacher = await Teacher.findOne({
-        _id: id,
-        school: schoolId,
-      }).select([
-        "-password", // hide password
-      ]);
+      const teacher = await Teacher.findOne({ _id: id, school: schoolId })
+        .select("-password")
+        .populate("proxy_teacher", "name email");
+
       if (teacher) {
         res.status(200).json({ success: true, Teacher });
       } else {
@@ -309,6 +309,45 @@ module.exports = {
       res.status(500).json({
         success: false,
         message: "Failed to delete Teacher",
+      });
+    }
+  },
+
+  updateTeacherStatus: async (req, res) => {
+    try {
+      const id = req.params.id;
+      const schoolId = req.user.schoolId;
+      const { status } = req.body; // "active" or "inactive"
+
+      if (!["active", "inactive"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid status value",
+        });
+      }
+
+      const teacher = await Teacher.findOne({ _id: id, school: schoolId });
+
+      if (!teacher) {
+        return res.status(404).json({
+          success: false,
+          message: "Teacher not found",
+        });
+      }
+
+      teacher.status = status;
+      await teacher.save();
+
+      res.status(200).json({
+        success: true,
+        message: `Teacher status updated to ${status}`,
+        data: teacher,
+      });
+    } catch (error) {
+      console.error("Error updating teacher status:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal Server Error [Update Teacher Status]",
       });
     }
   },

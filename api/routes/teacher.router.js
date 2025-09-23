@@ -8,6 +8,7 @@ const {
   getTeacherOwnData,
   getTeacherWithId,
   deleteTeacherWithId,
+  updateTeacherStatus,
 } = require("../controllers/teacher.controller");
 
 const router = express.Router();
@@ -18,5 +19,6 @@ router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateTeacher);
 router.get("/fetch-single", authMiddleware(["TEACHER"]), getTeacherOwnData);
 router.get("/fetch/:id", authMiddleware(["SCHOOL"]), getTeacherWithId);
 router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteTeacherWithId);
+router.patch("/status/:id", authMiddleware(["SCHOOL"]), updateTeacherStatus);
 
 module.exports = router;

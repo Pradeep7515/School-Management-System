@@ -34,6 +34,16 @@ const teacherSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  status: {
+    type: String,
+    enum: ["active", "inactive"],
+    default: "active",
+  },
+  proxy_teacher: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Teacher", // references another teacher
+    default: null,
+  },
   createAt: {
     type: Date,
     default: new Date(),

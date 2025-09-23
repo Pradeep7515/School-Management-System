@@ -36,6 +36,7 @@ import { useContext } from "react";
 import lightTheme from "./basc utility components/light theme/lightTheme.js";
 import darkTheme from "./basc utility components/dark theme/darkTheme.js";
 import Assignment from "./school/components/assignment/Assignment.jsx";
+import StudentFees from "./school/components/fees/StudentFees.jsx";
 function App() {
   const { dark } = useContext(AuthContext);
 
@@ -65,6 +66,7 @@ function App() {
             <Route path="teachers" element={<Teachers />} />
             <Route path="subjects" element={<Subjects />} />
             <Route path="assignments" element={<Assignment />} />
+            <Route path="fees" element={<StudentFees />} />
           </Route>
 
           {/* Student */}

@@ -32,6 +32,7 @@ import EventIcon from "@mui/icons-material/Event";
 import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AssignmentIcon from "@mui/icons-material/Assignment";
+import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 
 const drawerWidth = 240;
 
@@ -149,6 +150,11 @@ export default function School() {
       icon: NotificationsIcon,
     },
     {
+      link: "/school/fees",
+      component: "Fees",
+      icon: CurrencyRupeeIcon,
+    },
+    {
       link: "logout",
       component: "Log Out",
       icon: LogoutIcon,
@@ -196,7 +202,7 @@ export default function School() {
         <List>
           {navArr.map((navItem, index) => (
             <ListItem
-              button
+              component="button"
               key={index}
               onClick={() => {
                 handledNavigation(navItem.link);

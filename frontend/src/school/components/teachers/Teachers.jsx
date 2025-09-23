@@ -16,76 +16,78 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { baseApi } from "../../../environment.js";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import CardActionArea from "@mui/material/CardActionArea";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
 
 export default function Teachers() {
   const [edit, setEdit] = React.useState(false);
   const [editId, setEditId] = React.useState(null);
   const [file, setFile] = React.useState(null);
   const [imageUrl, setImageUrl] = React.useState(null);
+  const [teachers, setTeachers] = React.useState([]);
+  const [proxyOptions, setProxyOptions] = React.useState([]);
+  const [message, setMessage] = React.useState("");
+  const [messageType, setMessageType] = React.useState("success");
+  const [params, setParams] = React.useState({});
+
   const addImage = (e) => {
     const file = e.target.files[0];
     setImageUrl(URL.createObjectURL(file));
     setFile(file);
-    // Formik.setFieldValue("image", file);
   };
 
-  //Resetting image
   const fileInputRef = React.useRef(null);
   const handleClearFile = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setFile(null);
     setImageUrl(null);
   };
 
-  const handleDelete = (id) => {
-    if (confirm("Are you sure you want to delete this teacher?")) {
-      axios
-        .delete(`${baseApi}/teacher/delete/${id}`)
-        .then((resp) => {
-          console.log(resp);
-          setMessage(resp.data.message);
-          setMessageType("success");
-        })
-        .catch((err) => {
-          console.log(err);
-          setMessage(err.response.data.message);
-          setMessageType("error");
-        });
-    }
+  const handleSearch = (e) => {
+    setParams((prev) => ({ ...prev, search: e.target.value || "" }));
+  };
+
+  const fetchTeachers = () => {
+    axios
+      .get(`${baseApi}/teacher/all`, { params: {} })
+      .then((resp) => {
+        setTeachers(resp.data.data);
+        setProxyOptions(resp.data.data);
+      })
+      .catch(console.error);
+  };
+
+  React.useEffect(() => {
+    fetchTeachers();
+  }, [message, params]);
+
+  const handleEdit = (id) => {
+    setEdit(true);
+    setEditId(id);
+    const teacher = teachers.find((t) => t._id === id);
+    if (!teacher) return;
+
+    Formik.setFieldValue("name", teacher.name);
+    Formik.setFieldValue("email", teacher.email);
+    Formik.setFieldValue("age", teacher.age);
+    Formik.setFieldValue("gender", teacher.gender);
+    Formik.setFieldValue("qualification", teacher.qualification);
+    Formik.setFieldValue("proxy_teacher", teacher.proxy_teacher || "");
+    setImageUrl("/images/uploaded/teacher/" + teacher.teacher_image);
   };
 
   const cancelEdit = () => {
     setEdit(false);
     setEditId(null);
     Formik.resetForm();
-    // handleClearFile();
+    handleClearFile();
   };
 
-  const handleEdit = (id) => {
-    setEdit(true);
-    setEditId(id);
-
-    const filteredteacher = teachers.filter((x) => x._id === id); // ✅ use _id
-    if (filteredteacher.length === 0) {
-      console.error("No teacher found with id", id);
-      return;
-    }
-
-    const teacher = filteredteacher[0];
-
-    Formik.setFieldValue("email", teacher.email);
-    Formik.setFieldValue("name", teacher.name);
-    Formik.setFieldValue("age", teacher.age);
-    Formik.setFieldValue("gender", teacher.gender);
-    Formik.setFieldValue("qualification", teacher.qualification);
-  };
   const initialValues = {
     name: "",
     email: "",
@@ -94,383 +96,309 @@ export default function Teachers() {
     gender: "",
     password: "",
     confirm_password: "",
+    proxy_teacher: "",
   };
+
   const Formik = useFormik({
     initialValues,
     validationSchema: edit ? teacherEditSchema : teacherSchema,
     onSubmit: (values) => {
-      console.log("register submit values", values);
-      if (edit) {
-        const fd = new FormData();
-        fd.append("email", values.email);
-        fd.append("name", values.name);
-        fd.append("age", values.age);
-        fd.append("qualification", values.qualification);
-        fd.append("gender", values.gender);
+      const fd = new FormData();
+      fd.append("name", values.name);
+      fd.append("email", values.email);
+      fd.append("age", values.age);
+      fd.append("gender", values.gender);
+      fd.append("qualification", values.qualification);
+      if (values.proxy_teacher)
+        fd.append("proxy_teacher", values.proxy_teacher);
+      if (file) fd.append("image", file, file.name);
+      if (values.password) fd.append("password", values.password);
 
-        if (file) {
-          fd.append("image", file, file.name);
-        }
-        if (values.password) {
-          fd.append("password", values.password);
-        }
-        axios
-          .patch(`${baseApi}/teacher/update/${editId}`, fd)
-          .then((resp) => {
-            console.log("teacher register response", resp);
-            setMessage(resp.data.message);
-            setMessageType("success");
-            Formik.resetForm();
-            handleClearFile();
-          })
-          .catch((e) => {
-            const backendMessage = e.response?.data?.message || e.message;
-            setMessage("Error creating teacher: " + backendMessage);
-            setMessageType("error");
-            console.error("Error", e);
-          });
-      } else {
-        if (file) {
-          console.log("register submit values", values);
-          const fd = new FormData();
-          fd.append("image", file, file.name);
-          fd.append("email", values.email);
-          fd.append("name", values.name);
-          fd.append("age", values.age);
-          fd.append("qualification", values.qualification);
-          fd.append("gender", values.gender);
-          fd.append("password", values.password);
-          axios
-            .post(`${baseApi}/teacher/register`, fd)
-            .then((resp) => {
-              console.log("teacher register response", resp);
-              setMessage(resp.data.message);
-              setMessageType("success");
-              Formik.resetForm();
-              handleClearFile();
-            })
-            .catch((e) => {
-              const backendMessage = e.response?.data?.message || e.message;
-              setMessage("Error creating teacher: " + backendMessage);
-              setMessageType("error");
-              console.error("Error", e);
-            });
-        } else {
-          setMessage("Please Add Teacher Image");
+      const request = edit
+        ? axios.patch(`${baseApi}/teacher/update/${editId}`, fd)
+        : axios.post(`${baseApi}/teacher/register`, fd);
+
+      request
+        .then((resp) => {
+          setMessage(resp.data.message);
+          setMessageType("success");
+          Formik.resetForm();
+          handleClearFile();
+        })
+        .catch((err) => {
+          const backendMessage = err.response?.data?.message || err.message;
+          setMessage("Error: " + backendMessage);
           setMessageType("error");
-        }
-      }
+        });
     },
   });
 
-  const [message, setMessage] = React.useState("");
-  const [messageType, setMessageType] = React.useState("success");
+  const handleMessageClose = () => setMessage("");
 
-  const handleMessageClose = () => {
-    setMessage("");
+  const handleDelete = (id) => {
+    if (confirm("Are you sure you want to delete this teacher?")) {
+      axios
+        .delete(`${baseApi}/teacher/delete/${id}`)
+        .then((resp) => {
+          setMessage(resp.data.message);
+          setMessageType("success");
+        })
+        .catch((err) => {
+          setMessage(err.response?.data?.message || err.message);
+          setMessageType("error");
+        });
+    }
   };
 
-  // fetch class data
-
-  const [params, setParams] = React.useState({});
-
-  const handleSearch = (e) => {
-    setParams((prevParams) => ({
-      ...prevParams,
-      search: e.target.value || "",
-    }));
-  };
-
-  const [teachers, setteachers] = React.useState([]);
-
-  const fetchteachers = () => {
-    axios
-      .get(`${baseApi}/teacher/all`, { params })
-      .then((resp) => {
-        setteachers(resp.data.data);
-      })
-      .catch((error) => {
-        console.log(error);
+  const handleActive = async (teacherId, currentStatus) => {
+    try {
+      const newStatus = currentStatus === "active" ? "inactive" : "active";
+      const resp = await axios.patch(`${baseApi}/teacher/status/${teacherId}`, {
+        status: newStatus,
       });
+      if (resp.data.success) {
+        setMessage(resp.data.message);
+        setMessageType("success");
+        setTeachers((prev) =>
+          prev.map((t) =>
+            t._id === teacherId ? { ...t, status: newStatus } : t
+          )
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      setMessage("Failed to update status");
+      setMessageType("error");
+    }
   };
-
-  React.useEffect(() => {
-    fetchteachers();
-  }, [message, params]);
 
   return (
-    <>
+    <Box sx={{ height: "100%", paddingTop: "60px", paddingBottom: "60px" }}>
+      {message && (
+        <MessageSnackbar
+          message={message}
+          type={messageType}
+          handleClose={handleMessageClose}
+        />
+      )}
+      <Typography variant="h2" sx={{ textAlign: "center", fontWeight: 400 }}>
+        Teacher Register
+      </Typography>
       <Box
-        component={"div"}
+        component="form"
         sx={{
-          height: "100%",
-          paddingTop: "60px",
-          paddingBottom: "60px",
+          "& > :not(style)": { m: 1 },
+          display: "flex",
+          flexDirection: "column",
+          width: "50vw",
+          margin: "auto",
+          background: "#fff",
         }}
+        noValidate
+        autoComplete="off"
+        onSubmit={Formik.handleSubmit}
       >
-        {message && (
-          <MessageSnackbar
-            message={message}
-            type={messageType}
-            handleClose={handleMessageClose}
+        <Typography variant="h4" sx={{ textAlign: "center", fontWeight: 400 }}>
+          {edit ? "Edit Teacher" : "Add New Teacher"}
+        </Typography>
+
+        <Typography sx={{ textAlign: "left", fontWeight: 400 }}>
+          Add Teacher Picture
+        </Typography>
+        <TextField type="file" inputRef={fileInputRef} onChange={addImage} />
+        {imageUrl && (
+          <CardMedia
+            component="img"
+            height="240px"
+            image={imageUrl}
+            alt="Uploaded"
           />
         )}
-        <Typography
-          variant="h2"
-          sx={{ textAlign: "center", fontWeight: "400" }}
-        >
-          Teacher Register
-        </Typography>
-        <Box
-          component="form"
-          sx={{
-            "& > :not(style)": { m: 1 },
-            display: "flex",
-            flexDirection: "column",
-            width: "50vw",
-            minHeight: "230px",
-            margin: "auto",
-            background: "#fff",
-          }}
-          noValidate
-          autoComplete="off"
-          onSubmit={Formik.handleSubmit}
-        >
-          {edit ? (
-            <Typography
-              variant="h4"
-              sx={{ textAlign: "center", fontWeight: "400" }}
-            >
-              Edit Teacher
-            </Typography>
-          ) : (
-            <Typography
-              variant="h4"
-              sx={{ textAlign: "center", fontWeight: "400" }}
-            >
-              Add New Teacher
-            </Typography>
-          )}
 
-          <Typography sx={{ textAlign: "left", fontWeight: "400" }}>
-            Add Teacher Picture
-          </Typography>
-          <TextField
-            // helperText="Please enter your name"
-            type="file"
-            inputRef={fileInputRef}
-            onChange={(e) => {
-              addImage(e);
-            }}
-          />
+        <TextField
+          name="name"
+          label="Name"
+          onChange={Formik.handleChange}
+          value={Formik.values.name}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.name && Formik.touched.name && (
+          <p style={{ color: "red" }}>{Formik.errors.name}</p>
+        )}
 
-          {imageUrl && (
-            <Box>
-              <CardMedia
-                component={"img"}
-                height={"240px"}
-                image={imageUrl}
-                alt="Uploaded"
-              />
-            </Box>
-          )}
+        <TextField
+          name="email"
+          label="Email"
+          onChange={Formik.handleChange}
+          value={Formik.values.email}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.email && Formik.touched.email && (
+          <p style={{ color: "red" }}>{Formik.errors.email}</p>
+        )}
 
-          <TextField
-            // helperText="Please enter your name"
-            name="name"
-            label="Name"
+        <TextField
+          name="age"
+          label="Age"
+          onChange={Formik.handleChange}
+          value={Formik.values.age}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.age && Formik.touched.age && (
+          <p style={{ color: "red" }}>{Formik.errors.age}</p>
+        )}
+
+        <FormControl fullWidth>
+          <InputLabel id="gender-select-label">Gender</InputLabel>
+          <Select
+            labelId="gender-select-label"
+            id="gender-select"
+            value={Formik.values.gender}
+            name="gender"
             onChange={Formik.handleChange}
-            value={Formik.values.name}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.name && Formik.touched.name ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.name}
-            </p>
-          ) : null}
+          >
+            <MenuItem value={"Male"}>Male</MenuItem>
+            <MenuItem value={"Female"}>Female</MenuItem>
+            <MenuItem value={"Other"}>Other</MenuItem>
+          </Select>
+        </FormControl>
+        {Formik.errors.gender && Formik.touched.gender && (
+          <p style={{ color: "red" }}>{Formik.errors.gender}</p>
+        )}
 
-          <TextField
-            // helperText="Please enter your name"
-            name="email"
-            label="Email"
+        <TextField
+          name="qualification"
+          label="Qualification"
+          onChange={Formik.handleChange}
+          value={Formik.values.qualification}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.qualification && Formik.touched.qualification && (
+          <p style={{ color: "red" }}>{Formik.errors.qualification}</p>
+        )}
+
+        <FormControl fullWidth>
+          <InputLabel id="proxy-select-label">Proxy Teacher</InputLabel>
+          <Select
+            labelId="proxy-select-label"
+            id="proxy-select"
+            value={Formik.values.proxy_teacher || ""}
+            name="proxy_teacher"
             onChange={Formik.handleChange}
-            value={Formik.values.email}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.email && Formik.touched.email ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.email}
-            </p>
-          ) : null}
+          >
+            <MenuItem value="">None</MenuItem>
+            {proxyOptions
+              .filter((t) => t._id !== editId)
+              .filter((t) => t.status === "inactive")
+              .map((teacher) => (
+                <MenuItem key={teacher._id} value={teacher._id}>
+                  {teacher.name} ({teacher.email})
+                </MenuItem>
+              ))}
+          </Select>
+        </FormControl>
 
-          <TextField
-            name="age"
-            label="Age"
-            onChange={Formik.handleChange}
-            value={Formik.values.age}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.age && Formik.touched.age ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.age}
-            </p>
-          ) : null}
+        <TextField
+          type="password"
+          name="password"
+          label="Password"
+          onChange={Formik.handleChange}
+          value={Formik.values.password}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.password && Formik.touched.password && (
+          <p style={{ color: "red" }}>{Formik.errors.password}</p>
+        )}
 
-          <FormControl fullWidth>
-            <InputLabel id="demo-simple-select-label">Gender</InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              id="demo-simple-select"
-              value={Formik.values.gender}
-              label="Gender"
-              name="gender"
-              onChange={Formik.handleChange}
-            >
-              <MenuItem value={"Male"}>Male</MenuItem>
-              <MenuItem value={"Female"}>Female</MenuItem>
-              <MenuItem value={"Other"}>Other</MenuItem>
-            </Select>
-          </FormControl>
+        <TextField
+          type="password"
+          name="confirm_password"
+          label="Confirm Password"
+          onChange={Formik.handleChange}
+          value={Formik.values.confirm_password}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.confirm_password && Formik.touched.confirm_password && (
+          <p style={{ color: "red" }}>{Formik.errors.confirm_password}</p>
+        )}
 
-          {Formik.errors.gender && Formik.touched.gender ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.gender}
-            </p>
-          ) : null}
-
-          <TextField
-            name="qualification"
-            label="Qualification"
-            onChange={Formik.handleChange}
-            value={Formik.values.qualification}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.qualification && Formik.touched.qualification ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.qualification}
-            </p>
-          ) : null}
-
-          <TextField
-            type="password"
-            name="password"
-            label="Password"
-            onChange={Formik.handleChange}
-            value={Formik.values.password}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.password && Formik.touched.password ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.password}
-            </p>
-          ) : null}
-
-          <TextField
-            type="password"
-            name="confirm_password"
-            label="Confirm Password"
-            onChange={Formik.handleChange}
-            value={Formik.values.confirm_password}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.confirm_password && Formik.touched.confirm_password ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.confirm_password}
-            </p>
-          ) : null}
-
-          <Button type="submit" variant="contained">
-            Submit
+        <Button type="submit" variant="contained">
+          Submit
+        </Button>
+        {edit && (
+          <Button
+            onClick={cancelEdit}
+            sx={{ width: "120px" }}
+            variant="outlined"
+            type="button"
+          >
+            Cancel
           </Button>
-          {edit && (
-            <Button
-              onClick={cancelEdit}
-              sx={{ width: "120px" }}
-              variant="outlined"
-              type="button"
-            >
-              Cancel
-            </Button>
-          )}
-        </Box>
+        )}
+      </Box>
 
-        <Box
-          component={"div"}
-          sx={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "center",
-            marginTop: "40px",
-          }}
-        >
-          <TextField
-            label="Search"
-            value={params.search ? params.search : ""}
-            onChange={(e) => handleSearch(e)}
-          />
-        </Box>
-        <Box
-          component={"div"}
-          sx={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "center",
-            marginTop: "40px",
-          }}
-        >
-          {teachers &&
-            teachers.map((teacher) => {
-              return (
-                <Card
-                  key={teacher._id}
-                  sx={{ maxWidth: 345, marginRight: "10px" }}
-                >
-                  <CardActionArea>
+      <Box
+        sx={{ display: "flex", justifyContent: "center", marginTop: "40px" }}
+      >
+        <TextField
+          label="Search"
+          value={params.search || ""}
+          onChange={handleSearch}
+        />
+      </Box>
+
+      <Box
+        sx={{ display: "flex", justifyContent: "center", marginTop: "40px" }}
+      >
+        <TableContainer component={Paper}>
+          <Table sx={{ minWidth: 650 }}>
+            <TableHead>
+              <TableRow>
+                <TableCell>Image</TableCell>
+                <TableCell>Name</TableCell>
+                <TableCell>Email</TableCell>
+                <TableCell>Age</TableCell>
+                <TableCell>Gender</TableCell>
+                <TableCell>Qualification</TableCell>
+                <TableCell>Proxy Teacher</TableCell>
+                <TableCell>Action</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {teachers.map((teacher) => (
+                <TableRow key={teacher._id}>
+                  <TableCell>
                     <CardMedia
                       component="img"
-                      height="340"
+                      height="40"
                       image={
                         "/images/uploaded/teacher/" + teacher.teacher_image
                       }
-                      alt="green iguana"
+                      alt={teacher.name}
                     />
-                    <CardContent>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Name:</span>
-                        {teacher.name}
-                      </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Email:</span>
-                        {teacher.email}
-                      </Typography>
-
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Age:</span>
-                        {teacher.age}
-                      </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Gender:</span>
-                        {teacher.gender}
-                      </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>
-                          Qualification:
-                        </span>
-                        {teacher.qualification}
-                      </Typography>
-                    </CardContent>
-                  </CardActionArea>
-                  <Button onClick={() => handleEdit(teacher._id)}>
-                    <EditIcon sx={{ marginLeft: "10px" }} />
-                  </Button>
-                  <Button onClick={() => handleDelete(teacher._id)}>
-                    <DeleteIcon sx={{ color: "red" }} />
-                  </Button>
-                </Card>
-              );
-            })}
-        </Box>
+                  </TableCell>
+                  <TableCell>{teacher.name}</TableCell>
+                  <TableCell>{teacher.email}</TableCell>
+                  <TableCell>{teacher.age}</TableCell>
+                  <TableCell>{teacher.gender}</TableCell>
+                  <TableCell>{teacher.qualification}</TableCell>
+                  <TableCell>{teacher.proxy_teacher?.name || "-"}</TableCell>
+                  <TableCell>
+                    <Button
+                      variant="contained"
+                      color={teacher.status === "active" ? "success" : "error"}
+                      onClick={() => handleActive(teacher._id, teacher.status)}
+                      sx={{ marginRight: 1 }}
+                    >
+                      {teacher.status === "active" ? "Active" : "Inactive"}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </Box>
-    </>
+    </Box>
   );
 }

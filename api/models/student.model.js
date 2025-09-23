@@ -5,6 +5,7 @@ const studentSchema = new mongoose.Schema({
     type: mongoose.Schema.ObjectId,
     ref: "School",
   },
+  student_id: { type: String, unique: true }, // <-- new field
   email: {
     type: String,
     required: true,

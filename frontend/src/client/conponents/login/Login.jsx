@@ -134,17 +134,6 @@ export default function Login() {
             </Select>
           </FormControl>
 
-          {role === "school" ? (
-            <TextField
-              // helperText="Please enter your name"
-              name="school"
-              label="School"
-              onChange={Formik.handleChange}
-              value={Formik.values.school}
-              onBlur={Formik.handleBlur}
-            />
-          ) : null}
-
           <TextField
             // helperText="Please enter your name"
             name="email"

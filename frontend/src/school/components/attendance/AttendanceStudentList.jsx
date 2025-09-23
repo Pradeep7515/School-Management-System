@@ -103,47 +103,53 @@ export default function AttendanceStudentList() {
     setAttendanceData(updatedAttendanceData);
   };
 
-  // const fetchAttendanceForStudent = async (studentId) => {
-  //   try {
-  //     const response = await axios.get(`${baseApi}/attendance/${studentId}`);
-  //     const attendanceRecords = response.data;
-  //     const totalClasses = attendanceRecords.length;
-  //     const presentCount = attendanceRecords.filter(
-  //       (records) => records.status === "Present"
-  //     ).length;
-  //     const attendancePercentage =
-  //       totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;
-  //     return { studentId, attendancePercentage };
-  //   } catch (error) {
-  //     console.log(`Error fetching attendance for student ${studentId}`, error);
-  //     return { studentId, attendancePercentage: 0 };
-  //   }
-  // };
-
   const fetchAttendanceForStudent = async (studentId) => {
     try {
       const response = await axios.get(`${baseApi}/attendance/${studentId}`);
-      // Handle both array and wrapped data
-      const attendanceRecords = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data.data)
-        ? response.data.data
-        : [];
-
+      const attendanceRecords = response.data.attendance;
       const totalClasses = attendanceRecords.length;
       const presentCount = attendanceRecords.filter(
         (records) => records.status === "Present"
       ).length;
-
       const attendancePercentage =
         totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;
-
       return { studentId, attendancePercentage };
     } catch (error) {
       console.log(`Error fetching attendance for student ${studentId}`, error);
       return { studentId, attendancePercentage: 0 };
     }
   };
+
+  // const fetchAttendanceForStudent = async (studentId) => {
+  //   try {
+  //     const response = await axios.get(`${baseApi}/attendance/${studentId}`);
+  //     // Handle both array and wrapped data
+  //     const attendanceRecords = Array.isArray(response.data)
+  //       ? response.data
+  //       : Array.isArray(response.data.attendance)
+  //       ? response.data.attendance
+  //       : [];
+
+  //     const totalClasses = attendanceRecords.length;
+  //     const presentCount = attendanceRecords.filter(
+  //       (records) => records.status === "Present"
+  //     ).length;
+
+  //     const attendancePercentage =
+  //       totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;
+  //     console.log(
+  //       "Attendance Percentage",
+  //       response.data.attendance,
+  //       presentCount,
+  //       totalClasses
+  //     );
+
+  //     return { studentId, attendancePercentage };
+  //   } catch (error) {
+  //     console.log(`Error fetching attendance for student ${studentId}`, error);
+  //     return { studentId, attendancePercentage: 0 };
+  //   }
+  // };
 
   React.useEffect(() => {
     fetchClasses();

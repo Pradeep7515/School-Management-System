@@ -1,26 +1,27 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid"; // <-- Add this
 import TextField from "@mui/material/TextField";
 import { useFormik } from "formik";
 import Button from "@mui/material/Button";
 import CardMedia from "@mui/material/CardMedia";
 import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 import axios from "axios";
 import {
   studentEditSchema,
   studentSchema,
 } from "../../../yupSchema/studentSchema";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
 import { baseApi } from "../../../environment.js";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import CardActionArea from "@mui/material/CardActionArea";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function Students() {
   const [edit, setEdit] = React.useState(false);
@@ -507,66 +508,66 @@ export default function Students() {
             marginTop: "40px",
           }}
         >
-          {students &&
-            students.map((student) => {
-              return (
-                <Card
-                  key={student._id}
-                  sx={{ maxWidth: 345, marginRight: "10px" }}
-                >
+          <Grid container spacing={2} sx={{ mt: 4 }}>
+            {students.map((student) => (
+              <Grid
+                // item
+                sx={{ width: { xs: "100%", sm: "48%", md: "31%" }, mb: 2 }}
+                key={student._id}
+              >
+                <Card>
                   <CardActionArea>
                     <CardMedia
                       component="img"
-                      height="340"
-                      image={
-                        "/images/uploaded/student/" + student.student_image
-                      }
-                      alt="green iguana"
+                      height="200"
+                      image={`/images/uploaded/student/${student.student_image}`}
+                      alt={student.name}
                     />
                     <CardContent>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Name:</span>
-                        {student.name}
+                      <Typography>
+                        <b>Student ID:</b> {student.student_id}
                       </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Email:</span>
-                        {student.email}
+                      <Typography>
+                        <b>Name:</b> {student.name}
                       </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>
-                          Student Class:
-                        </span>
-                        {student.student_class.class_text}
+                      <Typography>
+                        <b>Email:</b> {student.email}
                       </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Age:</span>
-                        {student.age}
+                      <Typography>
+                        <b>Class:</b> {student.student_class.class_text}
                       </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Gender:</span>
-                        {student.gender}
+                      <Typography>
+                        <b>Age:</b> {student.age}
                       </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>Guardian:</span>
-                        {student.guardian}
+                      <Typography>
+                        <b>Gender:</b> {student.gender}
                       </Typography>
-                      <Typography variant="h5" component="div">
-                        <span style={{ fontWeight: "700" }}>
-                          Guardian Phone:
-                        </span>
-                        {student.guardian_phone}
+                      <Typography>
+                        <b>Guardian:</b> {student.guardian}
+                      </Typography>
+                      <Typography>
+                        <b>Guardian Phone:</b> {student.guardian_phone}
                       </Typography>
                     </CardContent>
                   </CardActionArea>
-                  <Button onClick={() => handleEdit(student._id)}>
-                    <EditIcon sx={{ marginLeft: "10px" }} />
-                  </Button>
-                  <Button onClick={() => handleDelete(student._id)}>
-                    <DeleteIcon sx={{ color: "red" }} />
-                  </Button>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      p: 1,
+                    }}
+                  >
+                    <Button onClick={() => handleEdit(student._id)}>
+                      <EditIcon />
+                    </Button>
+                    <Button onClick={() => handleDelete(student._id)}>
+                      <DeleteIcon sx={{ color: "red" }} />
+                    </Button>
+                  </Box>
                 </Card>
-              );
-            })}
+              </Grid>
+            ))}
+          </Grid>
         </Box>
       </Box>
     </>

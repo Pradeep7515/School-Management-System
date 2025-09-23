@@ -170,7 +170,7 @@ export default function Assignment() {
           handleClose={handleMessageClose}
         />
       )}
-      <Paper sx={{ mb: "20px" }}>
+      {/* <Paper sx={{ mb: "20px" }}>
         <Box>
           <FormControl sx={{ minWidth: "210px", mt: "10px" }}>
             <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
@@ -193,7 +193,7 @@ export default function Assignment() {
             </Select>
           </FormControl>
         </Box>
-      </Paper>
+      </Paper> */}
       <Paper>
         <Box
           component="form"
@@ -224,6 +224,26 @@ export default function Assignment() {
               {Formik.errors.date}
             </p>
           ) : null}
+          <FormControl fullWidth sx={{ mt: "10px" }}>
+            <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
+            <Select
+              label="Student Class"
+              onChange={(e) => {
+                setSelectedClass(e.target.value);
+              }}
+              value={selectedClass}
+            >
+              <MenuItem value="">Select class</MenuItem>
+              {classes &&
+                classes.map((x) => {
+                  return (
+                    <MenuItem key={x.id} value={x._id}>
+                      {x.class_text} ({x.class_num})
+                    </MenuItem>
+                  );
+                })}
+            </Select>
+          </FormControl>
           <FormControl fullWidth sx={{ mt: "10px" }}>
             <InputLabel id="demo-simple-select-label">Subject</InputLabel>
             <Select

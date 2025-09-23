@@ -36,22 +36,22 @@ export default function AttendanceDetails() {
       const response = await axios.get(`${baseApi}/attendance/${studentId}`);
       console.log("Attendance Data", response.data.attendance);
       setAttendanceData(response.data.attendance);
-      // const presentCount = response.data.attendance.filter(
-      //   (attendance) => attendance.status === "Present"
-      // ).length;
-      // const absentCount = response.data.attendance.filter(
-      //   (attendance) => attendance.status === "Absent"
-      // ).length;
-      // setPresent(presentCount);
-      // setAbsent(absentCount);
+      const presentCount = response.data.attendance.filter(
+        (attendance) => attendance.status === "Present"
+      ).length;
+      const absentCount = response.data.attendance.filter(
+        (attendance) => attendance.status === "Absent"
+      ).length;
+      setPresent(presentCount);
+      setAbsent(absentCount);
 
-      response.data.attendance.forEach((attendance) => {
-        if (attendance.status === "Present") {
-          setPresent(present + 1);
-        } else {
-          setAbsent(absent + 1);
-        }
-      });
+      // response.data.attendance.forEach((attendance) => {
+      //   if (attendance.status === "Present") {
+      //     setPresent(present + 1);
+      //   } else {
+      //     setAbsent(absent + 1);
+      //   }
+      // });
     } catch (error) {
       console.log("Error In Fetch Student Attendance Data", error);
       navigate("/school/attendance");
@@ -102,8 +102,8 @@ export default function AttendanceDetails() {
               <Table sx={{ minWidth: 650 }} aria-label="simple table">
                 <TableHead>
                   <TableRow>
-                    <TableCell>Date</TableCell>
-                    <TableCell>Status</TableCell>
+                    <TableCell align="center">Date</TableCell>
+                    <TableCell align="center">Status</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -115,10 +115,12 @@ export default function AttendanceDetails() {
                           "&:last-child td, &:last-child th": { border: 0 },
                         }}
                       >
-                        <TableCell component="th" scope="row">
+                        <TableCell align="center">
                           {converDate(attendance.date)}
                         </TableCell>
-                        <TableCell align="right">{attendance.status}</TableCell>
+                        <TableCell align="center">
+                          {attendance.status}
+                        </TableCell>
                       </TableRow>
                     ))}
                 </TableBody>

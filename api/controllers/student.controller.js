@@ -16,47 +16,67 @@ module.exports = {
         if (student) {
           return res
             .status(409)
-            .json({ success: false, message: "Email s already registered" });
-        } else {
-          const photo = files.image[0];
-          let filepath = photo.filepath;
-          let originalFilename = photo.originalFilename.replace(" ", "_");
-          let newPath = path.join(
-            __dirname,
-            process.env.STUDENT_IMAGE_PATH,
-            originalFilename
-          );
-          let photoData = fs.readFileSync(filepath);
-          fs.writeFileSync(newPath, photoData);
-
-          const salt = bcrypt.genSaltSync(10);
-          const hashpassowrd = bcrypt.hashSync(fields.password[0], salt);
-          const newStudent = new Student({
-            school: req.user.schoolId,
-            email: fields.email[0],
-            name: fields.name[0],
-            student_class: fields.student_class[0],
-            age: fields.age[0],
-            gender: fields.gender[0],
-            guardian: fields.guardian[0],
-            guardian_phone: fields.guardian_phone[0],
-            student_image: originalFilename,
-            password: hashpassowrd,
-          });
-
-          const savedStudent = await newStudent.save();
-          res.status(200).json({
-            success: true,
-            data: savedStudent,
-            message: "Student registered successfully",
-          });
+            .json({ success: false, message: "Email already registered" });
         }
+
+        // Generate Student ID
+        const year = new Date().getFullYear(); // e.g., 2025
+        const prefix = `ADM${year}`;
+
+        // Find last student with this prefix
+        const lastStudent = await Student.findOne({
+          student_id: { $regex: `^${prefix}` },
+        }).sort({ createdAt: -1 });
+
+        let lastNumber = 0;
+        if (lastStudent && lastStudent.student_id) {
+          lastNumber = parseInt(lastStudent.student_id.split("-")[1]);
+        }
+
+        const newNumber = String(lastNumber + 1).padStart(3, "0"); // e.g., 001
+        const studentId = `${prefix}-${newNumber}`;
+
+        // Handle student image
+        const photo = files.image[0];
+        const filepath = photo.filepath;
+        const originalFilename = photo.originalFilename.replace(" ", "_");
+        const newPath = path.join(
+          __dirname,
+          process.env.STUDENT_IMAGE_PATH,
+          originalFilename
+        );
+        fs.writeFileSync(newPath, fs.readFileSync(filepath));
+
+        // Hash password
+        const salt = bcrypt.genSaltSync(10);
+        const hashPassword = bcrypt.hashSync(fields.password[0], salt);
+
+        // Create new student
+        const newStudent = new Student({
+          school: req.user.schoolId,
+          student_id: studentId, // <-- set generated student ID
+          email: fields.email[0],
+          name: fields.name[0],
+          student_class: fields.student_class[0],
+          age: fields.age[0],
+          gender: fields.gender[0],
+          guardian: fields.guardian[0],
+          guardian_phone: fields.guardian_phone[0],
+          student_image: originalFilename,
+          password: hashPassword,
+        });
+
+        const savedStudent = await newStudent.save();
+        res.status(200).json({
+          success: true,
+          data: savedStudent,
+          message: "Student registered successfully",
+        });
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        message: "Failed to register Student",
-      });
+      res
+        .status(500)
+        .json({ success: false, message: "Failed to register Student" });
     }
   },
 
