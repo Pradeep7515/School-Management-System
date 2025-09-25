@@ -29,7 +29,7 @@ import ProtectedRoute from "./guard/ProtectedRoute.jsx";
 import { AuthContext, AuthProvider } from "./context/AuthContext";
 import AttendanceStudentList from "./school/components/attendance/AttendanceStudentList.jsx";
 import AttendanceDetails from "./school/components/attendance/AttendanceDetails.jsx";
-import LogOut from "./client/conponents/logout/logOut.jsx";
+import LogOut from "./client/conponents/logout/LogOut.jsx";
 import DraggableButton from "./basc utility components/draggable/DraggableButton.jsx";
 import { ThemeProvider } from "@emotion/react";
 import { useContext } from "react";
@@ -37,6 +37,9 @@ import lightTheme from "./basc utility components/light theme/lightTheme.js";
 import darkTheme from "./basc utility components/dark theme/darkTheme.js";
 import Assignment from "./school/components/assignment/Assignment.jsx";
 import StudentFees from "./school/components/fees/StudentFees.jsx";
+import ClerkRegister from "./client/conponents/Clerk Register/Register.jsx";
+import Fees from "./student/components/fees/Fees.jsx";
+import TeacherMeetingForm from "./school/components/StaffMeeting/TeacherMeetingForm.jsx";
 function App() {
   const { dark } = useContext(AuthContext);
 
@@ -49,7 +52,7 @@ function App() {
           <Route
             path="school"
             element={
-              <ProtectedRoute allowedRoles={["SCHOOL"]}>
+              <ProtectedRoute allowedRoles={["SCHOOL", "clerk", "principal"]}>
                 <School />
               </ProtectedRoute>
             }
@@ -67,6 +70,7 @@ function App() {
             <Route path="subjects" element={<Subjects />} />
             <Route path="assignments" element={<Assignment />} />
             <Route path="fees" element={<StudentFees />} />
+            <Route path="meeting" element={<TeacherMeetingForm />} />
           </Route>
 
           {/* Student */}
@@ -83,6 +87,7 @@ function App() {
             <Route path="examinations" element={<ExaminationsStudent />} />
             <Route path="notice" element={<NoticeStudent />} />
             <Route path="schedule" element={<ScheduleStudent />} />
+            <Route path="fees" element={<Fees />} />
           </Route>
           {/* Teacher */}
           <Route
@@ -104,9 +109,10 @@ function App() {
             <Route index element={<Home />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
-            <Route path="school/logout" element={<LogOut />} />
-            <Route path="student/logout" element={<LogOut />} />
-            <Route path="teacher/logout" element={<LogOut />} />
+            <Route path="clerkRegister" element={<ClerkRegister />} />
+            <Route path="logout" element={<LogOut />} />
+            {/* <Route path="student/logout" element={<LogOut />} />
+            <Route path="teacher/logout" element={<LogOut />} /> */}
           </Route>
         </Routes>
       </BrowserRouter>

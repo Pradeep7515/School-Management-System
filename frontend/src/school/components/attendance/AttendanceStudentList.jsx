@@ -259,18 +259,16 @@ export default function AttendanceStudentList() {
                     {students &&
                       students.map((student) => (
                         <TableRow
-                          key={student.name}
+                          key={student._id}
                           sx={{
                             "&:last-child td, &:last-child th": { border: 0 },
                           }}
                         >
                           <TableCell component="th" scope="row">
-                            {student.name}
+                            {student.first_name + " " + student.last_name}
                           </TableCell>
                           <TableCell align="right">{student.gender}</TableCell>
-                          <TableCell align="right">
-                            {student.guardian_phone}
-                          </TableCell>
+                          <TableCell align="right">{student.phone}</TableCell>
                           <TableCell align="right">
                             {student.student_class.class_text}
                           </TableCell>

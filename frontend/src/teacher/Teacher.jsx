@@ -142,7 +142,7 @@ export default function Teacher() {
       icon: NotificationsIcon,
     },
     {
-      link: "logout",
+      link: "/logout",
       component: "Log Out",
       icon: LogoutIcon,
     },

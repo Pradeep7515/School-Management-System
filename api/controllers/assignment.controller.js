@@ -3,7 +3,7 @@ const Submission = require("../models/submission.model");
 const formidable = require("formidable");
 const fs = require("fs");
 const path = require("path");
-require("dotenv").config();
+  require("dotenv").config();
 
 // ----------------------
 // Create Assignment

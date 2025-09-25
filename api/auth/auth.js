@@ -19,7 +19,9 @@ const authMiddleware = (roles = []) => {
         }
         next();
       }
-    } catch (error) {}
+    } catch (error) {
+      res.status(401).json({ success: false, message: "Invalid token" });
+    }
   };
 };
 

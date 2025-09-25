@@ -5,8 +5,7 @@ import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { useFormik } from "formik";
 import { periodSchema } from "../../../yupSchema/periodSchema";
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { baseApi } from "../../../environment";
 import dayjs from "dayjs";
@@ -72,6 +71,7 @@ export default function ScheduleEvent({
 
   const [teachers, setTeachers] = useState([]);
   const [subjects, setSubjects] = useState([]);
+  const [existingPeriods, setExistingPeriods] = useState([]);
 
   const initialValues = {
     teacher: "",
@@ -82,17 +82,15 @@ export default function ScheduleEvent({
   const Formik = useFormik({
     initialValues,
     validationSchema: periodSchema,
-    onSubmit: (values) => {
-      let date = new Date(values.date);
-      let startTime = values.period.split("-")[0];
-      let endTime = values.period.split("-")[1];
-      let BACKEND_URL = `${baseApi}/schedule/create`;
+    onSubmit: async (values) => {
+      const date = new Date(values.date);
+      const [startTime, endTime] = values.period.split("-");
+      const BACKEND_URL = edit
+        ? `${baseApi}/schedule/update/${selectedEventId}`
+        : `${baseApi}/schedule/create`;
 
-      if (edit) {
-        BACKEND_URL = `${baseApi}/schedule/update/${selectedEventId}`;
-      }
-      axios
-        .post(BACKEND_URL, {
+      try {
+        await axios.post(BACKEND_URL, {
           ...values,
           selectedClass,
           startTime: new Date(date).setHours(
@@ -103,37 +101,50 @@ export default function ScheduleEvent({
             endTime.split(":")[0],
             endTime.split(":")[1]
           ),
-        })
-        .then((resp) => {
-          console.log(resp);
-          Formik.resetForm();
-          handleEventClose();
-          handleMessageNew(resp.data.message, "success");
-        })
-        .catch((error) => {
-          console.log(error);
-          handleMessageNew("Error adding new period", "error");
         });
+        Formik.resetForm();
+        handleEventClose();
+        handleMessageNew(
+          edit ? "Period updated successfully" : "Period added successfully",
+          "success"
+        );
+      } catch (error) {
+        console.error(error);
+        handleMessageNew(
+          error.response?.data?.message || "Error adding/updating period",
+          "error"
+        );
+      }
     },
   });
 
+  // Fetch teachers, subjects, and existing schedules
   const fetchData = async () => {
-    const teacherResponse = await axios.get(`${baseApi}/teacher/all`, {
-      params: {},
-    });
-    setTeachers(teacherResponse.data.data);
-    const subjectResponse = await axios.get(`${baseApi}/subject/all`);
-    setSubjects(subjectResponse.data.data);
+    try {
+      const [teacherResp, subjectResp, scheduleResp] = await Promise.all([
+        axios.get(`${baseApi}/teacher/all`),
+        axios.get(`${baseApi}/subject/all`),
+        selectedClass
+          ? axios.get(`${baseApi}/schedule/fetch-with-class/${selectedClass}`)
+          : Promise.resolve({ data: { data: [] } }),
+      ]);
+
+      setTeachers(teacherResp.data.data);
+      setSubjects(subjectResp.data.data);
+      setExistingPeriods(scheduleResp.data.data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [selectedClass]);
 
   const dateFormat = (date) => {
-    const dateHours = date.getHours();
-    const dateMinutes = date.getMinutes();
-    return `${dateHours}:${dateMinutes < 10 ? "0" : ""}${dateMinutes}`;
+    const h = date.getHours();
+    const m = date.getMinutes();
+    return `${h}:${m < 10 ? "0" : ""}${m}`;
   };
 
   const handleCancel = () => {
@@ -146,13 +157,11 @@ export default function ScheduleEvent({
       axios
         .delete(`${baseApi}/schedule/delete/${selectedEventId}`)
         .then((resp) => {
-          console.log(resp);
           handleMessageNew(resp.data.message, "success");
-          // Formik.resetForm();
           handleCancel();
         })
-        .catch((error) => {
-          console.log(error);
+        .catch((err) => {
+          console.error(err);
           handleMessageNew("Error deleting period", "error");
         });
     }
@@ -160,155 +169,144 @@ export default function ScheduleEvent({
 
   useEffect(() => {
     if (selectedEventId) {
-      axios
-        .get(`${baseApi}/schedule/fetch/${selectedEventId}`)
-        .then((resp) => {
-          console.log(resp.data.data);
-          Formik.setFieldValue("teacher", resp.data.data.teacher);
-          Formik.setFieldValue("subject", resp.data.data.subject);
-          let start = new Date(resp.data.data.startTime);
-          let end = new Date(resp.data.data.endTime);
-          const finalFormatedTime = dateFormat(start) + "-" + dateFormat(end);
-          Formik.setFieldValue("period", finalFormatedTime);
-          Formik.setFieldValue("date", start);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+      axios.get(`${baseApi}/schedule/fetch/${selectedEventId}`).then((resp) => {
+        const data = resp.data.data;
+        Formik.setFieldValue("teacher", data.teacher);
+        Formik.setFieldValue("subject", data.subject);
+        const start = new Date(data.startTime);
+        const end = new Date(data.endTime);
+        Formik.setFieldValue(
+          "period",
+          `${dateFormat(start)}-${dateFormat(end)}`
+        );
+        Formik.setFieldValue("date", start);
+      });
     }
   }, [selectedEventId]);
+
+  const isPeriodDisabled = (start, end) => {
+    return existingPeriods.some((p) => {
+      if (edit && p._id === selectedEventId) return false; // ignore current editing period
+      const pStart =
+        new Date(p.startTime).getHours() * 60 +
+        new Date(p.startTime).getMinutes();
+      const pEnd =
+        new Date(p.endTime).getHours() * 60 + new Date(p.endTime).getMinutes();
+      const newStart =
+        parseInt(start.split(":")[0]) * 60 + parseInt(start.split(":")[1]);
+      const newEnd =
+        parseInt(end.split(":")[0]) * 60 + parseInt(end.split(":")[1]);
+      return newStart < pEnd && newEnd > pStart;
+    });
+  };
+
   return (
-    <>
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "50vw",
-          minHeight: "230px",
-          margin: "auto",
-          background: "#fff",
-        }}
-        noValidate
-        autoComplete="off"
-        onSubmit={Formik.handleSubmit}
-      >
-        {edit ? (
-          <Typography variant="h5" sx={{ textAlign: "center" }}>
-            Edit Period
-          </Typography>
-        ) : (
-          <Typography variant="h5" sx={{ textAlign: "center" }}>
-            Add New Period
-          </Typography>
-        )}
-        <FormControl fullWidth>
-          <InputLabel>Teachers</InputLabel>
-          <Select
-            value={Formik.values.teacher}
-            label="Teachers"
-            name="teacher"
-            onChange={Formik.handleChange}
-            onBlur={Formik.handleBlur}
-          >
-            {teachers &&
-              teachers.map((x) => {
-                return (
-                  <MenuItem key={x._id} value={x._id}>
-                    {x.name}
-                  </MenuItem>
-                );
-              })}
-          </Select>
-        </FormControl>
+    <Box
+      component="form"
+      sx={{
+        "& > :not(style)": { m: 1 },
+        display: "flex",
+        flexDirection: "column",
+        width: "50vw",
+        minHeight: "230px",
+        margin: "auto",
+        background: "#fff",
+      }}
+      noValidate
+      autoComplete="off"
+      onSubmit={Formik.handleSubmit}
+    >
+      <Typography variant="h5" sx={{ textAlign: "center" }}>
+        {edit ? "Edit Period" : "Add New Period"}
+      </Typography>
 
-        {Formik.errors.teacher && Formik.touched.teacher ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.teacher}
-          </p>
-        ) : null}
-
-        <FormControl fullWidth>
-          <InputLabel>Subjects</InputLabel>
-          <Select
-            value={Formik.values.subject}
-            label="Subjects"
-            name="subject"
-            onChange={Formik.handleChange}
-            onBlur={Formik.handleBlur}
-          >
-            {subjects &&
-              subjects.map((x) => {
-                return (
-                  <MenuItem key={x._id} value={x._id}>
-                    {x.subject_name}
-                  </MenuItem>
-                );
-              })}
-          </Select>
-        </FormControl>
-
-        {Formik.errors.subject && Formik.touched.subject ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.subject}
-          </p>
-        ) : null}
-        <FormControl fullWidth>
-          <InputLabel>Period</InputLabel>
-          <Select
-            value={Formik.values.period}
-            label="Period"
-            name="period"
-            onChange={Formik.handleChange}
-            onBlur={Formik.handleBlur}
-          >
-            {periods &&
-              periods.map((x) => {
-                return (
-                  <MenuItem key={x.id} value={`${x.StartTime}-${x.EndTime}`}>
-                    {x.label}{" "}
-                  </MenuItem>
-                );
-              })}
-          </Select>
-        </FormControl>
-
-        {Formik.errors.period && Formik.touched.period ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.period}
-          </p>
-        ) : null}
-
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DemoContainer components={["DatePicker"]}>
-            <DatePicker
-              label="Select Date"
-              onBlur={Formik.handleBlur}
-              name="date"
-              // onChange={Formik.handleChange}
-              // value={dayjs(Formik.values.date)}
-              value={Formik.values.date ? dayjs(Formik.values.date) : null}
-              onChange={(newValue) => Formik.setFieldValue("date", newValue)}
-            />
-          </DemoContainer>
-        </LocalizationProvider>
-
-        <Button type="submit" variant="contained">
-          Submit
-        </Button>
-        <Button
-          type="button"
-          variant="contained"
-          sx={{ backgroundColor: "red", color: "white" }}
-          onClick={handleDelete}
+      <FormControl fullWidth>
+        <InputLabel>Teachers</InputLabel>
+        <Select
+          value={Formik.values.teacher}
+          name="teacher"
+          onChange={Formik.handleChange}
+          onBlur={Formik.handleBlur}
         >
-          Delete
-        </Button>
-        <Button type="button" variant="outlined" onClick={handleCancel}>
-          Cancel
-        </Button>
-      </Box>
-    </>
+          {teachers.map((t) => (
+            <MenuItem key={t._id} value={t._id}>
+              {t.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      {Formik.errors.teacher && Formik.touched.teacher && (
+        <p style={{ color: "red" }}>{Formik.errors.teacher}</p>
+      )}
+
+      <FormControl fullWidth>
+        <InputLabel>Subjects</InputLabel>
+        <Select
+          value={Formik.values.subject}
+          name="subject"
+          onChange={Formik.handleChange}
+          onBlur={Formik.handleBlur}
+        >
+          {subjects.map((s) => (
+            <MenuItem key={s._id} value={s._id}>
+              {s.subject_name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      {Formik.errors.subject && Formik.touched.subject && (
+        <p style={{ color: "red" }}>{Formik.errors.subject}</p>
+      )}
+
+      <FormControl fullWidth>
+        <InputLabel>Period</InputLabel>
+        <Select
+          value={Formik.values.period}
+          name="period"
+          onChange={Formik.handleChange}
+          onBlur={Formik.handleBlur}
+        >
+          {periods.map((p) => (
+            <MenuItem
+              key={p.id}
+              value={`${p.StartTime}-${p.EndTime}`}
+              disabled={isPeriodDisabled(p.StartTime, p.EndTime)}
+            >
+              {p.label}{" "}
+              {isPeriodDisabled(p.StartTime, p.EndTime) ? "(Occupied)" : ""}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      {Formik.errors.period && Formik.touched.period && (
+        <p style={{ color: "red" }}>{Formik.errors.period}</p>
+      )}
+
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <DemoContainer components={["DatePicker"]}>
+          <DatePicker
+            label="Select Date"
+            name="date"
+            value={Formik.values.date ? dayjs(Formik.values.date) : null}
+            onChange={(newValue) => Formik.setFieldValue("date", newValue)}
+          />
+        </DemoContainer>
+      </LocalizationProvider>
+
+      <Button type="submit" variant="contained">
+        Submit
+      </Button>
+      <Button
+        type="button"
+        variant="contained"
+        sx={{ backgroundColor: "red", color: "white" }}
+        onClick={handleDelete}
+      >
+        Delete
+      </Button>
+      <Button type="button" variant="outlined" onClick={handleCancel}>
+        Cancel
+      </Button>
+    </Box>
   );
 }

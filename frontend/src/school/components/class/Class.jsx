@@ -147,7 +147,7 @@ export default function Class() {
 
         <TextField
           name="class_text"
-          label="Class Text"
+          label="Class"
           onChange={Formik.handleChange}
           value={Formik.values.class_text}
           onBlur={Formik.handleBlur}
@@ -160,7 +160,7 @@ export default function Class() {
 
         <TextField
           name="class_num"
-          label="Class Number"
+          label="Section"
           onChange={Formik.handleChange}
           value={Formik.values.class_num}
           onBlur={Formik.handleBlur}

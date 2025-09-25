@@ -34,7 +34,7 @@ export default function AttendanceDetails() {
   const fetchAttendanceData = async () => {
     try {
       const response = await axios.get(`${baseApi}/attendance/${studentId}`);
-      console.log("Attendance Data", response.data.attendance);
+      // console.log("Attendance Data", response.data.attendance);
       setAttendanceData(response.data.attendance);
       const presentCount = response.data.attendance.filter(
         (attendance) => attendance.status === "Present"
@@ -44,22 +44,14 @@ export default function AttendanceDetails() {
       ).length;
       setPresent(presentCount);
       setAbsent(absentCount);
-
-      // response.data.attendance.forEach((attendance) => {
-      //   if (attendance.status === "Present") {
-      //     setPresent(present + 1);
-      //   } else {
-      //     setAbsent(absent + 1);
-      //   }
-      // });
     } catch (error) {
       console.log("Error In Fetch Student Attendance Data", error);
       navigate("/school/attendance");
     }
   };
 
-  const converDate = (dateData) => {
-    const date = new Date();
+  const converDate = (dataData) => {
+    const date = new Date(dataData);
     return (
       date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
     );

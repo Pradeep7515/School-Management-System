@@ -8,19 +8,29 @@ const {
   getStudentOwnData,
   getStudentWithId,
   deleteStudentWithId,
+  updateStudentStatus,
 } = require("../controllers/student.controller");
 
 const router = express.Router();
-router.post("/register", authMiddleware(["SCHOOL"]), registerStudent);
+router.post("/register", authMiddleware(["SCHOOL", "clerk"]), registerStudent);
 router.get(
   "/all",
-  authMiddleware(["SCHOOL", "STUDENT", "TEACHER"]),
+  authMiddleware(["SCHOOL", "STUDENT", "TEACHER", "clerk", "principal"]),
   getStudentsWithQuery
 );
 router.post("/login", loginStudent);
-router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateStudent);
+router.patch("/update/:id", authMiddleware(["SCHOOL", "clerk"]), updateStudent);
 router.get("/fetch-single", authMiddleware(["STUDENT"]), getStudentOwnData);
-router.get("/fetch/:id", authMiddleware(["SCHOOL"]), getStudentWithId);
-router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteStudentWithId);
+router.get("/fetch/:id", authMiddleware(["SCHOOL", "clerk"]), getStudentWithId);
+router.delete(
+  "/delete/:id",
+  authMiddleware(["SCHOOL", "clerk"]),
+  deleteStudentWithId
+);
+router.patch(
+  "/status/:id",
+  authMiddleware(["SCHOOL", "clerk"]),
+  updateStudentStatus
+);
 
 module.exports = router;

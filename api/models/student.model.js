@@ -4,33 +4,58 @@ const studentSchema = new mongoose.Schema({
   school: {
     type: mongoose.Schema.ObjectId,
     ref: "School",
+    required: true,
   },
-  student_id: { type: String, unique: true }, // <-- new field
+  updated_by: {
+    type: mongoose.Schema.ObjectId,
+    ref: "Clerk",
+    required: true,
+  },
+  student_id: {
+    type: String,
+    unique: true,
+    required: true,
+  },
   email: {
     type: String,
     required: true,
+    unique: true,
   },
-  name: {
+  first_name: {
     type: String,
+    required: true,
+  },
+  last_name: {
+    type: String,
+    required: true,
+  },
+  dob: {
+    type: Date,
     required: true,
   },
   student_class: {
     type: mongoose.Schema.ObjectId,
     ref: "Class",
+    required: true,
   },
   age: {
-    type: String,
+    type: Number,
     required: true,
   },
   gender: {
     type: String,
     required: true,
   },
-  guardian: {
+  parent: {
+    type: mongoose.Schema.ObjectId,
+    ref: "Parent",
+    required: true,
+  },
+  address: {
     type: String,
     required: true,
   },
-  guardian_phone: {
+  phone: {
     type: String,
     required: true,
   },
@@ -38,13 +63,18 @@ const studentSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  status: {
+    type: String,
+    enum: ["Active", "Inactive"],
+    default: "Active",
+  },
   password: {
     type: String,
     required: true,
   },
-  createAt: {
+  createdAt: {
     type: Date,
-    default: new Date(),
+    default: Date.now,
   },
 });
 

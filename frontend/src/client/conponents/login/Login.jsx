@@ -21,151 +21,139 @@ export default function Login() {
 
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
-  const handleMessageClose = () => {
-    setMessage("");
-  };
-  const initialValues = {
-    email: "",
-    password: "",
-  };
+  const handleMessageClose = () => setMessage("");
+
+  const initialValues = { email: "", password: "" };
+
   const Formik = useFormik({
     initialValues,
     validationSchema: loginSchema,
     onSubmit: (values) => {
       let URL;
-      if (role === "student") {
-        URL = "http://localhost:5000/api/student/login";
-      } else if (role === "teacher") {
+      if (role === "student") URL = "http://localhost:5000/api/student/login";
+      else if (role === "teacher")
         URL = "http://localhost:5000/api/teacher/login";
-      } else if (role === "school") {
+      else if (role === "school")
         URL = "http://localhost:5000/api/school/login";
-      } else if (role === "parent") {
+      else if (role === "clerk" || role === "principal")
+        URL = "http://localhost:5000/api/clerk/login"; // Clerk & Principal
+      else if (role === "parent")
         URL = "http://localhost:5000/api/parent/login";
-      }
+
       axios
-        .post(URL, { ...values })
+        .post(URL, values)
         .then((resp) => {
-          const token = resp.headers.get("Authorization");
-          if (token) {
-            localStorage.setItem("token", token);
-          }
+          // Save JWT token from response
+          const token = resp.data.token || resp.headers["authorization"];
+          if (token) localStorage.setItem("token", token);
+
+          // Save user info
           const user = resp.data.user;
-          if (user) {
-            localStorage.setItem("user", JSON.stringify(user));
-          }
-          login(resp.data.user);
+          if (user) localStorage.setItem("user", JSON.stringify(user));
+
+          login(user);
           setMessage(resp.data.message);
           setMessageType("success");
           Formik.resetForm();
-          navigate(
-            role === "school"
-              ? "/school"
-              : role === "student"
-              ? "/student"
-              : role === "teacher"
-              ? "/teacher"
-              : role === "parent"
-              ? "/parent"
-              : "/"
-          );
+
+          // Redirect based on role
+          if (role === "student") navigate("/student");
+          else if (role === "teacher") navigate("/teacher");
+          else if (
+            role === "school" ||
+            role === "clerk" ||
+            role === "principal"
+          )
+            navigate("/school");
+          else if (role === "parent") navigate("/parent");
         })
         .catch((e) => {
-          setMessage(e.response.data.message);
+          setMessage(e.response?.data?.message || "Login failed");
           setMessageType("error");
-          console.log("Error", e);
+          console.log("Login error:", e);
         });
     },
   });
 
   return (
-    <>
+    <Box
+      component={"div"}
+      sx={{
+        background:
+          "url(https://cdn.pixabay.com/photo/2017/08/12/21/42/back2school-2635456_1280.png)",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+        height: "100%",
+        minHeight: "80vh",
+        paddingTop: "60px",
+        paddingBottom: "60px",
+      }}
+    >
+      {message && (
+        <MessageSnackbar
+          message={message}
+          messageType={messageType}
+          handleClose={handleMessageClose}
+        />
+      )}
+
       <Box
-        component={"div"}
+        component="form"
         sx={{
-          background:
-            "url(https://cdn.pixabay.com/photo/2017/08/12/21/42/back2school-2635456_1280.png)",
-          backgroundSize: "cover",
-          backgroundRepeat: "no-repeat",
-          height: "100%",
-          minHeight: "80vh",
-          paddingTop: "60px",
-          paddingBottom: "60px",
+          "& > :not(style)": { m: 1 },
+          display: "flex",
+          flexDirection: "column",
+          width: "50vw",
+          minHeight: "230px",
+          margin: "auto",
+          background: "#fff",
         }}
+        onSubmit={Formik.handleSubmit}
       >
-        {message && (
-          <MessageSnackbar
-            message={message}
-            messageType={messageType}
-            handleClose={handleMessageClose}
-          />
+        <Typography variant="h2" sx={{ textAlign: "center", margin: "20px" }}>
+          Login
+        </Typography>
+
+        {/* Role Selection */}
+        <FormControl fullWidth>
+          <InputLabel>Role</InputLabel>
+          <Select value={role} onChange={(e) => setRole(e.target.value)}>
+            <MenuItem value="student">Student</MenuItem>
+            <MenuItem value="teacher">Teacher</MenuItem>
+            <MenuItem value="school">School</MenuItem>
+            <MenuItem value="clerk">Clerk</MenuItem>
+            <MenuItem value="principal">Principal</MenuItem>
+            <MenuItem value="parent">Parent</MenuItem>
+          </Select>
+        </FormControl>
+
+        {/* Email */}
+        <TextField
+          name="email"
+          label="Email"
+          onChange={Formik.handleChange}
+          value={Formik.values.email}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.email && Formik.touched.email && (
+          <p style={{ color: "red" }}>{Formik.errors.email}</p>
         )}
 
-        <Box
-          component="form"
-          sx={{
-            "& > :not(style)": { m: 1 },
-            display: "flex",
-            flexDirection: "column",
-            width: "50vw",
-            minHeight: "230px",
-            margin: "auto",
-            background: "#fff",
-          }}
-          onSubmit={Formik.handleSubmit}
-        >
-          <Typography variant="h2" sx={{ textAlign: "center", margin: "20px" }}>
-            Login
-          </Typography>
-          <FormControl fullWidth>
-            <InputLabel id="demo-simple-select-label">Role</InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              id="demo-simple-select"
-              value={role}
-              label="Role"
-              onChange={(e) => {
-                setRole(e.target.value);
-              }}
-            >
-              <MenuItem value={"student"}>Student</MenuItem>
-              <MenuItem value={"teacher"}>Teacher</MenuItem>
-              <MenuItem value={"school"}>School</MenuItem>
-              <MenuItem value={"parent"}>Parent</MenuItem>
-            </Select>
-          </FormControl>
+        {/* Password */}
+        <TextField
+          type="password"
+          name="password"
+          label="Password"
+          onChange={Formik.handleChange}
+          value={Formik.values.password}
+          onBlur={Formik.handleBlur}
+        />
+        {Formik.errors.password && Formik.touched.password && (
+          <p style={{ color: "red" }}>{Formik.errors.password}</p>
+        )}
 
-          <TextField
-            // helperText="Please enter your name"
-            name="email"
-            label="Email"
-            onChange={Formik.handleChange}
-            value={Formik.values.email}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.email && Formik.touched.email ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.email}
-            </p>
-          ) : null}
-
-          <TextField
-            // helperText="Please enter your name"
-            type="password"
-            name="password"
-            label="Password"
-            onChange={Formik.handleChange}
-            value={Formik.values.password}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.password && Formik.touched.password ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.password}
-            </p>
-          ) : null}
-
-          <Button type="submit">Submit</Button>
-        </Box>
+        <Button type="submit">Submit</Button>
       </Box>
-    </>
+    </Box>
   );
 }

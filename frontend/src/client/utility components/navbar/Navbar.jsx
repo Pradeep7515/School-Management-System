@@ -21,6 +21,8 @@ function Navbar() {
     { link: "/", component: "Home" },
     { link: "/login", component: "Login" },
     { link: "/register", component: "Register" },
+    { link: "/clerkRegister", component: "ClerkRegister" },
+    { link: "/principalRegister", component: "PrincipalRegister" },
   ]);
   const [anchorElNav, setAnchorElNav] = React.useState(null);
 
@@ -48,7 +50,14 @@ function Navbar() {
       setPages([
         // { link: "/", component: "Home" },
         { link: "/logout", component: "Logout" },
-        { link: `/${user.role.toLowerCase()}`, component: "Dashboard" },
+        {
+          link:
+            user?.role?.toLowerCase() === "clerk" ||
+            user?.role?.toLowerCase() === "principal"
+              ? "/school"
+              : `/${user?.role?.toLowerCase()}`,
+          component: "Dashboard",
+        },
       ]);
     }
   }, [authenticated]);
@@ -61,8 +70,6 @@ function Navbar() {
           <Typography
             variant="h6"
             noWrap
-            component="a"
-            href="#app-bar-with-responsive-menu"
             sx={{
               mr: 2,
               display: { xs: "none", md: "flex" },
@@ -71,7 +78,9 @@ function Navbar() {
               letterSpacing: ".3rem",
               color: "inherit",
               textDecoration: "none",
+              cursor: "pointer", // make it look clickable
             }}
+            onClick={() => navigate("/")}
           >
             SCHOOL MANAGEMENT SYSTEM
           </Typography>
@@ -118,8 +127,6 @@ function Navbar() {
           <Typography
             variant="h5"
             noWrap
-            component="a"
-            href="#app-bar-with-responsive-menu"
             sx={{
               mr: 2,
               display: { xs: "flex", md: "none" },
@@ -130,6 +137,7 @@ function Navbar() {
               color: "inherit",
               textDecoration: "none",
             }}
+            onClick={() => navigate("/")}
           >
             SCHOOL MANAGEMENT SYSTEM
           </Typography>

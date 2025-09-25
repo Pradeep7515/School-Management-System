@@ -3,7 +3,7 @@ const Notice = require("../models/notice.model.js");
 module.exports = {
   getAllNotices: async (req, res) => {
     try {
-      console.log("user data", req.user);
+      // console.log("user data", req.user);
       const schoolId = req.user.schoolId;
       const allNotices = await Notice.find({ school: schoolId });
       res.status(200).json({
@@ -43,7 +43,7 @@ module.exports = {
 
   getStudentNotices: async (req, res) => {
     try {
-      console.log("user data", req.user);
+      // console.log("user data", req.user);
       const schoolId = req.user.schoolId;
       const allNotices = await Notice.find({
         school: schoolId,

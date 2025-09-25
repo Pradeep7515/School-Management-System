@@ -33,6 +33,8 @@ import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
+import { AuthContext } from "../context/AuthContext";
+import GroupsIcon from "@mui/icons-material/Groups";
 
 const drawerWidth = 240;
 
@@ -102,6 +104,8 @@ const Drawer = styled(MuiDrawer, {
 }));
 
 export default function School() {
+  const { user, authenticated } = React.useContext(AuthContext);
+
   const theme = useTheme();
   const [open, setOpen] = React.useState(false);
 
@@ -114,50 +118,89 @@ export default function School() {
   };
 
   const navArr = [
-    { link: "/", component: "Home", icon: HomeIcon },
-    { link: "/school/", component: "Dashboard", icon: DashboardCustomizeIcon },
+    {
+      link: "/",
+      component: "Home",
+      icon: HomeIcon,
+      roles: ["SCHOOL", "clerk", "principal"],
+    },
+    {
+      link: "/school/",
+      component: "Dashboard",
+      icon: DashboardCustomizeIcon,
+      roles: ["SCHOOL"],
+    },
     {
       link: "/school/class",
       component: "Class",
       icon: FormatListNumberedIcon,
+      roles: ["SCHOOL", "principal"],
     },
-    { link: "/school/subjects", component: "Subjects", icon: SubjectIcon },
-    { link: "/school/students", component: "Students", icon: PeopleIcon },
-    { link: "/school/teachers", component: "Teachers", icon: PeopleAltIcon },
+    {
+      link: "/school/subjects",
+      component: "Subjects",
+      icon: SubjectIcon,
+      roles: ["SCHOOL", "principal"],
+    },
+    {
+      link: "/school/students",
+      component: "Students",
+      icon: PeopleIcon,
+      roles: ["SCHOOL", "clerk", "principal"],
+    },
+    {
+      link: "/school/teachers",
+      component: "Teachers",
+      icon: PeopleAltIcon,
+      roles: ["SCHOOL", "principal"],
+    },
     {
       link: "/school/schedule",
       component: "Schedule",
       icon: EventIcon,
+      roles: ["SCHOOL", "clerk"],
     },
     {
       link: "/school/attendance",
       component: "Attendance",
       icon: RecentActorsIcon,
+      roles: ["SCHOOL", "clerk"],
     },
     {
       link: "/school/assignments",
       component: "Assignments",
       icon: AssignmentIcon,
+      roles: ["SCHOOL"],
     },
     {
       link: "/school/examinations",
-      component: "Examinatons",
+      component: "Examinations",
       icon: ExplicitIcon,
+      roles: ["SCHOOL", "principal"],
     },
     {
       link: "/school/notice",
       component: "Notice",
       icon: NotificationsIcon,
+      roles: ["SCHOOL", "clerk", "principal"],
     },
     {
       link: "/school/fees",
       component: "Fees",
       icon: CurrencyRupeeIcon,
+      roles: ["SCHOOL", "clerk"],
     },
     {
-      link: "logout",
+      link: "/school/meeting",
+      component: "Meeting",
+      icon: GroupsIcon,
+      roles: ["SCHOOL", "clerk", "principal"],
+    },
+    {
+      link: "/logout",
       component: "Log Out",
       icon: LogoutIcon,
+      roles: ["SCHOOL", "clerk", "principal"],
     },
   ];
 
@@ -200,20 +243,20 @@ export default function School() {
         </DrawerHeader>
         <Divider />
         <List>
-          {navArr.map((navItem, index) => (
-            <ListItem
-              component="button"
-              key={index}
-              onClick={() => {
-                handledNavigation(navItem.link);
-              }}
-            >
-              <ListItemIcon>
-                <navItem.icon />
-              </ListItemIcon>
-              <ListItemText primary={navItem.component} />
-            </ListItem>
-          ))}
+          {navArr
+            .filter((navItem) => navItem.roles.includes(user.role)) // only items for current role
+            .map((navItem, index) => (
+              <ListItem
+                component="button"
+                key={index}
+                onClick={() => handledNavigation(navItem.link)}
+              >
+                <ListItemIcon>
+                  <navItem.icon />
+                </ListItemIcon>
+                <ListItemText primary={navItem.component} />
+              </ListItem>
+            ))}
         </List>
         <Divider />
       </Drawer>

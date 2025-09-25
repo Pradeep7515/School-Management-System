@@ -16,20 +16,15 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import { useState, useEffect } from "react";
 
-//date picker
-import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useFormik } from "formik";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import dayjs from "dayjs";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import { assignmentSchema } from "../../../yupSchema/assignmentSchema";
+import { feesSchema } from "../../../yupSchema/feesSchema";
 
 export default function StudentFees() {
-  const [assignments, setAssignments] = useState([]);
+  const [studentFees, setStudentFees] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
 
   const [message, setMessage] = React.useState("");
@@ -39,45 +34,29 @@ export default function StudentFees() {
   };
 
   const initialValues = {
-    title: "",
-    description: "",
-    subject: "",
-    date: "",
+    student_id: "",
+    amount: "",
   };
 
   const Formik = useFormik({
     initialValues,
-    validationSchema: assignmentSchema,
+    validationSchema: feesSchema,
     onSubmit: async (values) => {
       try {
-        let URL = `${baseApi}/assignment/create`;
-        if (editId) {
-          URL = `${baseApi}/assignment/update/${editId}`;
-        }
-        console.log("Assignment Data", values);
+        let URL = `${baseApi}/fees/create`;
+
         const response = await axios.post(URL, {
-          date: values.date,
-          subjectId: values.subject,
-          title: values.title,
-          description: values.description,
-          classId: selectedClass,
+          studentId: values.student_id,
+          amount: values.amount,
         });
-        console.log("Assignment created successfully", response.data);
-        if (editId) {
-          setMessage("Assignment updated successfully");
-        } else {
-          setMessage("Assignment created successfully");
-        }
+        console.log("Fees created successfully", response.data);
+        setMessage("Fees created successfully");
         setMessageType("success");
         Formik.resetForm();
         // setSelectedClass("");
       } catch (error) {
-        console.log("Error creating assignment", error);
-        if (editId) {
-          setMessage("Error updating assignment");
-        } else {
-          setMessage("Error creating assignment");
-        }
+        console.log("Error creating fees", error);
+        setMessage("Error creating fees");
         setMessageType("error");
       }
     },
@@ -95,62 +74,31 @@ export default function StudentFees() {
     }
   };
 
-  const [subjects, setSubjects] = useState([]);
-
-  const fetchSubjects = async () => {
+  const fetchStudentFees = async () => {
     try {
-      const response = await axios.get(`${baseApi}/subject/all`);
-      setSubjects(response.data.data);
+      const response = await axios.get(`${baseApi}/fees/all`);
+      setStudentFees(response.data.data);
+      console.log(response.data.data);
     } catch (error) {
       console.log(error);
     }
   };
+  const [students, setStudents] = useState([]);
 
-  const fetchAssignments = async () => {
+  const fetchStudents = async () => {
     try {
-      if (selectedClass) {
-        const response = await axios.get(
-          `${baseApi}/assignment/class/${selectedClass}`
-        );
-        setAssignments(response.data.data);
-        console.log("Assignments Data", response.data.data);
-        console.log(selectedClass);
-      }
+      const response = await axios.get(`${baseApi}/student/all`);
+      setStudents(response.data.data);
+      console.log(response.data.data);
     } catch (error) {
-      console.log("ERROR-> Seveing Fetch Assignments", error);
+      console.log(error);
     }
   };
-
   const converDate = (dateData) => {
     const date = new Date(dateData);
     return (
       date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
     );
-  };
-  const [editId, setEditId] = useState(null);
-  const handleEdit = (id) => {
-    setEditId(id);
-
-    const selectedAssignment = assignments.filter((x) => x._id === id);
-    Formik.setFieldValue("date", selectedAssignment[0].dueDate);
-    Formik.setFieldValue("subject", selectedAssignment[0].subject._id);
-    Formik.setFieldValue("title", selectedAssignment[0].title);
-    Formik.setFieldValue("description", selectedAssignment[0].description);
-    console.log(selectedAssignment);
-  };
-
-  const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this assignment?")) {
-      const response = await axios.delete(`${baseApi}/assignment/delete/${id}`);
-      console.log(response.data);
-      setMessage("Assignment deleted successfully");
-      setMessageType("success");
-    }
-  };
-
-  const handleEditCancel = () => {
-    setEditId(null);
-    Formik.resetForm();
   };
 
   useEffect(() => {
@@ -158,9 +106,10 @@ export default function StudentFees() {
   }, []);
 
   useEffect(() => {
-    fetchSubjects();
-    fetchAssignments();
-  }, [message, selectedClass]);
+    fetchStudentFees();
+    fetchStudents();
+  }, [message]);
+
   return (
     <>
       {message && (
@@ -170,30 +119,7 @@ export default function StudentFees() {
           handleClose={handleMessageClose}
         />
       )}
-      {/* <Paper sx={{ mb: "20px" }}>
-        <Box>
-          <FormControl sx={{ minWidth: "210px", mt: "10px" }}>
-            <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
-            <Select
-              label="Student Class"
-              onChange={(e) => {
-                setSelectedClass(e.target.value);
-              }}
-              value={selectedClass}
-            >
-              <MenuItem value="">Select class</MenuItem>
-              {classes &&
-                classes.map((x) => {
-                  return (
-                    <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
-                    </MenuItem>
-                  );
-                })}
-            </Select>
-          </FormControl>
-        </Box>
-      </Paper> */}
+
       <Paper>
         <Box
           component="form"
@@ -202,93 +128,53 @@ export default function StudentFees() {
           onSubmit={Formik.handleSubmit}
           sx={{ width: "24vw", minWidth: "310px", margin: "auto" }}
         >
-          {editId ? (
-            <Typography variant="h4">Edit Assignment</Typography>
-          ) : (
-            <Typography variant="h4">Add New Assignment</Typography>
-          )}
-          <LocalizationProvider dateAdapter={AdapterDayjs} fullWidth>
-            <DemoContainer components={["DatePicker"]} fullWidth>
-              <DatePicker
-                fullWidth
-                label="Select Date"
-                onBlur={Formik.handleBlur}
-                name="date"
-                value={Formik.values.date ? dayjs(Formik.values.date) : null}
-                onChange={(newValue) => Formik.setFieldValue("date", newValue)}
-              />
-            </DemoContainer>
-          </LocalizationProvider>
-          {Formik.errors.date && Formik.touched.date ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.date}
-            </p>
-          ) : null}
+          <Typography variant="h4">Add Student Fees</Typography>
+
           <FormControl fullWidth sx={{ mt: "10px" }}>
-            <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
+            <InputLabel id="demo-simple-select-label">Student Id</InputLabel>
             <Select
-              label="Student Class"
-              onChange={(e) => {
-                setSelectedClass(e.target.value);
-              }}
-              value={selectedClass}
-            >
-              <MenuItem value="">Select class</MenuItem>
-              {classes &&
-                classes.map((x) => {
-                  return (
-                    <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
-                    </MenuItem>
-                  );
-                })}
-            </Select>
-          </FormControl>
-          <FormControl fullWidth sx={{ mt: "10px" }}>
-            <InputLabel id="demo-simple-select-label">Subject</InputLabel>
-            <Select
-              name="subject"
+              name="student_id"
               onChange={Formik.handleChange}
               onBlur={Formik.handleBlur}
-              label="Subject"
+              label="Student Id"
               variant="filled"
               fullWidth
-              value={Formik.values.subject || ""}
+              value={Formik.values.student_id || ""}
             >
-              <MenuItem value="">Select subject</MenuItem>
-              {subjects &&
-                subjects.map((x) => {
+              <MenuItem value="">Select student</MenuItem>
+              {students &&
+                students.map((x) => {
                   return (
                     <MenuItem key={x._id} value={x._id}>
-                      {x.subject_name} ({x.subject_codename})
+                      {x.student_id}
                     </MenuItem>
                   );
                 })}
             </Select>
           </FormControl>
 
-          {Formik.errors.subject && Formik.touched.subject ? (
+          {Formik.errors.student_id && Formik.touched.student_id ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.subject}
+              {Formik.errors.student_id}
             </p>
           ) : null}
 
           <TextField
-            name="title"
+            name="amount"
             onChange={Formik.handleChange}
             onBlur={Formik.handleBlur}
-            label="Title"
+            label="Amount"
             variant="filled"
             fullWidth
-            value={Formik.values.title || ""}
+            value={Formik.values.amount || ""}
           />
 
-          {Formik.errors.title && Formik.touched.title ? (
+          {Formik.errors.amount && Formik.touched.amount ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.title}
+              {Formik.errors.amount}
             </p>
           ) : null}
-
+          {/* 
           <TextField
             name="description"
             onChange={Formik.handleChange}
@@ -303,70 +189,50 @@ export default function StudentFees() {
             <p style={{ color: "red", textTransform: "capitalize" }}>
               {Formik.errors.description}
             </p>
-          ) : null}
+          ) : null} */}
           <Button sx={{ mt: "20px" }} type="submit" variant="contained">
             Submit
           </Button>
-          {editId && (
-            <Button
-              sx={{ mt: "20px" }}
-              type="button"
-              onClick={handleEditCancel}
-              variant="outlined"
-            >
-              Cancel
-            </Button>
-          )}
         </Box>
       </Paper>
       <TableContainer component={Paper}>
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
-              <TableCell align="right">Title</TableCell>
-              <TableCell align="right">Description</TableCell>
-              <TableCell align="right">Subject</TableCell>
-              <TableCell align="right">Due Date</TableCell>
+              <TableCell align="right">No</TableCell>
+              <TableCell align="right">Date</TableCell>
+              <TableCell align="right">Student Name</TableCell>
+              <TableCell align="right">Student Id</TableCell>
+              <TableCell align="right">Amount</TableCell>
               <TableCell align="right">Action</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {assignments.map((assignment) => (
-              <TableRow
-                key={assignment._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="right" component="th" scope="row">
-                  {assignment.title}
-                </TableCell>
-                <TableCell align="right">{assignment.description}</TableCell>
-                <TableCell align="right">
-                  {assignment.subject?.subject_name} (
-                  {assignment.subject?.subject_codename})
-                </TableCell>
-                <TableCell align="right">
-                  {converDate(assignment.dueDate)}
-                </TableCell>
-                <TableCell align="right">
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleEdit(assignment._id)}
-                    sx={{ backgroundColor: "#55d8c1", marginRight: "5px" }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleDelete(assignment._id)}
-                    sx={{ backgroundColor: "tomato", marginRight: "5px" }}
-                  >
-                    Delete
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+            {studentFees &&
+              studentFees.map((studentfees) => (
+                <TableRow
+                  key={studentfees._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="right">
+                    {studentFees.indexOf(studentfees) + 1}
+                  </TableCell>
+                  <TableCell align="right" component="th" scope="row">
+                    {converDate(studentfees.createAt)}
+                  </TableCell>
+
+                  <TableCell align="right" component="th" scope="row">
+                    {studentfees.student_id?.first_name +
+                      " " +
+                      studentfees.student_id?.last_name}
+                  </TableCell>
+                  <TableCell align="right">
+                    {studentfees.student_id?.student_id}
+                  </TableCell>
+                  <TableCell align="right">{studentfees.amount}</TableCell>
+                  <TableCell align="right"></TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </TableContainer>

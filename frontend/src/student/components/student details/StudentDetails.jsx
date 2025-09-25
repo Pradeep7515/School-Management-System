@@ -46,13 +46,29 @@ export default function StudentDetails() {
                   <TableCell>
                     <b>Name :</b>
                   </TableCell>
-                  <TableCell align="right">{studentDetails.name}</TableCell>
+                  <TableCell align="right">
+                    {studentDetails.first_name + " " + studentDetails.last_name}
+                  </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
                     <b>Email :</b>
                   </TableCell>
                   <TableCell align="right">{studentDetails.email}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <b>Phone :</b>
+                  </TableCell>
+                  <TableCell align="right">{studentDetails.phone}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <b>DOB :</b>
+                  </TableCell>
+                  <TableCell align="right">
+                    {studentDetails.dob.split("T")[0]}
+                  </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
@@ -76,9 +92,15 @@ export default function StudentDetails() {
                 </TableRow>
                 <TableRow>
                   <TableCell>
-                    <b>Gaurdain :</b>
+                    <b>Guardian :</b>
                   </TableCell>
-                  <TableCell align="right">{studentDetails.guardian}</TableCell>
+                  <TableCell align="right">
+                    {studentDetails.parent?.guardians?.map((g, i) => (
+                      <div key={i}>
+                        {g.name} ({g.relation}) - {g.email}
+                      </div>
+                    ))}
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>

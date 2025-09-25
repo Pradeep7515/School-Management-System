@@ -10,17 +10,29 @@ const {
 } = require("../controllers/examination.controller");
 
 const router = express.Router();
-router.post("/create", authMiddleware(["SCHOOL"]), newExamination);
-router.get("/all", authMiddleware(["SCHOOL"]), getAllExamination);
+router.post(
+  "/create",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  newExamination
+);
+router.get(
+  "/all",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  getAllExamination
+);
 router.get(
   "/class/:id",
-  authMiddleware(["SCHOOL", "TEACHER", "STUDENT"]),
+  authMiddleware(["SCHOOL", "TEACHER", "STUDENT", "clerk", "principal"]),
   getExaminationsByClass
 );
-router.post("/update/:id", authMiddleware(["SCHOOL"]), updateExaminationWithId);
+router.post(
+  "/update/:id",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  updateExaminationWithId
+);
 router.delete(
   "/delete/:id",
-  authMiddleware(["SCHOOL"]),
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
   deleteExaminationWithId
 );
 

@@ -127,7 +127,12 @@ module.exports = {
 
   getSchoolOwnData: async (req, res) => {
     try {
-      const id = req.user.id;
+      let id;
+      if (req.user.role === "SCHOOL") {
+        id = req.user.id;
+      } else {
+        id = req.user.schoolId;
+      }
 
       const school = await School.findOne({ _id: id }).select([
         "-password", // hide password

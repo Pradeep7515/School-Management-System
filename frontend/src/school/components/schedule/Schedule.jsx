@@ -27,7 +27,6 @@ export default function Schedule() {
   const [edit, setEdit] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState("");
 
-  // Calendar state
   const [date, setDate] = useState(new Date());
   const [view, setView] = useState("week");
 
@@ -37,14 +36,15 @@ export default function Schedule() {
     setMessageType(type);
   };
 
-  // Fetch classes from API
+  // Fetch classes
   const fetchClasses = async () => {
     try {
       const resp = await axios.get(`${baseApi}/class/all`);
-      setClasses(resp.data.data);
+      setClasses(resp.data.data || []);
+      // Select the first class by _id
       setSelectedClass(resp.data.data[0]?._id || "");
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching classes:", error);
     }
   };
 
@@ -52,20 +52,31 @@ export default function Schedule() {
     fetchClasses();
   }, []);
 
+  // Fetch schedules whenever selectedClass or message changes
   useEffect(() => {
     if (!selectedClass) return;
-    axios
-      .get(`${baseApi}/schedule/fetch-with-class/${selectedClass}`)
-      .then((resp) => {
-        const resData = resp.data.data.map((x) => ({
+
+    const fetchSchedules = async () => {
+      try {
+        const resp = await axios.get(
+          `${baseApi}/schedule/fetch-with-class/${selectedClass}`
+        );
+        // Map to react-big-calendar events
+        const resData = (resp.data.data || []).map((x) => ({
           id: x._id,
-          title: `Subject:${x.subject.subject_name}, Teacher:${x.teacher.name}`,
+          title: `Subject: ${x.subject?.subject_name || "N/A"}, Teacher: ${
+            x.teacher?.name || "N/A"
+          }`,
           start: new Date(x.startTime),
           end: new Date(x.endTime),
         }));
         setEvents(resData);
-      })
-      .catch((error) => console.log(error));
+      } catch (err) {
+        console.error("Error fetching schedules:", err);
+      }
+    };
+
+    fetchSchedules();
   }, [selectedClass, message]);
 
   const handleEventClose = () => {
@@ -79,7 +90,6 @@ export default function Schedule() {
     setSelectedEventId(e.id);
   };
 
-  // Generate calendar title based on view
   const getCalendarTitle = () => {
     switch (view) {
       case "day":
@@ -99,7 +109,6 @@ export default function Schedule() {
 
   return (
     <>
-      {/* Snackbar */}
       {message && (
         <MessageSnackbar
           message={message}
@@ -108,12 +117,10 @@ export default function Schedule() {
         />
       )}
 
-      {/* Page Title */}
       <Typography variant="h4" gutterBottom>
         Schedule
       </Typography>
 
-      {/* Class Selector & Add Period */}
       <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
         <Typography sx={{ mr: 2 }}>Class</Typography>
         <Select
@@ -121,9 +128,9 @@ export default function Schedule() {
           onChange={(e) => setSelectedClass(e.target.value)}
           sx={{ width: "180px", mr: 2 }}
         >
-          {classes.map((x) => (
-            <MenuItem key={x._id} value={x._id}>
-              {x.class_text}
+          {classes.map((cls) => (
+            <MenuItem key={cls._id} value={cls._id}>
+              {cls.class_text} ({cls.class_num})
             </MenuItem>
           ))}
         </Select>
@@ -132,7 +139,6 @@ export default function Schedule() {
         </Button>
       </Box>
 
-      {/* Schedule Event Modal */}
       {(newPeriod || edit) && (
         <ScheduleEvent
           selectedClass={selectedClass}
@@ -143,7 +149,6 @@ export default function Schedule() {
         />
       )}
 
-      {/* Custom Toolbar */}
       <Box
         sx={{
           display: "flex",
@@ -152,7 +157,6 @@ export default function Schedule() {
           mb: 2,
         }}
       >
-        {/* Left: Navigation Buttons */}
         <ButtonGroup variant="outlined">
           <Button
             onClick={() => setDate(moment(date).subtract(1, view).toDate())}
@@ -165,12 +169,10 @@ export default function Schedule() {
           </Button>
         </ButtonGroup>
 
-        {/* Center: Title */}
         <Typography variant="h6" sx={{ textAlign: "center" }}>
           {getCalendarTitle()}
         </Typography>
 
-        {/* Right: View Selector */}
         <Select
           value={view}
           onChange={(e) => setView(e.target.value)}
@@ -183,7 +185,6 @@ export default function Schedule() {
         </Select>
       </Box>
 
-      {/* Calendar */}
       <Calendar
         localizer={localizer}
         events={events}
@@ -200,7 +201,7 @@ export default function Schedule() {
         endAccessor="end"
         onSelectEvent={handleSelectEvent}
         showMultiDayTimes
-        toolbar={false} // hide default react-big-calendar toolbar
+        toolbar={false}
         style={{ height: "80vh", width: "100%" }}
       />
     </>

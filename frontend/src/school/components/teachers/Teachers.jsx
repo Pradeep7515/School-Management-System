@@ -292,7 +292,7 @@ export default function Teachers() {
               .filter((t) => t.status === "inactive")
               .map((teacher) => (
                 <MenuItem key={teacher._id} value={teacher._id}>
-                  {teacher.name} ({teacher.email})
+                  {teacher.name} - ({teacher.email})
                 </MenuItem>
               ))}
           </Select>
@@ -382,7 +382,7 @@ export default function Teachers() {
                   <TableCell>{teacher.age}</TableCell>
                   <TableCell>{teacher.gender}</TableCell>
                   <TableCell>{teacher.qualification}</TableCell>
-                  <TableCell>{teacher.proxy_teacher?.name || "-"}</TableCell>
+                  <TableCell>{teacher.proxy_teacher?.email || "-"}</TableCell>
                   <TableCell>
                     <Button
                       variant="contained"

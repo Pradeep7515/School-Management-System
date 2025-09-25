@@ -96,6 +96,7 @@ export default function AttendanceTeacher() {
         console.log("Check attendance", responseCheck.data);
         if (!responseCheck.data.attendanceTaken) {
           setStudents(responseStudent.data.data);
+          console.log("Students", responseStudent.data.data);
           responseStudent.data.data.forEach((student) => {
             handleAttendance(student._id, "Present");
           });
@@ -177,7 +178,7 @@ export default function AttendanceTeacher() {
                   sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                 >
                   <TableCell align="right" component="th" scope="row">
-                    {student.name}
+                    {student.first_name + " " + student.last_name}
                   </TableCell>
                   <TableCell align="right">
                     <FormControl sx={{ minWidth: "210px", mt: "10px" }}>

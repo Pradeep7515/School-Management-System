@@ -12,13 +12,37 @@ const {
 } = require("../controllers/teacher.controller");
 
 const router = express.Router();
-router.post("/register", authMiddleware(["SCHOOL"]), registerTeacher);
-router.get("/all", authMiddleware(["SCHOOL"]), getTeachersWithQuery);
+router.post(
+  "/register",
+  authMiddleware(["SCHOOL", "principal"]),
+  registerTeacher
+);
+router.get(
+  "/all",
+  authMiddleware(["SCHOOL", "principal", "clerk"]),
+  getTeachersWithQuery
+);
 router.post("/login", loginTeacher);
-router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateTeacher);
+router.patch(
+  "/update/:id",
+  authMiddleware(["SCHOOL", "principal"]),
+  updateTeacher
+);
 router.get("/fetch-single", authMiddleware(["TEACHER"]), getTeacherOwnData);
-router.get("/fetch/:id", authMiddleware(["SCHOOL"]), getTeacherWithId);
-router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteTeacherWithId);
-router.patch("/status/:id", authMiddleware(["SCHOOL"]), updateTeacherStatus);
+router.get(
+  "/fetch/:id",
+  authMiddleware(["SCHOOL", "principal"]),
+  getTeacherWithId
+);
+router.delete(
+  "/delete/:id",
+  authMiddleware(["SCHOOL", "principal"]),
+  deleteTeacherWithId
+);
+router.patch(
+  "/status/:id",
+  authMiddleware(["SCHOOL", "principal"]),
+  updateTeacherStatus
+);
 
 module.exports = router;

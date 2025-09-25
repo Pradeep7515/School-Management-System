@@ -16,6 +16,9 @@ const attendanceRouter = require("./routes/attendance.router");
 const examinationRouter = require("./routes/examination.router");
 const noticeRouter = require("./routes/notice.router");
 const assignmentRouter = require("./routes/assignment.router");
+const feesRouter = require("./routes/fees.router");
+const clerkRouter = require("./routes/clerk.router");
+const meetingRouter = require("./routes/meeting.router");
 const app = express();
 
 // Middleware
@@ -36,6 +39,9 @@ app.use("/api/attendance", attendanceRouter);
 app.use("/api/examination", examinationRouter);
 app.use("/api/notice", noticeRouter);
 app.use("/api/assignment", assignmentRouter);
+app.use("/api/fees", feesRouter);
+app.use("/api/clerk", clerkRouter);
+app.use("/api/meeting", meetingRouter);
 
 // Server
 const PORT = process.env.PORT || 5000;

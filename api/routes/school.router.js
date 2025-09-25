@@ -13,6 +13,10 @@ router.post("/register", registerSchool);
 router.get("/all", getAllSchools);
 router.post("/login", loginSchool);
 router.patch("/update", authMiddleware(["SCHOOL"]), updateSchool);
-router.get("/fetch-single", authMiddleware(["SCHOOL"]), getSchoolOwnData);
+router.get(
+  "/fetch-single",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  getSchoolOwnData
+);
 
 module.exports = router;

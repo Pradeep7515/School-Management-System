@@ -10,14 +10,26 @@ const {
 } = require("../controllers/schedule.controller");
 
 const router = express.Router();
-router.post("/create", authMiddleware(["SCHOOL"]), createSchedule);
+router.post("/create", authMiddleware(["SCHOOL", "clerk"]), createSchedule);
 router.get(
   "/fetch-with-class/:id",
-  authMiddleware(["SCHOOL", "TEACHER", "STUDENT"]),
+  authMiddleware(["SCHOOL", "TEACHER", "STUDENT", "clerk"]),
   getScheduleWithClass
 );
-router.get("/fetch/:id", authMiddleware(["SCHOOL"]), getScheduleWithId);
-router.post("/update/:id", authMiddleware(["SCHOOL"]), updateScheduleWithId);
-router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteScheduleWithId);
+router.get(
+  "/fetch/:id",
+  authMiddleware(["SCHOOL", "clerk"]),
+  getScheduleWithId
+);
+router.post(
+  "/update/:id",
+  authMiddleware(["SCHOOL", "clerk"]),
+  updateScheduleWithId
+);
+router.delete(
+  "/delete/:id",
+  authMiddleware(["SCHOOL", "clerk"]),
+  deleteScheduleWithId
+);
 
 module.exports = router;

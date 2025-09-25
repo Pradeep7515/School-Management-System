@@ -8,9 +8,25 @@ const {
 } = require("../controllers/subject.controller");
 
 const router = express.Router();
-router.post("/create", authMiddleware(["SCHOOL"]), createSubject);
-router.get("/all", authMiddleware(["SCHOOL"]), getAllSubjects);
-router.patch("/update/:id", authMiddleware(["SCHOOL"]), updateSubjectWithId);
-router.delete("/delete/:id", authMiddleware(["SCHOOL"]), deleteSubjectWithId);
+router.post(
+  "/create",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  createSubject
+);
+router.get(
+  "/all",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  getAllSubjects
+);
+router.patch(
+  "/update/:id",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  updateSubjectWithId
+);
+router.delete(
+  "/delete/:id",
+  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  deleteSubjectWithId
+);
 
 module.exports = router;
