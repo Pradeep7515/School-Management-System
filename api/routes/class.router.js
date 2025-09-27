@@ -8,6 +8,7 @@ const {
   getAllClasses,
   getSingleClass,
   getAttendeeClass,
+  getClassesWithCounts,
 } = require("../controllers/class.controller");
 
 const router = express.Router();
@@ -32,6 +33,12 @@ router.delete(
   "/delete/:id",
   authMiddleware(["SCHOOL", "clerk", "principal"]),
   deleteClassWithId
+);
+
+router.get(
+  "/classes/with-counts",
+  authMiddleware(["SCHOOL", "clerk"]),
+  getClassesWithCounts
 );
 
 module.exports = router;

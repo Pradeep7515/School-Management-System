@@ -2,7 +2,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import School from "./school/School";
 import Dashboard from "./school/components/dashboard/Dashboard";
-import Class from "./school/components/class/class";
+import Class from "./school/components/class/Class";
 import Examinations from "./school/components/examinations/Examinations";
 import Notice from "./school/components/notice/Notice";
 import Schedule from "./school/components/schedule/Schedule";
@@ -39,7 +39,12 @@ import Assignment from "./school/components/assignment/Assignment.jsx";
 import StudentFees from "./school/components/fees/StudentFees.jsx";
 import ClerkRegister from "./client/conponents/Clerk Register/Register.jsx";
 import Fees from "./student/components/fees/Fees.jsx";
-import TeacherMeetingForm from "./school/components/StaffMeeting/TeacherMeetingForm.jsx";
+import Meetings from "./school/components/StaffMeeting/Meetings.jsx";
+import Staff from "./school/components/sfatt/Staff.jsx";
+import Standard from "./school/components/standard/Standard.jsx";
+import TeacherAssignment from "./teacher/components/assignment/Assignment.jsx";
+import AssignmentStudentDetails from "./teacher/components/assignment/StudentDetails.jsx";
+
 function App() {
   const { dark } = useContext(AuthContext);
 
@@ -70,7 +75,9 @@ function App() {
             <Route path="subjects" element={<Subjects />} />
             <Route path="assignments" element={<Assignment />} />
             <Route path="fees" element={<StudentFees />} />
-            <Route path="meeting" element={<TeacherMeetingForm />} />
+            <Route path="meeting" element={<Meetings />} />
+            <Route path="staff" element={<Staff />} />
+            <Route path="standard" element={<Standard />} />
           </Route>
 
           {/* Student */}
@@ -103,7 +110,13 @@ function App() {
             <Route path="examinations" element={<ExaminationsTeacher />} />
             <Route path="notice" element={<NoticeTeacher />} />
             <Route path="schedule" element={<ScheduleTeacher />} />
+            <Route path="assignments" element={<TeacherAssignment />} />
+            <Route
+              path="assignments/:id"
+              element={<AssignmentStudentDetails />}
+            />
           </Route>
+
           {/* Client */}
           <Route path="/" element={<Client />}>
             <Route index element={<Home />} />

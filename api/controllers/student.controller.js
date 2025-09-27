@@ -70,6 +70,7 @@ module.exports = {
           email: fields.email[0],
           first_name: fields.first_name[0],
           last_name: fields.last_name[0],
+          standard: fields.standard[0],
           dob: fields.dob[0],
           address: fields.address[0],
           phone: fields.phone[0],
@@ -79,7 +80,7 @@ module.exports = {
           parent: savedParent._id,
           student_image: originalFilename,
           password: hashPassword,
-          status: "Active",
+          status: "active",
         });
 
         const savedStudent = await newStudent.save();
@@ -161,7 +162,8 @@ module.exports = {
 
       const students = await Student.find(filterQuery)
         .populate("student_class")
-        .populate("parent");
+        .populate("parent")
+        .populate("standard");
 
       res
         .status(200)
@@ -182,7 +184,8 @@ module.exports = {
       })
         .select("-password")
         .populate("student_class")
-        .populate("parent");
+        .populate("parent")
+        .populate("standard");
       if (!student)
         return res
           .status(404)
@@ -203,7 +206,8 @@ module.exports = {
       const student = await Student.findOne({ _id: id, school: schoolId })
         .select("-password")
         .populate("parent")
-        .populate("student_class");
+        .populate("student_class")
+        .populate("standard");
       if (student) res.status(200).json({ success: true, student });
       else
         res.status(404).json({ success: false, message: "Student not found" });
@@ -211,6 +215,30 @@ module.exports = {
       res.status(500).json({
         success: false,
         message: "Internal Server Error [own Student Data]",
+      });
+    }
+  },
+
+  getStudentWithClassId: async (req, res) => {
+    try {
+      const schoolId = req.user.schoolId;
+      const classId = req.params.id;
+      const assignments = await Student.find({
+        student_class: classId,
+        school: schoolId,
+      })
+        .populate("student_class")
+        .populate("parent");
+      res.status(200).json({
+        success: true,
+        message: "Assignments fetched successfully",
+        data: assignments,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to fetch assignments",
       });
     }
   },
@@ -269,9 +297,11 @@ module.exports = {
         }
 
         // Update other fields
-        ["name", "email", "student_class", "age", "gender"].forEach((field) => {
-          if (fields[field]) student[field] = fields[field][0];
-        });
+        ["name", "email", "standard", "student_class", "age", "gender"].forEach(
+          (field) => {
+            if (fields[field]) student[field] = fields[field][0];
+          }
+        );
 
         if (fields.password) {
           const salt = bcrypt.genSaltSync(10);

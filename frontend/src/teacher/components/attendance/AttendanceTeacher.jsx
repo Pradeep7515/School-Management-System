@@ -187,12 +187,11 @@ export default function AttendanceTeacher() {
                       </InputLabel>
                       <Select
                         label="Attendance"
-                        onChange={(e) => {
-                          handleAttendance(student._id);
-                        }}
-                        value={attendanceStatus[student._id]}
+                        value={attendanceStatus[student._id] || ""} // ✅ Ensure controlled component
+                        onChange={(e) =>
+                          handleAttendance(student._id, e.target.value)
+                        }
                       >
-                        {/* <MenuItem value="">Select class</MenuItem> */}
                         <MenuItem value="Present">Present</MenuItem>
                         <MenuItem value="Absent">Absent</MenuItem>
                       </Select>

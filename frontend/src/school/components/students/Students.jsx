@@ -30,6 +30,7 @@ export default function Students() {
   const [edit, setEdit] = React.useState(false);
   const [editId, setEditId] = React.useState(null);
   const [classes, setClasses] = React.useState([]);
+  const [standards, setStandards] = React.useState([]);
   const [students, setStudents] = React.useState([]);
   const [file, setFile] = React.useState(null);
   const [imageUrl, setImageUrl] = React.useState(null);
@@ -81,6 +82,7 @@ export default function Students() {
     phone: "",
     dob: "",
     email: "",
+    standard: "",
     student_class: "",
     age: "",
     gender: "",
@@ -92,6 +94,7 @@ export default function Students() {
     initialValues,
     validationSchema: edit ? studentEditSchema : studentSchema,
     onSubmit: (values) => {
+      console.log("submit values", values);
       if (guardians.length === 0) {
         setMessage("At least one guardian is required");
         setMessageType("error");
@@ -105,6 +108,7 @@ export default function Students() {
       fd.append("phone", values.phone);
       fd.append("dob", values.dob);
       fd.append("email", values.email);
+      fd.append("standard", values.standard);
       fd.append("student_class", values.student_class);
       fd.append("age", values.age);
       fd.append("gender", values.gender);
@@ -158,6 +162,7 @@ export default function Students() {
     formik.setFieldValue("phone", student.phone);
     formik.setFieldValue("dob", student.dob);
     formik.setFieldValue("email", student.email);
+    formik.setFieldValue("standard", student.standard?._id || "");
     formik.setFieldValue("student_class", student.student_class?._id || "");
     formik.setFieldValue("age", student.age);
     formik.setFieldValue("gender", student.gender);
@@ -190,6 +195,15 @@ export default function Students() {
     }
   };
 
+  const fetchStandards = async () => {
+    try {
+      const resp = await axios.get(`${baseApi}/standard/all`);
+      setStandards(resp.data.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const fetchStudents = () => {
     axios
       .get(`${baseApi}/student/all`, { params })
@@ -212,6 +226,7 @@ export default function Students() {
 
   React.useEffect(() => {
     fetchClasses();
+    fetchStandards();
   }, []);
 
   React.useEffect(() => {
@@ -316,6 +331,21 @@ export default function Students() {
               helperText={formik.touched.phone && formik.errors.phone}
             />
             <FormControl>
+              <InputLabel>Standard</InputLabel>
+              <Select
+                name="standard"
+                value={formik.values.standard}
+                onChange={formik.handleChange}
+              >
+                <MenuItem value="">Select standard</MenuItem>
+                {standards.map((std) => (
+                  <MenuItem key={std._id} value={std._id}>
+                    {std.standard}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl>
               <InputLabel>Student Class</InputLabel>
               <Select
                 name="student_class"
@@ -323,11 +353,18 @@ export default function Students() {
                 onChange={formik.handleChange}
               >
                 <MenuItem value="">Select class</MenuItem>
-                {classes.map((cls) => (
-                  <MenuItem key={cls._id} value={cls._id}>
-                    {cls.class_text} ({cls.class_num})
-                  </MenuItem>
-                ))}
+                {classes.map((cls) => {
+                  const studentCount = students.filter(
+                    (s) => s.student_class?._id === cls._id
+                  ).length;
+                  const isFull = studentCount >= 2;
+                  return (
+                    <MenuItem key={cls._id} value={cls._id} disabled={isFull}>
+                      {cls.class_text} ({cls.class_num}){" "}
+                      {isFull ? " (Full)" : ""}
+                    </MenuItem>
+                  );
+                })}
               </Select>
             </FormControl>
             <TextField
@@ -336,12 +373,21 @@ export default function Students() {
               value={formik.values.age}
               onChange={formik.handleChange}
             />
-            <TextField
-              label="Gender"
-              name="gender"
-              value={formik.values.gender}
-              onChange={formik.handleChange}
-            />
+            <FormControl fullWidth>
+              <InputLabel id="demo-simple-select-label">Gender</InputLabel>
+              <Select
+                labelId="demo-simple-select-label"
+                id="demo-simple-select"
+                value={formik.values.gender}
+                label="Gender"
+                name="gender"
+                onChange={formik.handleChange}
+              >
+                <MenuItem value={"Male"}>Male</MenuItem>
+                <MenuItem value={"Female"}>Female</MenuItem>
+                <MenuItem value={"Other"}>Other</MenuItem>
+              </Select>
+            </FormControl>
             <Box>
               {guardians.map((g, i) => (
                 <Box key={i} sx={{ display: "flex", gap: 1, mb: 1 }}>
@@ -444,8 +490,8 @@ export default function Students() {
 
       <Grid container spacing={2} sx={{ mt: 3 }}>
         {students.map((student) => (
-          <Grid item xs={12} sm={6} md={4} key={student._id}>
-            <Card>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={student._id}>
+            <Card sx={{ height: "100%", width: "100%" }}>
               <CardActionArea>
                 <CardMedia
                   component="img"
@@ -483,18 +529,20 @@ export default function Students() {
                       <b>Guardian:</b> {g.name} ({g.relation}) - {g.email}
                     </Typography>
                   ))}
-                  <FormControl sx={{ mt: 1, minWidth: 120 }}>
-                    <Select
-                      value={student.status}
-                      onChange={(e) =>
-                        handleStatusChange(student._id, e.target.value)
-                      }
-                    >
-                      <MenuItem value="active">Active</MenuItem>
-                      <MenuItem value="inactive">Inactive</MenuItem>
-                      <MenuItem value="suspended">Suspended</MenuItem>
-                    </Select>
-                  </FormControl>
+                  {user?.role?.toLowerCase() === "clerk" && (
+                    <FormControl sx={{ mt: 1, minWidth: 120 }}>
+                      <Select
+                        value={student.status}
+                        onChange={(e) =>
+                          handleStatusChange(student._id, e.target.value)
+                        }
+                      >
+                        <MenuItem value="active">Active</MenuItem>
+                        <MenuItem value="inactive">Inactive</MenuItem>
+                        <MenuItem value="suspended">Suspended</MenuItem>
+                      </Select>
+                    </FormControl>
+                  )}
                 </CardContent>
               </CardActionArea>
               {user?.role?.toLowerCase() === "clerk" && (

@@ -17,13 +17,22 @@ import MessageSnackbar from "../../../basc utility components/snackbar/MessageSn
 export default function Fees() {
   const [fees, setFees] = useState([]);
   const [studentFees, setStudentFees] = useState({});
-  const TOTAL_FEES = 15000; // ⚡ later you can fetch this from API per student
+  const [totalFees, setTotalFees] = useState(0);
 
   const converDate = (dateData) => {
     const date = new Date(dateData);
     return (
       date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
     );
+  };
+
+  const fetchStudentDetails = async () => {
+    try {
+      const response = await axios.get(`${baseApi}/student/fetch-single`);
+      setTotalFees(response.data.student.standard.total_fees);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const fetchStudentFees = async () => {
@@ -46,7 +55,7 @@ export default function Fees() {
       }, {});
 
       setStudentFees(grouped);
-      console.log("Grouped fees:", grouped);
+      // console.log("Grouped fees:", grouped);
     } catch (error) {
       console.log(error);
     }
@@ -54,6 +63,7 @@ export default function Fees() {
 
   useEffect(() => {
     fetchStudentFees();
+    fetchStudentDetails();
   }, []);
 
   return (
@@ -85,14 +95,14 @@ export default function Fees() {
               fees
                 .reduce((acc, item, index) => {
                   const prevDue =
-                    acc.length > 0 ? acc[acc.length - 1].due : TOTAL_FEES;
+                    acc.length > 0 ? acc[acc.length - 1].due : totalFees;
                   const paid = Number(item.amount);
                   const due = prevDue - paid;
 
                   acc.push({
                     ...item,
                     index: index + 1,
-                    paid,   
+                    paid,
                     due,
                   });
 
@@ -107,7 +117,7 @@ export default function Fees() {
                     <TableCell align="right">
                       {converDate(row.createAt)}
                     </TableCell>
-                    <TableCell align="right">{TOTAL_FEES}</TableCell>
+                    <TableCell align="right">{totalFees}</TableCell>
                     <TableCell align="right">{row.paid}</TableCell>
                     <TableCell align="right">{row.due}</TableCell>
                     <TableCell align="right">

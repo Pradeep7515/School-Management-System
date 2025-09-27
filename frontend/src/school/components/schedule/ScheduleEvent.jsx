@@ -79,29 +79,71 @@ export default function ScheduleEvent({
     period: "",
     date: new Date(),
   };
+
   const Formik = useFormik({
     initialValues,
     validationSchema: periodSchema,
     onSubmit: async (values) => {
-      const date = new Date(values.date);
-      const [startTime, endTime] = values.period.split("-");
-      const BACKEND_URL = edit
-        ? `${baseApi}/schedule/update/${selectedEventId}`
-        : `${baseApi}/schedule/create`;
-
       try {
+        const selectedDate = new Date(values.date);
+        const [startH, startM] = values.period
+          .split("-")[0]
+          .split(":")
+          .map(Number);
+        const [endH, endM] = values.period.split("-")[1].split(":").map(Number);
+
+        const startTime = new Date(selectedDate);
+        startTime.setHours(startH, startM, 0, 0);
+        const endTime = new Date(selectedDate);
+        endTime.setHours(endH, endM, 0, 0);
+
+        const now = new Date();
+
+        // 1️⃣ Prevent past periods
+        if (endTime < now) {
+          handleMessageNew("Cannot schedule a period in the past.", "error");
+          return;
+        }
+
+        // 2️⃣ Prevent lunch break
+        if (startH === 13 && endH === 14) {
+          handleMessageNew(
+            "Cannot schedule during lunch break (1:00 PM - 2:00 PM).",
+            "error"
+          );
+          return;
+        }
+
+        // 3️⃣ Frontend teacher conflict check
+        const teacherConflict = existingPeriods.some((p) => {
+          if (edit && p._id === selectedEventId) return false;
+          const pStart = new Date(p.startTime);
+          const pEnd = new Date(p.endTime);
+          const sameDay = pStart.toDateString() === selectedDate.toDateString();
+          if (!sameDay || p.teacher !== values.teacher) return false;
+          return startTime < pEnd && endTime > pStart; // overlap
+        });
+
+        if (teacherConflict) {
+          handleMessageNew(
+            "Teacher is already assigned to another period at this time.",
+            "error"
+          );
+          return;
+        }
+
+        console.log("true");
+        const BACKEND_URL = edit
+          ? `${baseApi}/schedule/update/${selectedEventId}`
+          : `${baseApi}/schedule/create`;
+
         await axios.post(BACKEND_URL, {
           ...values,
           selectedClass,
-          startTime: new Date(date).setHours(
-            startTime.split(":")[0],
-            startTime.split(":")[1]
-          ),
-          endTime: new Date(date).setHours(
-            endTime.split(":")[0],
-            endTime.split(":")[1]
-          ),
+          startTime,
+          endTime,
         });
+
         Formik.resetForm();
         handleEventClose();
         handleMessageNew(
@@ -128,7 +170,6 @@ export default function ScheduleEvent({
           ? axios.get(`${baseApi}/schedule/fetch-with-class/${selectedClass}`)
           : Promise.resolve({ data: { data: [] } }),
       ]);
-
       setTeachers(teacherResp.data.data);
       setSubjects(subjectResp.data.data);
       setExistingPeriods(scheduleResp.data.data);
@@ -160,10 +201,7 @@ export default function ScheduleEvent({
           handleMessageNew(resp.data.message, "success");
           handleCancel();
         })
-        .catch((err) => {
-          console.error(err);
-          handleMessageNew("Error deleting period", "error");
-        });
+        .catch(() => handleMessageNew("Error deleting period", "error"));
     }
   };
 
@@ -185,19 +223,37 @@ export default function ScheduleEvent({
   }, [selectedEventId]);
 
   const isPeriodDisabled = (start, end) => {
-    return existingPeriods.some((p) => {
-      if (edit && p._id === selectedEventId) return false; // ignore current editing period
+    const selectedDate = new Date(Formik.values.date);
+    const now = new Date();
+    const [startH, startM] = start.split(":").map(Number);
+    const [endH, endM] = end.split(":").map(Number);
+    const periodStart = new Date(selectedDate);
+    periodStart.setHours(startH, startM, 0, 0);
+    const periodEnd = new Date(selectedDate);
+    periodEnd.setHours(endH, endM, 0, 0);
+
+    if (periodEnd < now) return { disabled: true, reason: "Past" };
+    if (start === "13:00" && end === "14:00")
+      return { disabled: true, reason: "Lunch Break" };
+
+    for (let p of existingPeriods) {
+      if (edit && p._id === selectedEventId) continue;
+      const periodDay = new Date(p.startTime).toDateString();
+      if (selectedDate.toDateString() !== periodDay) continue;
       const pStart =
         new Date(p.startTime).getHours() * 60 +
         new Date(p.startTime).getMinutes();
       const pEnd =
         new Date(p.endTime).getHours() * 60 + new Date(p.endTime).getMinutes();
-      const newStart =
-        parseInt(start.split(":")[0]) * 60 + parseInt(start.split(":")[1]);
-      const newEnd =
-        parseInt(end.split(":")[0]) * 60 + parseInt(end.split(":")[1]);
-      return newStart < pEnd && newEnd > pStart;
-    });
+      const newStart = startH * 60 + startM;
+      const newEnd = endH * 60 + endM;
+      if (newStart < pEnd && newEnd > pStart) {
+        if (Formik.values.teacher && p.teacher === Formik.values.teacher)
+          return { disabled: true, reason: "Teacher Busy" };
+        return { disabled: true, reason: "Occupied" };
+      }
+    }
+    return { disabled: false, reason: "" };
   };
 
   return (
@@ -266,16 +322,21 @@ export default function ScheduleEvent({
           onChange={Formik.handleChange}
           onBlur={Formik.handleBlur}
         >
-          {periods.map((p) => (
-            <MenuItem
-              key={p.id}
-              value={`${p.StartTime}-${p.EndTime}`}
-              disabled={isPeriodDisabled(p.StartTime, p.EndTime)}
-            >
-              {p.label}{" "}
-              {isPeriodDisabled(p.StartTime, p.EndTime) ? "(Occupied)" : ""}
-            </MenuItem>
-          ))}
+          {periods.map((p) => {
+            const { disabled, reason } = isPeriodDisabled(
+              p.StartTime,
+              p.EndTime
+            );
+            return (
+              <MenuItem
+                key={p.id}
+                value={`${p.StartTime}-${p.EndTime}`}
+                disabled={disabled}
+              >
+                {p.label} {disabled ? `(${reason})` : ""}
+              </MenuItem>
+            );
+          })}
         </Select>
       </FormControl>
       {Formik.errors.period && Formik.touched.period && (
@@ -289,6 +350,7 @@ export default function ScheduleEvent({
             name="date"
             value={Formik.values.date ? dayjs(Formik.values.date) : null}
             onChange={(newValue) => Formik.setFieldValue("date", newValue)}
+            disablePast
           />
         </DemoContainer>
       </LocalizationProvider>

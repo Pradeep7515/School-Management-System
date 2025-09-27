@@ -10,7 +10,7 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { baseApi } from "../../../environment.js";
-
+import TablePagination from "@mui/material/TablePagination"; // add this
 import DeleteIcon from "@mui/icons-material/Delete";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -48,6 +48,18 @@ export default function AttendanceStudentList() {
   const handleMessage = (message, type) => {
     setMessage(message);
     setMessageType(type);
+  };
+
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
   };
 
   // fetch class data
@@ -242,7 +254,6 @@ export default function AttendanceStudentList() {
           </Grid>
           <Grid size={{ xs: 6, md: 8 }}>
             <Item>
-              {" "}
               <TableContainer component={Paper}>
                 <Table sx={{ minWidth: 650 }} aria-label="simple table">
                   <TableHead>
@@ -257,35 +268,53 @@ export default function AttendanceStudentList() {
                   </TableHead>
                   <TableBody>
                     {students &&
-                      students.map((student) => (
-                        <TableRow
-                          key={student._id}
-                          sx={{
-                            "&:last-child td, &:last-child th": { border: 0 },
-                          }}
-                        >
-                          <TableCell component="th" scope="row">
-                            {student.first_name + " " + student.last_name}
-                          </TableCell>
-                          <TableCell align="right">{student.gender}</TableCell>
-                          <TableCell align="right">{student.phone}</TableCell>
-                          <TableCell align="right">
-                            {student.student_class.class_text}
-                          </TableCell>
-                          <TableCell align="right">
-                            {attendanceData[student._id] !== undefined
-                              ? attendanceData[student._id].toFixed(2) + "%"
-                              : "No Data"}
-                          </TableCell>
-                          <TableCell align="right">
-                            <Link to={`/school/attendance/${student._id}`}>
-                              Details
-                            </Link>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      students
+                        .slice(
+                          page * rowsPerPage,
+                          page * rowsPerPage + rowsPerPage
+                        )
+                        .map((student) => (
+                          <TableRow
+                            key={student._id}
+                            sx={{
+                              "&:last-child td, &:last-child th": { border: 0 },
+                            }}
+                          >
+                            <TableCell component="th" scope="row">
+                              {student.first_name + " " + student.last_name}
+                            </TableCell>
+                            <TableCell align="right">
+                              {student.gender}
+                            </TableCell>
+                            <TableCell align="right">{student.phone}</TableCell>
+                            <TableCell align="right">
+                              {student.student_class.class_text}
+                            </TableCell>
+                            <TableCell align="right">
+                              {attendanceData[student._id] !== undefined
+                                ? attendanceData[student._id].toFixed(2) + "%"
+                                : "No Data"}
+                            </TableCell>
+                            <TableCell align="right">
+                              <Link to={`/school/attendance/${student._id}`}>
+                                Details
+                              </Link>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                   </TableBody>
                 </Table>
+
+                {/* ✅ Pagination Controller */}
+                <TablePagination
+                  rowsPerPageOptions={[5, 10, 25]}
+                  component="div"
+                  count={students.length}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                />
               </TableContainer>
             </Item>
           </Grid>

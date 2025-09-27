@@ -11,6 +11,10 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import Paper from "@mui/material/Paper";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
 
 export default function Class() {
   const [classes, setClasses] = useState([]);
@@ -92,6 +96,21 @@ export default function Class() {
       }
     },
   });
+
+  const [standards, setStandards] = useState([]);
+
+  const fetchStandard = () => {
+    axios
+      .get(`${baseApi}/standard/all`)
+      .then((resp) => {
+        console.log(resp);
+        setStandards(resp.data.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  };
+
   const fetchAllClasses = () => {
     axios
       .get(`${baseApi}/class/all`)
@@ -103,6 +122,9 @@ export default function Class() {
         console.log(e);
       });
   };
+  useEffect(() => {
+    fetchStandard();
+  }, []);
   useEffect(() => {
     fetchAllClasses();
   }, [message]);
@@ -145,13 +167,26 @@ export default function Class() {
           </Typography>
         )}
 
-        <TextField
-          name="class_text"
-          label="Class"
-          onChange={Formik.handleChange}
-          value={Formik.values.class_text}
-          onBlur={Formik.handleBlur}
-        />
+        <FormControl sx={{ mt: "10px" }}>
+          <InputLabel id="demo-simple-select-label">Select Standard</InputLabel>
+          <Select
+            label="Select Standard"
+            onChange={(e) => {
+              Formik.setFieldValue("class_text", e.target.value);
+            }}
+            value={Formik.values.class_text}
+          >
+            <MenuItem value="">Select class</MenuItem>
+            {standards &&
+              standards.map((x) => {
+                return (
+                  <MenuItem key={x.id} value={x.standard}>
+                    {x.standard}
+                  </MenuItem>
+                );
+              })}
+          </Select>
+        </FormControl>
         {Formik.errors.class_text && Formik.touched.class_text ? (
           <p style={{ color: "red", textTransform: "capitalize" }}>
             {Formik.errors.class_text}

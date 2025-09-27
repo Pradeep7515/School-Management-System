@@ -35,6 +35,8 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import { AuthContext } from "../context/AuthContext";
 import GroupsIcon from "@mui/icons-material/Groups";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import ListAltIcon from "@mui/icons-material/ListAlt";
 
 const drawerWidth = 240;
 
@@ -131,6 +133,18 @@ export default function School() {
       roles: ["SCHOOL"],
     },
     {
+      link: "/school/staff",
+      component: "Staff",
+      icon: AccountCircleIcon,
+      roles: ["SCHOOL"],
+    },
+    {
+      link: "/school/standard",
+      component: "Standard",
+      icon: ListAltIcon,
+      roles: ["SCHOOL", "clerk", "principal"],
+    },
+    {
       link: "/school/class",
       component: "Class",
       icon: FormatListNumberedIcon,
@@ -192,7 +206,7 @@ export default function School() {
     },
     {
       link: "/school/meeting",
-      component: "Meeting",
+      component: "Meetings",
       icon: GroupsIcon,
       roles: ["SCHOOL", "clerk", "principal"],
     },

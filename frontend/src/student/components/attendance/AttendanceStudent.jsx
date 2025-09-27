@@ -49,7 +49,7 @@ export default function AttendanceStudent() {
   };
 
   const converDate = (dateData) => {
-    const date = new Date();
+    const date = new Date(dateData);
     return (
       date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
     );

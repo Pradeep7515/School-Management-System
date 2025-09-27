@@ -67,8 +67,19 @@ module.exports = {
 
   createClass: async (req, res) => {
     try {
+      const section = await Class.findOne({
+        school: req.user.schoolId,
+        class_text: req.body.class_text,
+        class_num: req.body.class_num,
+      });
+      if (section) {
+        return res.status(409).json({
+          success: false,
+          message: "Class already exists",
+        });
+      }
       const newClass = new Class({
-        school: req.user.id,
+        school: req.user.schoolId,
         class_text: req.body.class_text,
         class_num: req.body.class_num,
         // attendee: req.body.attendee,
@@ -154,6 +165,35 @@ module.exports = {
         success: false,
         message: "Failed to delete class",
       });
+    }
+  },
+
+  getClassesWithCounts: async (req, res) => {
+    try {
+      const schoolId = req.user.schoolId;
+      const classes = await Class.find({ school: schoolId });
+
+      const result = await Promise.all(
+        classes.map(async (cls) => {
+          const count = await Student.countDocuments({
+            student_class: cls._id,
+          });
+          return {
+            _id: cls._id,
+            class_text: cls.class_text,
+            class_num: cls.class_num,
+            studentCount: count,
+            isFull: count >= 3,
+          };
+        })
+      );
+
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      console.error("Error in getClassesWithCounts:", error);
+      res
+        .status(500)
+        .json({ success: false, message: "Failed to fetch classes" });
     }
   },
 };

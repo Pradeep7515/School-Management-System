@@ -23,7 +23,7 @@ module.exports = {
   createSubject: async (req, res) => {
     try {
       const newSubject = new Subject({
-        school: req.user.id,
+        school: req.user.schoolId,
         subject_name: req.body.subject_name,
         subject_codename: req.body.subject_codename,
         // attendee: req.body.attendee,

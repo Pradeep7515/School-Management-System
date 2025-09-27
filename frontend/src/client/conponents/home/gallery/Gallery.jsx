@@ -29,8 +29,6 @@ export default function Gallery() {
         setSchools(resp.data.data);
       })
       .catch((e) => {
-        // setMessage(e.response.data.message);
-        // setMessageType("error");
         console.log("Error", e);
       });
   }, []);

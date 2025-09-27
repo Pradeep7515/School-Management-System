@@ -1,76 +1,72 @@
 import * as React from "react";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import Box from "@mui/material/Box";
-import TextField from "@mui/material/TextField";
-import axios from "axios";
-import { baseApi } from "../../../environment";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
 import { useState, useEffect } from "react";
-
+import axios from "axios";
 import { useFormik } from "formik";
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
+import * as yup from "yup";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Box,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Button,
+  Typography,
+} from "@mui/material";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
-import { assignmentSchema } from "../../../yupSchema/assignmentSchema";
-import { feesSchema } from "../../../yupSchema/feesSchema";
+import { baseApi } from "../../../environment";
+import TablePagination from "@mui/material/TablePagination"; // add this
 
 export default function StudentFees() {
+  const [students, setStudents] = useState([]);
   const [studentFees, setStudentFees] = useState([]);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [remainingBalance, setRemainingBalance] = useState(0);
+  const [studentPaid, setStudentPaid] = useState(0);
+  const [classes, setClasses] = React.useState([]);
   const [selectedClass, setSelectedClass] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const [message, setMessage] = React.useState("");
-  const [messageType, setMessageType] = React.useState("success");
-  const handleMessageClose = () => {
-    setMessage("");
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
   };
 
-  const initialValues = {
-    student_id: "",
-    amount: "",
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
   };
 
-  const Formik = useFormik({
-    initialValues,
-    validationSchema: feesSchema,
-    onSubmit: async (values) => {
-      try {
-        let URL = `${baseApi}/fees/create`;
-
-        const response = await axios.post(URL, {
-          studentId: values.student_id,
-          amount: values.amount,
-        });
-        console.log("Fees created successfully", response.data);
-        setMessage("Fees created successfully");
-        setMessageType("success");
-        Formik.resetForm();
-        // setSelectedClass("");
-      } catch (error) {
-        console.log("Error creating fees", error);
-        setMessage("Error creating fees");
-        setMessageType("error");
-      }
-    },
-  });
-
-  const [classes, setClasses] = useState([]);
-
+  // fetch class data
   const fetchClasses = async () => {
     try {
-      const response = await axios.get(`${baseApi}/class/all`);
-      setClasses(response.data.data);
-      setSelectedClass(response.data.data[0]._id);
+      await axios.get(`${baseApi}/class/all`).then((resp) => {
+        setClasses(resp.data.data);
+      });
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  const handleMessageClose = () => setMessage("");
+
+  const fetchStudents = async () => {
+    try {
+      const response = await axios.get(`${baseApi}/student/all`);
+      setStudents(response.data.data);
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -78,37 +74,97 @@ export default function StudentFees() {
     try {
       const response = await axios.get(`${baseApi}/fees/all`);
       setStudentFees(response.data.data);
-      console.log(response.data.data);
-    } catch (error) {
-      console.log(error);
+    } catch (err) {
+      console.error(err);
     }
-  };
-  const [students, setStudents] = useState([]);
-
-  const fetchStudents = async () => {
-    try {
-      const response = await axios.get(`${baseApi}/student/all`);
-      setStudents(response.data.data);
-      console.log(response.data.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-  const converDate = (dateData) => {
-    const date = new Date(dateData);
-    return (
-      date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
-    );
   };
 
   useEffect(() => {
+    fetchStudents();
+    fetchStudentFees();
+  }, [message]);
+
+  // Calculate paid & remaining when student changes
+  const handleStudentChange = (studentId) => {
+    const student = students.find((s) => s._id === studentId);
+    setSelectedStudent(student);
+
+    const feesForStudent = studentFees.filter(
+      (f) => f.student_id?._id === studentId
+    );
+    const paid = feesForStudent.reduce((sum, f) => sum + Number(f.amount), 0);
+    setStudentPaid(paid);
+
+    const totalFees = Number(student?.standard?.total_fees);
+    setRemainingBalance(totalFees - paid);
+    formik.setFieldValue("student_id", studentId);
+    formik.setFieldValue("amount", "");
+  };
+
+  // Dynamic schema based on remaining balance
+  const getFeesSchema = (remaining) =>
+    yup.object({
+      student_id: yup.string().required("Student is required"),
+      amount: yup
+        .number()
+        .typeError("Amount must be a number")
+        .required("Amount is required")
+        .max(remaining, `Amount cannot exceed remaining balance: ${remaining}`),
+    });
+
+  const formik = useFormik({
+    initialValues: { student_id: "", amount: "" },
+    enableReinitialize: true,
+    validationSchema: getFeesSchema(remainingBalance),
+    onSubmit: async (values) => {
+      try {
+        await axios.post(`${baseApi}/fees/create`, {
+          studentId: values.student_id,
+          amount: values.amount,
+        });
+        setMessage("Fees created successfully");
+        setMessageType("success");
+        formik.resetForm();
+
+        // 🔹 Reset state after submit
+        setSelectedStudent(null);
+        setSelectedClass("");
+        setRemainingBalance(0);
+        setStudentPaid(0);
+
+        fetchStudentFees();
+      } catch (err) {
+        console.error(err);
+        setMessage("Error creating fees");
+        setMessageType("error");
+      }
+    },
+  });
+
+  React.useEffect(() => {
     fetchClasses();
   }, []);
 
-  useEffect(() => {
-    fetchStudentFees();
-    fetchStudents();
-  }, [message]);
+  const formatDate = (date) => new Date(date).toLocaleDateString();
+
+  // Filter students by selected class
+  const filteredStudents = students.filter(
+    (s) => s.student_class?._id === selectedClass
+  );
+
+  // Filter table by search query
+  const filteredFees = studentFees.filter((fee) => {
+    const studentName =
+      `${fee.student_id?.first_name} ${fee.student_id?.last_name}`.toLowerCase();
+    const studentId = fee.student_id?.student_id?.toLowerCase() || "";
+    const amount = String(fee.amount || "");
+    const query = searchQuery.toLowerCase();
+    return (
+      studentName.includes(query) ||
+      studentId.includes(query) ||
+      amount.includes(query)
+    );
+  });
 
   return (
     <>
@@ -120,121 +176,144 @@ export default function StudentFees() {
         />
       )}
 
-      <Paper>
+      <Paper sx={{ p: 2, mb: 2 }}>
         <Box
           component="form"
           noValidate
           autoComplete="off"
-          onSubmit={Formik.handleSubmit}
+          onSubmit={formik.handleSubmit}
           sx={{ width: "24vw", minWidth: "310px", margin: "auto" }}
         >
-          <Typography variant="h4">Add Student Fees</Typography>
-
-          <FormControl fullWidth sx={{ mt: "10px" }}>
-            <InputLabel id="demo-simple-select-label">Student Id</InputLabel>
+          <Typography variant="h4" sx={{ mb: 2 }}>
+            Add Student Fees
+          </Typography>
+          {/* Class Select */}
+          <FormControl fullWidth sx={{ mb: 2 }}>
+            <InputLabel id="class-select-label">Student Class</InputLabel>
             <Select
-              name="student_id"
-              onChange={Formik.handleChange}
-              onBlur={Formik.handleBlur}
-              label="Student Id"
-              variant="filled"
-              fullWidth
-              value={Formik.values.student_id || ""}
+              labelId="class-select-label"
+              value={selectedClass || ""}
+              onChange={(e) => {
+                setSelectedClass(e.target.value);
+                formik.setFieldValue("student_id", ""); // reset student
+                setSelectedStudent(null);
+              }}
             >
-              <MenuItem value="">Select student</MenuItem>
-              {students &&
-                students.map((x) => {
-                  return (
-                    <MenuItem key={x._id} value={x._id}>
-                      {x.student_id}
-                    </MenuItem>
-                  );
-                })}
+              <MenuItem value="">Select class</MenuItem>
+              {classes.map((x) => (
+                <MenuItem key={x._id} value={x._id}>
+                  {x.class_text} ({x.class_num})
+                </MenuItem>
+              ))}
             </Select>
           </FormControl>
 
-          {Formik.errors.student_id && Formik.touched.student_id ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.student_id}
-            </p>
-          ) : null}
+          {/* Student Select */}
+          <FormControl fullWidth sx={{ mb: 2 }} disabled={!selectedClass}>
+            <InputLabel>Student</InputLabel>
+            <Select
+              name="student_id"
+              value={formik.values.student_id || ""}
+              onChange={(e) => handleStudentChange(e.target.value)}
+            >
+              <MenuItem value="">Select student</MenuItem>
+              {filteredStudents.map((s) => (
+                <MenuItem key={s._id} value={s._id}>
+                  {s.student_id} - {s.first_name} {s.last_name}
+                </MenuItem>
+              ))}
+              {selectedClass &&
+                students.filter((s) => s.student_class?._id === selectedClass)
+                  .length === 0 && (
+                  <MenuItem disabled>No students available</MenuItem>
+                )}
+            </Select>
+            {formik.touched.student_id && formik.errors.student_id && (
+              <p style={{ color: "red" }}>{formik.errors.student_id}</p>
+            )}
+          </FormControl>
 
+          {/* Amount Input */}
           <TextField
             name="amount"
-            onChange={Formik.handleChange}
-            onBlur={Formik.handleBlur}
             label="Amount"
             variant="filled"
             fullWidth
-            value={Formik.values.amount || ""}
+            sx={{ mb: 1 }}
+            value={formik.values.amount || ""}
+            onChange={(e) => {
+              let value = e.target.value.replace(/[^0-9]/g, "");
+              if (Number(value) > remainingBalance)
+                value = remainingBalance.toString();
+              formik.setFieldValue("amount", value);
+            }}
+            disabled={!formik.values.student_id}
           />
+          {formik.touched.amount && formik.errors.amount && (
+            <p style={{ color: "red" }}>{formik.errors.amount}</p>
+          )}
 
-          {Formik.errors.amount && Formik.touched.amount ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.amount}
-            </p>
-          ) : null}
-          {/* 
-          <TextField
-            name="description"
-            onChange={Formik.handleChange}
-            onBlur={Formik.handleBlur}
-            label="Description"
-            variant="filled"
-            fullWidth
-            value={Formik.values.description || ""}
-          />
+          {/* Remaining balance */}
+          {selectedStudent && (
+            <Typography sx={{ mb: 2 }}>
+              Total Fees: {selectedStudent.standard?.total_fees} | Already Paid:{" "}
+              {studentPaid} | Remaining:{" "}
+              {remainingBalance >= 0 ? remainingBalance : 0}
+            </Typography>
+          )}
 
-          {Formik.errors.description && Formik.touched.description ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.description}
-            </p>
-          ) : null} */}
-          <Button sx={{ mt: "20px" }} type="submit" variant="contained">
+          <Button type="submit" variant="contained" fullWidth>
             Submit
           </Button>
         </Box>
       </Paper>
+
+      {/* Search bar */}
+      <TextField
+        label="Search"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        sx={{ mb: 2 }}
+      />
+
+      {/* Student Fees Table */}
       <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 650 }} aria-label="simple table">
+        <Table>
           <TableHead>
             <TableRow>
-              <TableCell align="right">No</TableCell>
-              <TableCell align="right">Date</TableCell>
-              <TableCell align="right">Student Name</TableCell>
-              <TableCell align="right">Student Id</TableCell>
-              <TableCell align="right">Amount</TableCell>
-              <TableCell align="right">Action</TableCell>
+              <TableCell>No</TableCell>
+              <TableCell>Date</TableCell>
+              <TableCell>Student</TableCell>
+              <TableCell>Student ID</TableCell>
+              <TableCell>Amount</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {studentFees &&
-              studentFees.map((studentfees) => (
-                <TableRow
-                  key={studentfees._id}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                >
-                  <TableCell align="right">
-                    {studentFees.indexOf(studentfees) + 1}
-                  </TableCell>
-                  <TableCell align="right" component="th" scope="row">
-                    {converDate(studentfees.createAt)}
-                  </TableCell>
-
-                  <TableCell align="right" component="th" scope="row">
-                    {studentfees.student_id?.first_name +
-                      " " +
-                      studentfees.student_id?.last_name}
-                  </TableCell>
-                  <TableCell align="right">
-                    {studentfees.student_id?.student_id}
-                  </TableCell>
-                  <TableCell align="right">{studentfees.amount}</TableCell>
-                  <TableCell align="right"></TableCell>
-                </TableRow>
-              ))}
+            {filteredFees &&
+              filteredFees
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((fee, index) => (
+                  <TableRow key={fee._id}>
+                    <TableCell>{index + 1}</TableCell>
+                    <TableCell>{formatDate(fee.createAt)}</TableCell>
+                    <TableCell>
+                      {fee.student_id?.first_name} {fee.student_id?.last_name}
+                    </TableCell>
+                    <TableCell>{fee.student_id?.student_id}</TableCell>
+                    <TableCell>{fee.amount}</TableCell>
+                  </TableRow>
+                ))}
           </TableBody>
         </Table>
+        <TablePagination
+          rowsPerPageOptions={[5, 10, 25]}
+          component="div"
+          count={studentFees.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

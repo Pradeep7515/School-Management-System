@@ -1,9 +1,15 @@
-import React, { useContext } from "react";
-import { Navigate } from "react-router-dom";
+import React, { useContext, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
 
 export default function LogOut() {
   const { logout } = useContext(AuthContext);
-  logout();
-  return <Navigate to="/login" replace />;
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    logout(); // ✅ called after render
+    navigate("/login"); // redirect safely
+  }, [logout, navigate]);
+
+  return <div>Logging out...</div>; // optional placeholder
 }

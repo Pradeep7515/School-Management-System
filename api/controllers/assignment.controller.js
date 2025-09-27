@@ -3,7 +3,8 @@ const Submission = require("../models/submission.model");
 const formidable = require("formidable");
 const fs = require("fs");
 const path = require("path");
-  require("dotenv").config();
+const studentModel = require("../models/student.model");
+require("dotenv").config();
 
 // ----------------------
 // Create Assignment
@@ -13,7 +14,7 @@ module.exports = {
   createAssignment: async (req, res) => {
     try {
       const schoolId = req.user.schoolId;
-      const { title, description, classId, subjectId, date } = req.body;
+      const { title, description, classId, subjectId, date, status } = req.body;
       const assignment = new Assignment({
         school: schoolId,
         class: classId,
@@ -21,6 +22,7 @@ module.exports = {
         title,
         description,
         dueDate: date,
+        status,
       });
       await assignment.save();
       res.status(201).json({
@@ -76,6 +78,48 @@ module.exports = {
       res.status(500).json({
         success: false,
         message: "Failed to fetch assignments",
+      });
+    }
+  },
+
+  updateAssignmentStatus: async (req, res) => {
+    try {
+      const id = req.params.id;
+      const schoolId = req.user.schoolId;
+      const { status } = req.body;
+
+      if (!["completed", "pending"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid status value",
+        });
+      }
+
+      const assignment = await Assignment.findOne({
+        _id: id,
+        school: schoolId,
+      });
+
+      if (!assignment) {
+        return res.status(404).json({
+          success: false,
+          message: "Assignment not found",
+        });
+      }
+
+      assignment.status = status;
+      await assignment.save();
+
+      res.status(200).json({
+        success: true,
+        message: `Assignment status updated to ${status}`,
+        data: assignment,
+      });
+    } catch (error) {
+      console.error("Error updating assignment status:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal Server Error [Update Assignment Status]",
       });
     }
   },
@@ -154,7 +198,7 @@ module.exports = {
 
         const submission = new Submission({
           assignment: fields.assignmentId[0],
-          student: req.user.id,
+          student: req.user.studentId,
           textAnswer: fields.textAnswer[0],
           files: uploadedFiles,
         });

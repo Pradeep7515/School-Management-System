@@ -21,8 +21,8 @@ function Navbar() {
     { link: "/", component: "Home" },
     { link: "/login", component: "Login" },
     { link: "/register", component: "Register" },
-    { link: "/clerkRegister", component: "ClerkRegister" },
-    { link: "/principalRegister", component: "PrincipalRegister" },
+    { link: "/clerkRegister", component: "Staff-Register" },
+    // { link: "/principalRegister", component: "PrincipalRegister" },
   ]);
   const [anchorElNav, setAnchorElNav] = React.useState(null);
 

@@ -9,6 +9,7 @@ const {
   getStudentWithId,
   deleteStudentWithId,
   updateStudentStatus,
+  getStudentWithClassId,
 } = require("../controllers/student.controller");
 
 const router = express.Router();
@@ -21,7 +22,16 @@ router.get(
 router.post("/login", loginStudent);
 router.patch("/update/:id", authMiddleware(["SCHOOL", "clerk"]), updateStudent);
 router.get("/fetch-single", authMiddleware(["STUDENT"]), getStudentOwnData);
-router.get("/fetch/:id", authMiddleware(["SCHOOL", "clerk"]), getStudentWithId);
+router.get(
+  "/fetch/:id",
+  authMiddleware(["SCHOOL", "clerk", "TEACHER"]),
+  getStudentWithId
+);
+router.get(
+  "/fetch-class/:id",
+  authMiddleware(["SCHOOL", "clerk", "TEACHER"]),
+  getStudentWithClassId
+);
 router.delete(
   "/delete/:id",
   authMiddleware(["SCHOOL", "clerk"]),

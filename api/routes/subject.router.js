@@ -15,7 +15,7 @@ router.post(
 );
 router.get(
   "/all",
-  authMiddleware(["SCHOOL", "clerk", "principal"]),
+  authMiddleware(["SCHOOL", "clerk", "principal", "TEACHER"]),
   getAllSubjects
 );
 router.patch(

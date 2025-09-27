@@ -11,6 +11,7 @@ const assignmentSchema = new mongoose.Schema({
   title: { type: String, required: true },
   description: { type: String },
   dueDate: { type: Date, required: true },
+  status: { type: String, enum: ["pending", "completed"], default: "pending" },
   createAt: { type: Date, default: new Date() },
 });
 

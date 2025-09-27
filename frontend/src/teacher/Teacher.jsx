@@ -19,16 +19,14 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 //icon
 import DashboardCustomizeIcon from "@mui/icons-material/DashboardCustomize";
-import PeopleIcon from "@mui/icons-material/People";
-import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
+
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import SubjectIcon from "@mui/icons-material/Subject";
 import ExplicitIcon from "@mui/icons-material/Explicit";
 import RecentActorsIcon from "@mui/icons-material/RecentActors";
-import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import EventIcon from "@mui/icons-material/Event";
 import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
+import AssignmentIcon from "@mui/icons-material/Assignment";
 
 const drawerWidth = 240;
 
@@ -130,6 +128,12 @@ export default function Teacher() {
       link: "/teacher/attendance",
       component: "Attendance",
       icon: RecentActorsIcon,
+    },
+    {
+      link: "/teacher/assignments",
+      component: "Assignments",
+      icon: AssignmentIcon,
+      roles: ["SCHOOL"],
     },
     {
       link: "/teacher/examinations",

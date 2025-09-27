@@ -15,6 +15,9 @@ import { useEffect } from "react";
 const localizer = momentLocalizer(moment);
 
 export default function ScheduleStudent() {
+  const [view, setView] = useState("week");
+  const [dates, setDates] = useState(new Date());
+
   const [selectedClass, setSelectedClass] = useState("");
   const date = new Date();
 
@@ -60,7 +63,7 @@ export default function ScheduleStudent() {
     axios
       .get(`${baseApi}/schedule/fetch-with-class/${selectedClass._id}`)
       .then((resp) => {
-        // console.log(resp.data.data);
+        console.log(resp.data.data);
         const resData = resp.data.data.map((x) => {
           return {
             id: x._id,
@@ -78,13 +81,19 @@ export default function ScheduleStudent() {
 
   return (
     <>
-      <h1>Schedule of Your Class [{selectedClass.class_text}]</h1>
+      <h1>
+        Schedule of Your Class [{selectedClass.class_text}{" "}
+        {selectedClass.class_num}]
+      </h1>
 
       <div>
         <Calendar
           localizer={localizer}
           events={events}
-          defaultView="week"
+          date={dates}
+          view={view}
+          onNavigate={(newDate) => setDates(newDate)}
+          onView={(newView) => setView(newView)}
           views={["day", "week", "month", "agenda"]}
           step={30}
           timeslots={1}

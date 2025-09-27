@@ -61,6 +61,7 @@ export default function Assignment() {
           title: values.title,
           description: values.description,
           classId: selectedClass,
+          status: "pending",
         });
         console.log("Assignment created successfully", response.data);
         if (editId) {

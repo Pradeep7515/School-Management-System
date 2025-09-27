@@ -6,6 +6,7 @@ const {
   getAllAssignments,
   updateAssignmentWithId,
   deleteAssignmentWithId,
+  updateAssignmentStatus,
 } = require("../controllers/assignment.controller");
 
 const router = express.Router();
@@ -20,6 +21,11 @@ router.get(
   "/all",
   authMiddleware(["SCHOOL", "TEACHER", "STUDENT"]),
   getAllAssignments
+);
+router.patch(
+  "/status/:id",
+  authMiddleware(["SCHOOL", "principal", "TEACHER"]),
+  updateAssignmentStatus
 );
 router.post(
   "/update/:id",

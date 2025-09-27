@@ -1,5 +1,5 @@
 // backend/utils/generateStudentId.js
-const Counter = require("../models/class.model");
+const Counter = require("../models/counter.model");
 
 async function generateStudentId() {
   const year = new Date().getFullYear().toString();

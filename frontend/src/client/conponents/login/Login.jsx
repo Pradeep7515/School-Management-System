@@ -120,7 +120,7 @@ export default function Login() {
           <Select value={role} onChange={(e) => setRole(e.target.value)}>
             <MenuItem value="student">Student</MenuItem>
             <MenuItem value="teacher">Teacher</MenuItem>
-            <MenuItem value="school">School</MenuItem>
+            {/* <MenuItem value="school">School</MenuItem> */}
             <MenuItem value="clerk">Clerk</MenuItem>
             <MenuItem value="principal">Principal</MenuItem>
             <MenuItem value="parent">Parent</MenuItem>

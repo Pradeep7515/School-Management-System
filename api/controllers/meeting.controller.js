@@ -1,67 +1,168 @@
-import Meeting from "../models/meeting.model.js";
-require("dotenv").config();
+const Meeting = require("../models/meeting.model.js");
 
 module.exports = {
-  // ➕ Create Meeting
   createMeeting: async (req, res) => {
     try {
-      const meeting = new Meeting(req.body);
-      await meeting.save();
-      res.json({ message: "Meeting scheduled successfully!", data: meeting });
+      const { date, start_time, end_time, ...rest } = req.body;
+
+      // Combine date + time into proper ISO strings
+      const startDateTime = new Date(`${date}T${start_time}`);
+      const endDateTime = new Date(`${date}T${end_time}`);
+
+      const meeting = new Meeting({
+        ...rest,
+        date: new Date(date),
+        start_time: startDateTime,
+        end_time: endDateTime,
+      });
+
+      const savedMeeting = await meeting.save();
+      res.status(200).json({
+        success: true,
+        message: "Meeting created successfully",
+        data: savedMeeting,
+      });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      console.error("CREATE MEETING ERROR:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to create meeting",
+        error: error.message,
+      });
     }
   },
 
-  // 📖 Get All Meetings
   getMeetings: async (req, res) => {
     try {
-      const meetings = await Meeting.find().sort({ date: 1 });
-      res.json(meetings);
-    } catch (error) {
-      res.status(500).json({ message: error.message });
-    }
-  },
+      const query = Object.fromEntries(Object.entries(req.query || {}));
+      let filter = {};
+      if (query.status) filter.status = query.status;
+      if (query.meeting_type) filter.meeting_type = query.meeting_type;
 
-  // ✏️ Update Meeting
-  updateMeeting: async (req, res) => {
-    try {
-      const meeting = await Meeting.findByIdAndUpdate(req.params.id, req.body, {
-        new: true,
+      const meetings = await Meeting.find(filter);
+      res.status(200).json({
+        success: true,
+        message: "Meetings fetched successfully",
+        data: meetings,
       });
-      if (!meeting)
-        return res.status(404).json({ message: "Meeting not found" });
-      res.json({ message: "Meeting updated", data: meeting });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      console.error(error);
+      res
+        .status(500)
+        .json({ success: false, message: "Failed to fetch meetings" });
     }
   },
 
-  // 🔄 Update Status Only
+  getMeetingById: async (req, res) => {
+    try {
+      const meeting = await Meeting.findById(req.params.id);
+      if (!meeting)
+        return res
+          .status(404)
+          .json({ success: false, message: "Meeting not found" });
+
+      res.status(200).json({ success: true, data: meeting });
+    } catch (error) {
+      res
+        .status(500)
+        .json({ success: false, message: "Failed to fetch meeting" });
+    }
+  },
+
   updateMeetingStatus: async (req, res) => {
     try {
+      const { id } = req.params;
+      const { status } = req.body;
+
+      if (!["Scheduled", "Completed", "Cancelled"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid status value",
+        });
+      }
+
       const meeting = await Meeting.findByIdAndUpdate(
-        req.params.id,
-        { status: req.body.status },
+        id,
+        { status },
         { new: true }
       );
-      if (!meeting)
-        return res.status(404).json({ message: "Meeting not found" });
-      res.json({ message: "Meeting status updated", data: meeting });
+
+      res.status(200).json({
+        success: true,
+        message: "Meeting status updated successfully",
+        data: meeting,
+      });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      console.log("Error updating Meeting status", error);
+      res
+        .status(500)
+        .json({ success: false, message: "Failed to update Meeting status" });
     }
   },
 
-  // ❌ Delete Meeting
+  updateMeeting: async (req, res) => {
+    try {
+      const { date, start_time, end_time, ...rest } = req.body;
+
+      const meeting = await Meeting.findById(req.params.id);
+      if (!meeting)
+        return res
+          .status(404)
+          .json({ success: false, message: "Meeting not found" });
+
+      const updateData = { ...rest };
+
+      // Use new date or existing meeting date
+      const meetingDate = date || meeting.date?.toISOString().split("T")[0];
+
+      if (meetingDate && start_time) {
+        updateData.start_time = new Date(`${meetingDate}T${start_time}`);
+      }
+
+      if (meetingDate && end_time) {
+        updateData.end_time = new Date(`${meetingDate}T${end_time}`);
+      }
+
+      if (date) {
+        updateData.date = new Date(date);
+      }
+
+      const updatedMeeting = await Meeting.findByIdAndUpdate(
+        req.params.id,
+        updateData,
+        { new: true }
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Meeting updated successfully",
+        data: updatedMeeting,
+      });
+    } catch (error) {
+      console.error("UPDATE MEETING ERROR:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to update meeting",
+        error: error.message,
+      });
+    }
+  },
+
   deleteMeeting: async (req, res) => {
     try {
       const meeting = await Meeting.findByIdAndDelete(req.params.id);
       if (!meeting)
-        return res.status(404).json({ message: "Meeting not found" });
-      res.json({ message: "Meeting deleted" });
+        return res
+          .status(404)
+          .json({ success: false, message: "Meeting not found" });
+
+      res
+        .status(200)
+        .json({ success: true, message: "Meeting deleted successfully" });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res
+        .status(500)
+        .json({ success: false, message: "Failed to delete meeting" });
     }
   },
 };

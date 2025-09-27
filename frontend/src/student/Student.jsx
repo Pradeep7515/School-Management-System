@@ -192,7 +192,7 @@ export default function Student() {
         <List>
           {navArr.map((navItem, index) => (
             <ListItem
-              button
+              button={true}
               key={index}
               onClick={() => {
                 handledNavigation(navItem.link);

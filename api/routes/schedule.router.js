@@ -7,6 +7,7 @@ const {
   deleteScheduleWithId,
   getScheduleWithClass,
   getScheduleWithId,
+  getScheduleWithTeacher,
 } = require("../controllers/schedule.controller");
 
 const router = express.Router();
@@ -15,6 +16,11 @@ router.get(
   "/fetch-with-class/:id",
   authMiddleware(["SCHOOL", "TEACHER", "STUDENT", "clerk"]),
   getScheduleWithClass
+);
+router.get(
+  "/fetch-with-teacher/:id",
+  authMiddleware(["TEACHER"]),
+  getScheduleWithTeacher
 );
 router.get(
   "/fetch/:id",

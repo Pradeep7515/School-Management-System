@@ -33,6 +33,11 @@ const studentSchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
+  standard: {
+    type: mongoose.Schema.ObjectId,
+    ref: "Standard",
+    required: true,
+  },
   student_class: {
     type: mongoose.Schema.ObjectId,
     ref: "Class",
@@ -65,8 +70,8 @@ const studentSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["Active", "Inactive"],
-    default: "Active",
+    enum: ["active", "inactive"],
+    default: "active",
   },
   password: {
     type: String,

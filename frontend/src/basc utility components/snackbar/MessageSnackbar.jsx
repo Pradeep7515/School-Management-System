@@ -6,9 +6,6 @@ import CloseIcon from "@mui/icons-material/Close";
 export default function MessageSnackbar({ message, messageType, handleClose }) {
   const action = (
     <React.Fragment>
-      {/* <Button color="secondary" size="small" onClick={handleClose}>
-        UNDO
-      </Button> */}
       <IconButton
         size="small"
         aria-label="close"
@@ -21,22 +18,19 @@ export default function MessageSnackbar({ message, messageType, handleClose }) {
   );
 
   return (
-    <div>
-      {messageType}
-      <Snackbar
-        open={message}
-        autoHideDuration={6000}
-        onClose={handleClose}
-        message={message}
-        action={action}
-        ContentProps={{
-          sx: {
-            background: messageType === "success" ? "red" : "green",
-            color: "white",
-            fontWeight: "bold",
-          },
-        }}
-      />
-    </div>
+    <Snackbar
+      open={Boolean(message)}
+      autoHideDuration={6000}
+      onClose={handleClose}
+      message={message}
+      action={action}
+      ContentProps={{
+        sx: {
+          background: messageType === "success" ? "green" : "red",
+          color: "white",
+          fontWeight: "bold",
+        },
+      }}
+    />
   );
 }

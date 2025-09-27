@@ -77,21 +77,29 @@ export default function ExaminationsStudent() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {examinations.map((examination) => (
-              <TableRow
-                key={examination._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="right" component="th" scope="row">
-                  {converDate(examination.examDate)}
+            {examinations.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={3} align="center">
+                  No examinations found
                 </TableCell>
-                <TableCell align="right">
-                  {examination.subject?.subject_name} (
-                  {examination.subject?.subject_codename})
-                </TableCell>
-                <TableCell align="right">{examination.examtype}</TableCell>
               </TableRow>
-            ))}
+            ) : (
+              examinations.map((examination) => (
+                <TableRow
+                  key={examination._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="right" component="th" scope="row">
+                    {converDate(examination.examDate)}
+                  </TableCell>
+                  <TableCell align="right">
+                    {examination.subject?.subject_name} (
+                    {examination.subject?.subject_codename})
+                  </TableCell>
+                  <TableCell align="right">{examination.examtype}</TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </TableContainer>

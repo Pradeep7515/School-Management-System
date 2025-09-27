@@ -1,7 +1,4 @@
 const Schedule = require("../models/schedule.model.js");
-const ClassModel = require("../models/class.model.js"); // assuming you have this
-const Teacher = require("../models/teacher.model.js");
-const Subject = require("../models/subject.model.js");
 
 module.exports = {
   // Fetch schedules by class
@@ -36,34 +33,72 @@ module.exports = {
       const { teacher, subject, selectedClass, startTime, endTime } = req.body;
       const schoolId = req.user.schoolId;
 
-      // Check for overlapping period
-      const conflict = await Schedule.findOne({
-        school: schoolId,
-        class: selectedClass,
-        $or: [
-          { startTime: { $lt: new Date(endTime), $gte: new Date(startTime) } },
-          { endTime: { $gt: new Date(startTime), $lte: new Date(endTime) } },
-          {
-            startTime: { $lte: new Date(startTime) },
-            endTime: { $gte: new Date(endTime) },
-          },
-        ],
-      });
+      const start = new Date(startTime);
+      const end = new Date(endTime);
+      const now = new Date();
 
-      if (conflict) {
+      // 1. Prevent past period
+      if (end < now) {
         return res.status(400).json({
           success: false,
-          message: "This period overlaps with an existing scheduled period.",
+          message: "Cannot schedule a period in the past.",
         });
       }
 
+      // 2. Prevent lunch break
+      if (start.getHours() === 13 && end.getHours() === 14) {
+        return res.status(400).json({
+          success: false,
+          message: "Cannot schedule during lunch break (1:00 PM - 2:00 PM).",
+        });
+      }
+
+      // 3. Check for overlapping periods in the same class
+      const conflictClass = await Schedule.findOne({
+        school: schoolId,
+        class: selectedClass,
+        $or: [
+          { startTime: { $lt: end, $gte: start } },
+          { endTime: { $gt: start, $lte: end } },
+          { startTime: { $lte: start }, endTime: { $gte: end } },
+        ],
+      });
+
+      if (conflictClass) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "This period overlaps with an existing period in this class.",
+        });
+      }
+
+      // 4. Check teacher availability
+      const conflictTeacher = await Schedule.findOne({
+        school: schoolId,
+        teacher,
+        $or: [
+          { startTime: { $lt: end, $gte: start } },
+          { endTime: { $gt: start, $lte: end } },
+          { startTime: { $lte: start }, endTime: { $gte: end } },
+        ],
+      });
+
+      if (conflictTeacher) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Teacher is already assigned to another period at this time.",
+        });
+      }
+
+      // Save schedule
       const newSchedule = new Schedule({
         school: schoolId,
         teacher,
         subject,
         class: selectedClass,
-        startTime,
-        endTime,
+        startTime: start,
+        endTime: end,
       });
 
       await newSchedule.save();
@@ -76,7 +111,34 @@ module.exports = {
       console.error(err);
       res.status(500).json({
         success: false,
-        message: "Failed to create Schedule",
+        message: "Failed to create schedule",
+      });
+    }
+  },
+
+  getScheduleWithTeacher: async (req, res) => {
+    try {
+      const classId = req.params.id;
+      const schoolId = req.user.schoolId;
+      const teacherId = req.user.id;
+
+      const schedules = await Schedule.find({
+        school: schoolId,
+        class: classId,
+        teacher: teacherId,
+      }).populate(["teacher", "subject"]);
+
+      res.status(200).json({
+        success: true,
+        message: "Success in fetching all Schedules",
+        data: schedules,
+      });
+    } catch (error) {
+      console.error("Error fetching Schedule with class:", error);
+      res.status(500).json({
+        success: false,
+        message:
+          "Internal Server Error [All fetched Schedules with class Data]",
       });
     }
   },
@@ -116,31 +178,77 @@ module.exports = {
       const { teacher, subject, selectedClass, startTime, endTime } = req.body;
       const schoolId = req.user.schoolId;
 
-      // Check for overlapping period excluding current period
-      const conflict = await Schedule.findOne({
+      const start = new Date(startTime);
+      const end = new Date(endTime);
+      const now = new Date();
+
+      // Prevent past period
+      if (end < now) {
+        return res.status(400).json({
+          success: false,
+          message: "Cannot schedule a period in the past.",
+        });
+      }
+
+      // Prevent lunch break
+      if (start.getHours() === 13 && end.getHours() === 14) {
+        return res.status(400).json({
+          success: false,
+          message: "Cannot schedule during lunch break (1:00 PM - 2:00 PM).",
+        });
+      }
+
+      // Check class conflicts (exclude current period)
+      const conflictClass = await Schedule.findOne({
         _id: { $ne: id },
         school: schoolId,
         class: selectedClass,
         $or: [
-          { startTime: { $lt: new Date(endTime), $gte: new Date(startTime) } },
-          { endTime: { $gt: new Date(startTime), $lte: new Date(endTime) } },
-          {
-            startTime: { $lte: new Date(startTime) },
-            endTime: { $gte: new Date(endTime) },
-          },
+          { startTime: { $lt: end, $gte: start } },
+          { endTime: { $gt: start, $lte: end } },
+          { startTime: { $lte: start }, endTime: { $gte: end } },
         ],
       });
 
-      if (conflict) {
+      if (conflictClass) {
         return res.status(400).json({
           success: false,
-          message: "This period overlaps with an existing scheduled period.",
+          message:
+            "This period overlaps with an existing period in this class.",
         });
       }
 
-      await Schedule.findByIdAndUpdate(id, {
-        $set: { teacher, subject, class: selectedClass, startTime, endTime },
+      // Check teacher conflicts (exclude current period)
+      const conflictTeacher = await Schedule.findOne({
+        _id: { $ne: id },
+        school: schoolId,
+        teacher,
+        $or: [
+          { startTime: { $lt: end, $gte: start } },
+          { endTime: { $gt: start, $lte: end } },
+          { startTime: { $lte: start }, endTime: { $gte: end } },
+        ],
       });
+
+      if (conflictTeacher) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Teacher is already assigned to another period at this time.",
+        });
+      }
+
+      // Update schedule
+      await Schedule.findByIdAndUpdate(id, {
+        $set: {
+          teacher,
+          subject,
+          class: selectedClass,
+          startTime: start,
+          endTime: end,
+        },
+      });
+
       const updatedSchedule = await Schedule.findById(id);
       res.status(200).json({
         success: true,
@@ -151,7 +259,7 @@ module.exports = {
       console.error(err);
       res.status(500).json({
         success: false,
-        message: "Failed to update Schedule",
+        message: "Failed to update schedule",
       });
     }
   },

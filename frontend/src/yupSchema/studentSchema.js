@@ -23,6 +23,7 @@ export const studentSchema = yup.object({
   phone: yup.string().required("Phone number is required"),
   dob: yup.string().required("Date of birth is required"),
   email: yup.string().email("Invalid email").required("Email is required"),
+  standard: yup.string().required("Standard is required"),
   student_class: yup.string().required("Student class is required"),
   age: yup
     .number()
@@ -58,6 +59,7 @@ export const studentEditSchema = yup.object({
   phone: yup.string().required("Phone number is required"),
   dob: yup.string().required("Date of birth is required"),
   email: yup.string().email("Invalid email").required("Email is required"),
+  standard: yup.string().required("Standard is required"),
   student_class: yup.string().required("Student class is required"),
   age: yup
     .number()
