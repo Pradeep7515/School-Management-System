@@ -3,62 +3,37 @@ const Notice = require("../models/notice.model.js");
 module.exports = {
   getAllNotices: async (req, res) => {
     try {
-      // console.log("user data", req.user);
       const schoolId = req.user.schoolId;
-      const allNotices = await Notice.find({ school: schoolId });
-      res.status(200).json({
-        success: true,
-        message: "Success in fetching all Notices",
-        data: allNotices,
-      });
-    } catch (error) {
-      console.log("Error fetching Notices", error);
-      res.status(500).json({
-        success: false,
-        message: "Internal Server Error [All fetched Notices Data]",
-      });
-    }
-  },
 
-  getTeacherNotices: async (req, res) => {
-    try {
-      const schoolId = req.user.schoolId;
+      const raw = (req.query.audience || "").toLowerCase();
+
+      let audiences;
+      if (raw === "all") {
+        audiences = ["teacher", "student", "parent"];
+      } else if (raw.includes(",")) {
+        audiences = raw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      } else if (raw) {
+        audiences = [raw];
+      }
+
       const allNotices = await Notice.find({
         school: schoolId,
-        audience: "teacher",
+        audience: { $in: audiences },
       });
-      res.status(200).json({
-        success: true,
-        message: "Success in fetching all Notices",
-        data: allNotices,
-      });
-    } catch (error) {
-      console.log("Error fetching Notices", error);
-      res.status(500).json({
-        success: false,
-        message: "Internal Server Error [All fetched Notices Data]",
-      });
-    }
-  },
 
-  getStudentNotices: async (req, res) => {
-    try {
-      // console.log("user data", req.user);
-      const schoolId = req.user.schoolId;
-      const allNotices = await Notice.find({
-        school: schoolId,
-        audience: "student",
-      });
       res.status(200).json({
         success: true,
-        message: "Success in fetching all Notices",
+        message: "Success in fetching Notices",
         data: allNotices,
       });
     } catch (error) {
       console.log("Error fetching Notices", error);
       res.status(500).json({
         success: false,
-        message: "Internal Server Error [All fetched Notices Data]",
+        message: "Internal Server Error [Notices fetch]",
       });
     }
   },

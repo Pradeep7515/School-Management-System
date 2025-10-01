@@ -15,6 +15,8 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import { useState, useEffect } from "react";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 //date picker
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
@@ -171,31 +173,8 @@ export default function TeacherAssignment() {
           handleClose={handleMessageClose}
         />
       )}
-      {/* <Paper sx={{ mb: "20px" }}>
-        <Box>
-          <FormControl sx={{ minWidth: "210px", mt: "10px" }}>
-            <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
-            <Select
-              label="Student Class"
-              onChange={(e) => {
-                setSelectedClass(e.target.value);
-              }}
-              value={selectedClass}
-            >
-              <MenuItem value="">Select class</MenuItem>
-              {classes &&
-                classes.map((x) => {
-                  return (
-                    <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
-                    </MenuItem>
-                  );
-                })}
-            </Select>
-          </FormControl>
-        </Box>
-      </Paper> */}
-      <Paper>
+
+      <Paper sx={{ paddingBottom: "20px" }}>
         <Box
           component="form"
           noValidate
@@ -208,8 +187,16 @@ export default function TeacherAssignment() {
           ) : (
             <Typography variant="h4">Add New Assignment</Typography>
           )}
-          <LocalizationProvider dateAdapter={AdapterDayjs} fullWidth>
-            <DemoContainer components={["DatePicker"]} fullWidth>
+          <LocalizationProvider
+            dateAdapter={AdapterDayjs}
+            fullWidth
+            sx={{ mt: "10px", width: "24vw" }}
+          >
+            <DemoContainer
+              components={["DatePicker"]}
+              fullWidth
+              sx={{ mt: "10px", width: "24vw" }}
+            >
               <DatePicker
                 fullWidth
                 label="Select Date"
@@ -217,6 +204,7 @@ export default function TeacherAssignment() {
                 name="date"
                 value={Formik.values.date ? dayjs(Formik.values.date) : null}
                 onChange={(newValue) => Formik.setFieldValue("date", newValue)}
+                sx={{ mt: "10px", width: "24vw" }}
               />
             </DemoContainer>
           </LocalizationProvider>
@@ -282,6 +270,7 @@ export default function TeacherAssignment() {
             variant="filled"
             fullWidth
             value={Formik.values.title || ""}
+            sx={{ mt: "10px" }}
           />
 
           {Formik.errors.title && Formik.touched.title ? (
@@ -298,6 +287,7 @@ export default function TeacherAssignment() {
             variant="filled"
             fullWidth
             value={Formik.values.description || ""}
+            sx={{ mt: "10px" }}
           />
 
           {Formik.errors.description && Formik.touched.description ? (
@@ -305,22 +295,28 @@ export default function TeacherAssignment() {
               {Formik.errors.description}
             </p>
           ) : null}
-          <Button sx={{ mt: "20px" }} type="submit" variant="contained">
+          <Button
+            sx={{ mt: "20px" }}
+            type="submit"
+            variant="contained"
+            fullWidth
+          >
             Submit
           </Button>
           {editId && (
             <Button
-              sx={{ mt: "20px" }}
+              sx={{ mt: "10px" }}
               type="button"
               onClick={handleEditCancel}
               variant="outlined"
+              fullWidth
             >
               Cancel
             </Button>
           )}
         </Box>
       </Paper>
-      <TableContainer component={Paper}>
+      <TableContainer component={Paper} sx={{ mt: "20px" }}>
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
@@ -350,27 +346,42 @@ export default function TeacherAssignment() {
                   {converDate(assignment.dueDate)}
                 </TableCell>
                 <TableCell align="right">
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleEdit(assignment._id)}
-                    sx={{ backgroundColor: "#55d8c1", marginRight: "5px" }}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      gap: 1, // space between items
+                    }}
                   >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleDelete(assignment._id)}
-                    sx={{ backgroundColor: "tomato", marginRight: "5px" }}
-                  >
-                    Delete
-                  </Button>
+                    <EditIcon
+                      onClick={() => handleEdit(assignment._id)}
+                      sx={{ color: "#55d8c1" }}
+                    />
+                    <Box
+                      sx={{
+                        width: "1px",
+                        height: "27px", // relative to icon height
+                        backgroundColor: "#000",
+                      }}
+                    />
+                    <DeleteIcon
+                      onClick={() => handleDelete(assignment._id)}
+                      sx={{ color: "tomato" }}
+                    />
+                  </Box>
                 </TableCell>
+
                 <TableCell align="right">
-                  <Link to={`/teacher/assignments/${assignment.class?._id}`}>
+                  <Button
+                    component={Link}
+                    to={`/teacher/assignments/${assignment.class?._id}/${assignment._id}`}
+                    variant="contained"
+                    color="primary"
+                    size="small"
+                  >
                     View
-                  </Link>
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}

@@ -12,7 +12,7 @@ router.post("/create", authMiddleware(["SCHOOL", "clerk"]), createFees);
 router.get("/all", authMiddleware(["SCHOOL", "STUDENT", "clerk"]), getAllFees);
 router.get(
   "/student/fees",
-  authMiddleware(["SCHOOL", "STUDENT", "clerk"]),
+  authMiddleware(["SCHOOL", "STUDENT", "clerk", "PARENT"]),
   getStudentfeesOwnData
 );
 

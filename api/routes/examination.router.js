@@ -22,7 +22,14 @@ router.get(
 );
 router.get(
   "/class/:id",
-  authMiddleware(["SCHOOL", "TEACHER", "STUDENT", "clerk", "principal"]),
+  authMiddleware([
+    "SCHOOL",
+    "TEACHER",
+    "STUDENT",
+    "clerk",
+    "principal",
+    "PARENT",
+  ]),
   getExaminationsByClass
 );
 router.post(

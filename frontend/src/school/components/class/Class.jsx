@@ -137,89 +137,91 @@ export default function Class() {
           handleClose={handleMessageClose}
         />
       )}
-      <h1>Class</h1>
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "50vw",
-          minHeight: "230px",
-          margin: "auto",
-          background: "#fff",
-        }}
-        onSubmit={Formik.handleSubmit}
-      >
-        {edit ? (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Edit Class
-          </Typography>
-        ) : (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Add New Class
-          </Typography>
-        )}
+      <Paper>
+        <Box
+          component="form"
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "50vw",
+            minHeight: "230px",
+            margin: "auto",
+          }}
+          onSubmit={Formik.handleSubmit}
+        >
+          {edit ? (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
+            >
+              Edit Class
+            </Typography>
+          ) : (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
+            >
+              Add New Class
+            </Typography>
+          )}
 
-        <FormControl sx={{ mt: "10px" }}>
-          <InputLabel id="demo-simple-select-label">Select Standard</InputLabel>
-          <Select
-            label="Select Standard"
-            onChange={(e) => {
-              Formik.setFieldValue("class_text", e.target.value);
-            }}
-            value={Formik.values.class_text}
-          >
-            <MenuItem value="">Select class</MenuItem>
-            {standards &&
-              standards.map((x) => {
-                return (
-                  <MenuItem key={x.id} value={x.standard}>
-                    {x.standard}
-                  </MenuItem>
-                );
-              })}
-          </Select>
-        </FormControl>
-        {Formik.errors.class_text && Formik.touched.class_text ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.class_text}
-          </p>
-        ) : null}
+          <FormControl sx={{ mt: "10px" }}>
+            <InputLabel id="demo-simple-select-label">
+              Select Standard
+            </InputLabel>
+            <Select
+              label="Select Standard"
+              onChange={(e) => {
+                Formik.setFieldValue("class_text", e.target.value);
+              }}
+              value={Formik.values.class_text}
+            >
+              <MenuItem value="">Select class</MenuItem>
+              {standards &&
+                standards.map((x) => {
+                  return (
+                    <MenuItem key={x.id} value={x.standard}>
+                      {x.standard}
+                    </MenuItem>
+                  );
+                })}
+            </Select>
+          </FormControl>
+          {Formik.errors.class_text && Formik.touched.class_text ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.class_text}
+            </p>
+          ) : null}
 
-        <TextField
-          name="class_num"
-          label="Section"
-          onChange={Formik.handleChange}
-          value={Formik.values.class_num}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.class_num && Formik.touched.class_num ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.class_num}
-          </p>
-        ) : null}
-        <Button sx={{ width: "120px" }} variant="contained" type="submit">
-          Submit
-        </Button>
-
-        {edit && (
-          <Button
-            onClick={cancelEdit}
-            sx={{ width: "120px" }}
-            variant="outlined"
-            type="button"
-          >
-            Cancel
+          <TextField
+            name="class_num"
+            label="Section"
+            onChange={Formik.handleChange}
+            value={Formik.values.class_num.toLocaleUpperCase()}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.class_num && Formik.touched.class_num ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.class_num}
+            </p>
+          ) : null}
+          <Button sx={{ width: "120px" }} variant="contained" type="submit">
+            Submit
           </Button>
-        )}
-      </Box>
+
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ width: "120px" }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </Paper>
       <Box
         component={"div"}
         sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}

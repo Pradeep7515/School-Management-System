@@ -20,7 +20,9 @@ const feesRouter = require("./routes/fees.router");
 const clerkRouter = require("./routes/clerk.router");
 const meetingRouter = require("./routes/meeting.router");
 const standardRouter = require("./routes/standard.router");
-const assignmentStatusRouter = require("./routes/assignmentStatus.routes");
+const studentComplainRouter = require("./routes/studentComplain.routes");
+const eventRouter = require("./routes/event.router");
+const parentRouter = require("./routes/parent.routes");
 const app = express();
 
 // Middleware
@@ -45,7 +47,9 @@ app.use("/api/fees", feesRouter);
 app.use("/api/clerk", clerkRouter);
 app.use("/api/meeting", meetingRouter);
 app.use("/api/standard", standardRouter);
-app.use("/api/assignmentStatus", assignmentStatusRouter);
+app.use("/api/studentcomplain", studentComplainRouter);
+app.use("/api/event", eventRouter);
+app.use("/api/parent", parentRouter);
 
 // Server
 const PORT = process.env.PORT || 5000;

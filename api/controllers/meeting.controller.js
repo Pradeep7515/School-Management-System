@@ -3,6 +3,7 @@ const Meeting = require("../models/meeting.model.js");
 module.exports = {
   createMeeting: async (req, res) => {
     try {
+      const schoolId = req.user.schoolId;
       const { date, start_time, end_time, ...rest } = req.body;
 
       // Combine date + time into proper ISO strings
@@ -10,6 +11,7 @@ module.exports = {
       const endDateTime = new Date(`${date}T${end_time}`);
 
       const meeting = new Meeting({
+        school: schoolId,
         ...rest,
         date: new Date(date),
         start_time: startDateTime,
@@ -55,17 +57,22 @@ module.exports = {
 
   getMeetingById: async (req, res) => {
     try {
-      const meeting = await Meeting.findById(req.params.id);
-      if (!meeting)
-        return res
-          .status(404)
-          .json({ success: false, message: "Meeting not found" });
-
-      res.status(200).json({ success: true, data: meeting });
+      const schoolId = req.user.schoolId;
+      const allMeetings = await Meeting.find({
+        school: schoolId,
+        meeting_type: { $in: ["Teacher", "Parent-Teacher"] },
+      });
+      res.status(200).json({
+        success: true,
+        message: "Success in fetching all Meetings",
+        data: allMeetings,
+      });
     } catch (error) {
-      res
-        .status(500)
-        .json({ success: false, message: "Failed to fetch meeting" });
+      console.log("Error fetching Meetings", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal Server Error [All fetched Meetings Data]",
+      });
     }
   },
 

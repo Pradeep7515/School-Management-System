@@ -5,6 +5,7 @@ import { Box, Button, CardMedia, TextField } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import EditIcon from "@mui/icons-material/Edit";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import Footer from "../../../client/utility components/footer/Footer";
 
 export default function Dashboard() {
   const [school, setSchool] = useState(null);
@@ -99,7 +100,6 @@ export default function Dashboard() {
             width: "50vw",
             minHeight: "230px",
             margin: "auto",
-            background: "#fff",
           }}
         >
           <Typography>Add School Picture</Typography>
@@ -154,7 +154,18 @@ export default function Dashboard() {
             justifyContent: "center",
           }}
         >
-          <Typography variant="h3" sx={{ color: "black" }}>
+          <Typography
+            variant="h3"
+            sx={{
+              color: "black",
+              backgroundColor: "azure",
+              padding: "10px",
+              borderRadius: "10px",
+              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+              fontWeight: "bold",
+              opacity: "0.8",
+            }}
+          >
             {school.school_name}
           </Typography>
           <Box sx={{ position: "absolute", bottom: "10px", right: "10px" }}>
@@ -173,6 +184,9 @@ export default function Dashboard() {
           </Box>
         </Box>
       )}
+      <Box sx={{ mt: "2rem" }}>
+        <Footer />
+      </Box>
     </>
   );
 }

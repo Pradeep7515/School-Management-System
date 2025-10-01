@@ -124,7 +124,8 @@ module.exports = {
       // Fetch teachers while excluding sensitive fields and populate proxy_teacher
       const teachers = await Teacher.find(filterQuery)
         .select("-password") // exclude password
-        .populate("proxy_teacher", "name email"); // populate only name and email of proxy teacher
+        .populate("proxy_teacher", "name email");
+      // populate only name and email of proxy teacher
 
       res.status(200).json({
         success: true,

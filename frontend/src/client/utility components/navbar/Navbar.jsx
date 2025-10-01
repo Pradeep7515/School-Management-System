@@ -13,42 +13,30 @@ import AdbIcon from "@mui/icons-material/Adb";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
 
-// const pages = ["Products", "Pricing", "Blog"];
-
 function Navbar() {
   const { user, authenticated } = React.useContext(AuthContext);
+  const navigate = useNavigate();
+
   const [pages, setPages] = React.useState([
     { link: "/", component: "Home" },
     { link: "/login", component: "Login" },
+  ]);
+
+  const registerPages = [
     { link: "/register", component: "Register" },
     { link: "/clerkRegister", component: "Staff-Register" },
-    // { link: "/principalRegister", component: "PrincipalRegister" },
-  ]);
+    { link: "/parent/register", component: "Parent-Register" },
+  ];
+
   const [anchorElNav, setAnchorElNav] = React.useState(null);
-
-  const handleOpenNavMenu = (event) => {
-    setAnchorElNav(event.currentTarget);
-  };
-
-  const handleOpenUserMenu = (event) => {
-    setAnchorElUser(event.currentTarget);
-  };
-
-  const navigate = useNavigate();
-
-  const handleCloseNavMenu = (link) => {
-    setAnchorElNav(null);
-    navigate(link);
-  };
-
-  const handleCloseUserMenu = () => {
-    setAnchorElUser(null);
-  };
+  const [anchorElRegisterDesktop, setAnchorElRegisterDesktop] =
+    React.useState(null);
+  const [anchorElRegisterMobile, setAnchorElRegisterMobile] =
+    React.useState(null);
 
   React.useEffect(() => {
     if (authenticated) {
       setPages([
-        // { link: "/", component: "Home" },
         { link: "/logout", component: "Logout" },
         {
           link:
@@ -60,12 +48,33 @@ function Navbar() {
         },
       ]);
     }
-  }, [authenticated]);
+  }, [authenticated, user]);
+
+  const handleOpenNavMenu = (event) => setAnchorElNav(event.currentTarget);
+  const handleCloseNavMenu = (link) => {
+    setAnchorElNav(null);
+    if (link) navigate(link);
+  };
+
+  const handleOpenRegisterDesktop = (event) =>
+    setAnchorElRegisterDesktop(event.currentTarget);
+  const handleCloseRegisterDesktop = (link) => {
+    setAnchorElRegisterDesktop(null);
+    if (link) navigate(link);
+  };
+
+  const handleOpenRegisterMobile = (event) =>
+    setAnchorElRegisterMobile(event.currentTarget);
+  const handleCloseRegisterMobile = (link) => {
+    setAnchorElRegisterMobile(null);
+    if (link) navigate(link);
+  };
 
   return (
     <AppBar position="static">
       <Container maxWidth="xl">
         <Toolbar disableGutters>
+          {/* Logo for Desktop */}
           <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
           <Typography
             variant="h6"
@@ -78,18 +87,18 @@ function Navbar() {
               letterSpacing: ".3rem",
               color: "inherit",
               textDecoration: "none",
-              cursor: "pointer", // make it look clickable
+              cursor: "pointer",
             }}
             onClick={() => navigate("/")}
           >
             SCHOOL MANAGEMENT SYSTEM
           </Typography>
 
-          {/* Mobile Menu */}
+          {/* Mobile Menu Icon */}
           <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
             <IconButton
               size="large"
-              aria-label="account of current user"
+              aria-label="menu"
               aria-controls="menu-appbar"
               aria-haspopup="true"
               onClick={handleOpenNavMenu}
@@ -104,19 +113,37 @@ function Navbar() {
               keepMounted
               transformOrigin={{ vertical: "top", horizontal: "left" }}
               open={Boolean(anchorElNav)}
-              onClose={handleCloseNavMenu}
-              sx={{ display: { xs: "block", md: "none" } }}
+              onClose={() => handleCloseNavMenu()}
             >
-              {pages.map((page, i) => (
+              {pages.map((page) => (
                 <MenuItem
-                  key={i}
-                  onClick={() => {
-                    handleCloseNavMenu(page.link);
-                  }}
+                  key={page.link}
+                  onClick={() => handleCloseNavMenu(page.link)}
                 >
-                  <Typography sx={{ textAlign: "center" }}>
-                    {page.component}
-                  </Typography>
+                  <Typography textAlign="center">{page.component}</Typography>
+                </MenuItem>
+              ))}
+
+              {/* Mobile Register Dropdown - only show if not authenticated */}
+              {!authenticated && (
+                <MenuItem onClick={handleOpenRegisterMobile}>
+                  <Typography textAlign="center">Register</Typography>
+                </MenuItem>
+              )}
+            </Menu>
+            <Menu
+              anchorEl={anchorElRegisterMobile}
+              open={Boolean(anchorElRegisterMobile)}
+              onClose={() => handleCloseRegisterMobile()}
+              anchorOrigin={{ vertical: "top", horizontal: "left" }}
+              transformOrigin={{ vertical: "top", horizontal: "left" }}
+            >
+              {registerPages.map((page) => (
+                <MenuItem
+                  key={page.link}
+                  onClick={() => handleCloseRegisterMobile(page.link)}
+                >
+                  {page.component}
                 </MenuItem>
               ))}
             </Menu>
@@ -142,20 +169,17 @@ function Navbar() {
             SCHOOL MANAGEMENT SYSTEM
           </Typography>
 
-          {/* Desktop Menu */}
-          {/* Desktop Menu - Left Side (Home, Login, Register) */}
+          {/* Desktop Menu Left */}
           <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
             {pages
               .filter(
                 (page) =>
                   page.component !== "Logout" && page.component !== "Dashboard"
               )
-              .map((page, i) => (
+              .map((page) => (
                 <Button
-                  key={i}
-                  onClick={() => {
-                    handleCloseNavMenu(page.link);
-                  }}
+                  key={page.link}
+                  onClick={() => handleCloseNavMenu(page.link)}
                   sx={{ my: 2, color: "white", display: "block" }}
                 >
                   {page.component}
@@ -163,20 +187,60 @@ function Navbar() {
               ))}
           </Box>
 
-          {/* Desktop Menu - Right Side (Logout, Dashboard) */}
-          <Box sx={{ display: { xs: "none", md: "flex" } }}>
+          {/* Desktop Menu Right */}
+          <Box
+            sx={{ display: { xs: "none", md: "flex" }, alignItems: "center" }}
+          >
+            {/* Desktop Register Dropdown - only if not authenticated */}
+            {!authenticated && (
+              <>
+                <Button
+                  onClick={handleOpenRegisterDesktop}
+                  sx={{ my: 2, color: "white", display: "block" }}
+                >
+                  Register
+                </Button>
+                <Menu
+                  anchorEl={anchorElRegisterDesktop}
+                  open={Boolean(anchorElRegisterDesktop)}
+                  onClose={() => handleCloseRegisterDesktop()}
+                  anchorOrigin={{ vertical: "top", horizontal: "right" }}
+                  transformOrigin={{ vertical: "top", horizontal: "right" }}
+                >
+                  {registerPages.map((page) => (
+                    <MenuItem
+                      key={page.link}
+                      onClick={() => handleCloseRegisterDesktop(page.link)}
+                    >
+                      {page.component}
+                    </MenuItem>
+                  ))}
+                </Menu>
+              </>
+            )}
+
+            {/* Clerk / Principal Button */}
+            {(user?.role?.toLowerCase() === "clerk" ||
+              user?.role?.toLowerCase() === "principal") && (
+              <Button
+                onClick={() => navigate("/school")}
+                sx={{ my: 2, color: "white", display: "block", ml: 2 }}
+              >
+                {user.role.toLowerCase() === "clerk" ? "Clerk" : "Principal"}
+              </Button>
+            )}
+
+            {/* Logout / Dashboard */}
             {pages
               .filter(
                 (page) =>
                   page.component === "Logout" || page.component === "Dashboard"
               )
-              .map((page, i) => (
+              .map((page) => (
                 <Button
-                  key={i}
-                  onClick={() => {
-                    handleCloseNavMenu(page.link);
-                  }}
-                  sx={{ my: 2, color: "white", display: "block" }}
+                  key={page.link}
+                  onClick={() => handleCloseNavMenu(page.link)}
+                  sx={{ my: 2, color: "white", display: "block", ml: 2 }}
                 >
                   {page.component}
                 </Button>

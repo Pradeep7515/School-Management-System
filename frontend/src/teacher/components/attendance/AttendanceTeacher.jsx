@@ -67,10 +67,11 @@ export default function AttendanceTeacher() {
   const fetchAttendeeClass = async () => {
     try {
       const response = await axios.get(`${baseApi}/class/attendee`);
-      console.log(response.data);
+      console.log("response.data.data", response.data.data);
       setClasses(response.data.data);
       if (response.data.data.length > 0) {
         setSelectedClass(response.data.data[0]._id);
+        console.log("selectedClass", selectedClass);
       }
     } catch (error) {
       console.log(error);

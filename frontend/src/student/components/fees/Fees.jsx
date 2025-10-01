@@ -91,7 +91,13 @@ export default function Fees() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {fees &&
+            {fees.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">
+                  No fees found
+                </TableCell>
+              </TableRow>
+            ) : (
               fees
                 .reduce((acc, item, index) => {
                   const prevDue =
@@ -109,10 +115,7 @@ export default function Fees() {
                   return acc;
                 }, [])
                 .map((row) => (
-                  <TableRow
-                    key={row._id}
-                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                  >
+                  <TableRow key={row._id}>
                     <TableCell align="right">{row.index}</TableCell>
                     <TableCell align="right">
                       {converDate(row.createAt)}
@@ -132,7 +135,8 @@ export default function Fees() {
                       )}
                     </TableCell>
                   </TableRow>
-                ))}
+                ))
+            )}
           </TableBody>
         </Table>
       </TableContainer>

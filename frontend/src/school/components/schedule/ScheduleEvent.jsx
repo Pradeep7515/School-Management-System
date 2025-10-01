@@ -16,6 +16,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import Typography from "@mui/material/Typography";
 import React from "react";
+import { Paper } from "@mui/material";
 
 export default function ScheduleEvent({
   selectedClass,
@@ -257,118 +258,119 @@ export default function ScheduleEvent({
   };
 
   return (
-    <Box
-      component="form"
-      sx={{
-        "& > :not(style)": { m: 1 },
-        display: "flex",
-        flexDirection: "column",
-        width: "50vw",
-        minHeight: "230px",
-        margin: "auto",
-        background: "#fff",
-      }}
-      noValidate
-      autoComplete="off"
-      onSubmit={Formik.handleSubmit}
-    >
-      <Typography variant="h5" sx={{ textAlign: "center" }}>
-        {edit ? "Edit Period" : "Add New Period"}
-      </Typography>
-
-      <FormControl fullWidth>
-        <InputLabel>Teachers</InputLabel>
-        <Select
-          value={Formik.values.teacher}
-          name="teacher"
-          onChange={Formik.handleChange}
-          onBlur={Formik.handleBlur}
-        >
-          {teachers.map((t) => (
-            <MenuItem key={t._id} value={t._id}>
-              {t.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-      {Formik.errors.teacher && Formik.touched.teacher && (
-        <p style={{ color: "red" }}>{Formik.errors.teacher}</p>
-      )}
-
-      <FormControl fullWidth>
-        <InputLabel>Subjects</InputLabel>
-        <Select
-          value={Formik.values.subject}
-          name="subject"
-          onChange={Formik.handleChange}
-          onBlur={Formik.handleBlur}
-        >
-          {subjects.map((s) => (
-            <MenuItem key={s._id} value={s._id}>
-              {s.subject_name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-      {Formik.errors.subject && Formik.touched.subject && (
-        <p style={{ color: "red" }}>{Formik.errors.subject}</p>
-      )}
-
-      <FormControl fullWidth>
-        <InputLabel>Period</InputLabel>
-        <Select
-          value={Formik.values.period}
-          name="period"
-          onChange={Formik.handleChange}
-          onBlur={Formik.handleBlur}
-        >
-          {periods.map((p) => {
-            const { disabled, reason } = isPeriodDisabled(
-              p.StartTime,
-              p.EndTime
-            );
-            return (
-              <MenuItem
-                key={p.id}
-                value={`${p.StartTime}-${p.EndTime}`}
-                disabled={disabled}
-              >
-                {p.label} {disabled ? `(${reason})` : ""}
-              </MenuItem>
-            );
-          })}
-        </Select>
-      </FormControl>
-      {Formik.errors.period && Formik.touched.period && (
-        <p style={{ color: "red" }}>{Formik.errors.period}</p>
-      )}
-
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DemoContainer components={["DatePicker"]}>
-          <DatePicker
-            label="Select Date"
-            name="date"
-            value={Formik.values.date ? dayjs(Formik.values.date) : null}
-            onChange={(newValue) => Formik.setFieldValue("date", newValue)}
-            disablePast
-          />
-        </DemoContainer>
-      </LocalizationProvider>
-
-      <Button type="submit" variant="contained">
-        Submit
-      </Button>
-      <Button
-        type="button"
-        variant="contained"
-        sx={{ backgroundColor: "red", color: "white" }}
-        onClick={handleDelete}
+    <Paper>
+      <Box
+        component="form"
+        sx={{
+          "& > :not(style)": { m: 1 },
+          display: "flex",
+          flexDirection: "column",
+          width: "50vw",
+          minHeight: "230px",
+          margin: "auto",
+        }}
+        noValidate
+        autoComplete="off"
+        onSubmit={Formik.handleSubmit}
       >
-        Delete
-      </Button>
-      <Button type="button" variant="outlined" onClick={handleCancel}>
-        Cancel
-      </Button>
-    </Box>
+        <Typography variant="h5" sx={{ textAlign: "center" }}>
+          {edit ? "Edit Period" : "Add New Period"}
+        </Typography>
+
+        <FormControl fullWidth>
+          <InputLabel>Teachers</InputLabel>
+          <Select
+            value={Formik.values.teacher}
+            name="teacher"
+            onChange={Formik.handleChange}
+            onBlur={Formik.handleBlur}
+          >
+            {teachers.map((t) => (
+              <MenuItem key={t._id} value={t._id}>
+                {t.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        {Formik.errors.teacher && Formik.touched.teacher && (
+          <p style={{ color: "red" }}>{Formik.errors.teacher}</p>
+        )}
+
+        <FormControl fullWidth>
+          <InputLabel>Subjects</InputLabel>
+          <Select
+            value={Formik.values.subject}
+            name="subject"
+            onChange={Formik.handleChange}
+            onBlur={Formik.handleBlur}
+          >
+            {subjects.map((s) => (
+              <MenuItem key={s._id} value={s._id}>
+                {s.subject_name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        {Formik.errors.subject && Formik.touched.subject && (
+          <p style={{ color: "red" }}>{Formik.errors.subject}</p>
+        )}
+
+        <FormControl fullWidth>
+          <InputLabel>Period</InputLabel>
+          <Select
+            value={Formik.values.period}
+            name="period"
+            onChange={Formik.handleChange}
+            onBlur={Formik.handleBlur}
+          >
+            {periods.map((p) => {
+              const { disabled, reason } = isPeriodDisabled(
+                p.StartTime,
+                p.EndTime
+              );
+              return (
+                <MenuItem
+                  key={p.id}
+                  value={`${p.StartTime}-${p.EndTime}`}
+                  disabled={disabled}
+                >
+                  {p.label} {disabled ? `(${reason})` : ""}
+                </MenuItem>
+              );
+            })}
+          </Select>
+        </FormControl>
+        {Formik.errors.period && Formik.touched.period && (
+          <p style={{ color: "red" }}>{Formik.errors.period}</p>
+        )}
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DemoContainer components={["DatePicker"]} sx={{ width: "100%" }}>
+            <DatePicker
+              label="Select Date"
+              name="date"
+              value={Formik.values.date ? dayjs(Formik.values.date) : null}
+              onChange={(newValue) => Formik.setFieldValue("date", newValue)}
+              disablePast
+              sx={{ width: "100%" }} // makes the input field full width
+            />
+          </DemoContainer>
+        </LocalizationProvider>
+
+        <Button type="submit" variant="contained">
+          Submit
+        </Button>
+        <Button
+          type="button"
+          variant="contained"
+          sx={{ backgroundColor: "red", color: "white" }}
+          onClick={handleDelete}
+        >
+          Delete
+        </Button>
+        <Button type="button" variant="outlined" onClick={handleCancel}>
+          Cancel
+        </Button>
+      </Box>
+    </Paper>
   );
 }

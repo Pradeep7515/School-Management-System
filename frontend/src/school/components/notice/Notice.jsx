@@ -98,7 +98,11 @@ export default function Notice() {
   });
   const fetchAllNotices = () => {
     axios
-      .get(`${baseApi}/notice/all`)
+      .get(`${baseApi}/notice/all`, {
+        params: {
+          audience: "all",
+        },
+      })
       .then((resp) => {
         // console.log(resp);
         setNotices(resp.data.data);
@@ -129,7 +133,6 @@ export default function Notice() {
           width: "50vw",
           minHeight: "230px",
           margin: "auto",
-          background: "#fff",
         }}
         onSubmit={Formik.handleSubmit}
       >
@@ -191,7 +194,7 @@ export default function Notice() {
             {/* <MenuItem value="All">All</MenuItem> */}
             <MenuItem value="student">Students</MenuItem>
             <MenuItem value="teacher">Teachers</MenuItem>
-            {/* <MenuItem value="Parents">Parents</MenuItem> */}
+            <MenuItem value="parent">Parents</MenuItem>
           </Select>
         </FormControl>
 

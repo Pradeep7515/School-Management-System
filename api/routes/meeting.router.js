@@ -21,11 +21,7 @@ router.get(
   authMiddleware(["SCHOOL", "clerk", "principal", "STUDENT"]),
   getMeetings
 );
-router.get(
-  "/:id",
-  authMiddleware(["SCHOOL", "clerk", "principal", "STUDENT"]),
-  getMeetingById
-);
+router.get("/meeting", authMiddleware(["STUDENT", "TEACHER"]), getMeetingById);
 router.patch(
   "/:id",
   authMiddleware(["SCHOOL", "clerk", "principal"]),

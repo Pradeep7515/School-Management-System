@@ -27,6 +27,8 @@ import EventIcon from "@mui/icons-material/Event";
 import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AssignmentIcon from "@mui/icons-material/Assignment";
+import NewReleasesIcon from "@mui/icons-material/NewReleases";
+import GroupsIcon from "@mui/icons-material/Groups";
 
 const drawerWidth = 240;
 
@@ -144,6 +146,16 @@ export default function Teacher() {
       link: "/teacher/notice",
       component: "Notice",
       icon: NotificationsIcon,
+    },
+    {
+      link: "/teacher/studentcomplain",
+      component: "Student Complain",
+      icon: NewReleasesIcon,
+    },
+    {
+      link: "/teacher/meeting",
+      component: "Meeting",
+      icon: GroupsIcon,
     },
     {
       link: "/logout",

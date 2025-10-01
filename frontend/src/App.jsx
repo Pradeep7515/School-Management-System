@@ -44,6 +44,19 @@ import Staff from "./school/components/sfatt/Staff.jsx";
 import Standard from "./school/components/standard/Standard.jsx";
 import TeacherAssignment from "./teacher/components/assignment/Assignment.jsx";
 import AssignmentStudentDetails from "./teacher/components/assignment/StudentDetails.jsx";
+import Parent from "./parent/Parent.jsx";
+import ParentDetails from "./parent/components/parent Details/ParentDetails.jsx";
+import ShowAttendances from "./parent/components/attendances/Attendances.jsx";
+import ShowExaminations from "./parent/components/examinations/Examinations.jsx";
+import ShowNotices from "./parent/components/notices/Notices.jsx";
+import ShowAssignments from "./parent/components/assignments/Assignments.jsx";
+import ShowFees from "./parent/components/fees/Fees.jsx";
+import ShowStudentSchedule from "./parent/components/schedule/Schedule.jsx";
+import StudentComplain from "./teacher/components/student complain/StudentComplain.jsx";
+import ShowMeetings from "./teacher/components/Meetings/ShowMeetings.jsx";
+import Event from "./school/components/event/Event.jsx";
+import ParentRegisterForm from "./parent/components/parent register/ParentRegisterForm.jsx";
+import ParentStatus from "./school/components/parent status/ParentStatus.jsx";
 
 function App() {
   const { dark } = useContext(AuthContext);
@@ -78,6 +91,8 @@ function App() {
             <Route path="meeting" element={<Meetings />} />
             <Route path="staff" element={<Staff />} />
             <Route path="standard" element={<Standard />} />
+            <Route path="event" element={<Event />} />
+            <Route path="parent-status" element={<ParentStatus />} />
           </Route>
 
           {/* Student */}
@@ -111,10 +126,30 @@ function App() {
             <Route path="notice" element={<NoticeTeacher />} />
             <Route path="schedule" element={<ScheduleTeacher />} />
             <Route path="assignments" element={<TeacherAssignment />} />
+            <Route path="studentcomplain" element={<StudentComplain />} />
+            <Route path="meeting" element={<ShowMeetings />} />
             <Route
-              path="assignments/:id"
+              path="assignments/:classId/:assignmentId"
               element={<AssignmentStudentDetails />}
             />
+          </Route>
+
+          {/* Parent */}
+          <Route
+            path="parent"
+            element={
+              <ProtectedRoute allowedRoles={["PARENT"]}>
+                <Parent />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ParentDetails />} />
+            <Route path="attendance" element={<ShowAttendances />} />
+            <Route path="examinations" element={<ShowExaminations />} />
+            <Route path="notice" element={<ShowNotices />} />
+            <Route path="assignments" element={<ShowAssignments />} />
+            <Route path="fees" element={<ShowFees />} />
+            <Route path="schedule" element={<ShowStudentSchedule />} />
           </Route>
 
           {/* Client */}
@@ -124,6 +159,8 @@ function App() {
             <Route path="register" element={<Register />} />
             <Route path="clerkRegister" element={<ClerkRegister />} />
             <Route path="logout" element={<LogOut />} />
+            <Route path="parent/register" element={<ParentRegisterForm />} />
+
             {/* <Route path="student/logout" element={<LogOut />} />
             <Route path="teacher/logout" element={<LogOut />} /> */}
           </Route>

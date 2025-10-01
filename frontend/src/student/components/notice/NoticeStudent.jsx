@@ -10,7 +10,11 @@ export default function NoticeStudent() {
 
   const fetchAllNotices = () => {
     axios
-      .get(`${baseApi}/notice/student`)
+      .get(`${baseApi}/notice/all`, {
+        params: {
+          audience: "student",
+        },
+      })
       .then((resp) => {
         console.log(resp.data.data);
         setNotices(resp.data.data);

@@ -30,7 +30,7 @@ module.exports = {
             .json({ success: false, message: "Invalid guardians format" });
         }
 
-        const newParent = new Parent({ guardians });
+        const newParent = new Parent({ guardians, school: req.user.schoolId });
         const savedParent = await newParent.save();
 
         // Generate Student ID
@@ -63,6 +63,7 @@ module.exports = {
         const hashPassword = bcrypt.hashSync(fields.password[0], salt);
 
         // Create new student
+        // Create new student
         const newStudent = new Student({
           school: req.user.schoolId,
           updated_by: req.user.id,
@@ -84,6 +85,11 @@ module.exports = {
         });
 
         const savedStudent = await newStudent.save();
+
+        // Link student back to parent
+        savedParent.students.push(savedStudent._id);
+        await savedParent.save();
+
         res.status(200).json({
           success: true,
           data: savedStudent,
@@ -178,8 +184,12 @@ module.exports = {
 
   getStudentOwnData: async (req, res) => {
     try {
+      let id = req.user.id;
+      if (req.user.role === "PARENT") {
+        id = req.user.studentId;
+      }
       const student = await Student.findOne({
-        _id: req.user.id,
+        _id: id,
         school: req.user.schoolId,
       })
         .select("-password")

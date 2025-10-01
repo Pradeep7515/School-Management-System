@@ -122,75 +122,76 @@ export default function Subjects() {
       </Typography>
 
       {/* Subject Form */}
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "100%",
-          minHeight: "230px",
-          margin: "auto",
-          background: "#fff",
-        }}
-        onSubmit={Formik.handleSubmit}
-      >
-        <Typography
-          variant="h4"
-          sx={{ textAlign: "center", margin: "20px", fontWeight: 700 }}
+      <Paper sx={{ mb: "20px" }}>
+        <Box
+          component="form"
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "100%",
+            minHeight: "230px",
+            margin: "auto",
+          }}
+          onSubmit={Formik.handleSubmit}
         >
-          {edit ? "Edit Subject" : "Add New Subject"}
-        </Typography>
-
-        <TextField
-          name="subject_name"
-          label="Subject Name"
-          onChange={Formik.handleChange}
-          value={Formik.values.subject_name}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.subject_name && Formik.touched.subject_name && (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.subject_name}
-          </p>
-        )}
-
-        <TextField
-          name="subject_codename"
-          label="Subject Codename"
-          onChange={Formik.handleChange}
-          value={Formik.values.subject_codename}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.subject_codename && Formik.touched.subject_codename && (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.subject_codename}
-          </p>
-        )}
-
-        <Button sx={{ width: "120px" }} variant="contained" type="submit">
-          Submit
-        </Button>
-
-        {edit && (
-          <Button
-            onClick={cancelEdit}
-            sx={{ width: "120px" }}
-            variant="outlined"
-            type="button"
+          <Typography
+            variant="h4"
+            sx={{ textAlign: "center", margin: "20px", fontWeight: 700 }}
           >
-            Cancel
-          </Button>
-        )}
-      </Box>
+            {edit ? "Edit Subject" : "Add New Subject"}
+          </Typography>
 
+          <TextField
+            name="subject_name"
+            label="Subject Name"
+            onChange={Formik.handleChange}
+            value={Formik.values.subject_name}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.subject_name && Formik.touched.subject_name && (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.subject_name}
+            </p>
+          )}
+
+          <TextField
+            name="subject_codename"
+            label="Subject Codename"
+            onChange={Formik.handleChange}
+            value={Formik.values.subject_codename}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.subject_codename &&
+            Formik.touched.subject_codename && (
+              <p style={{ color: "red", textTransform: "capitalize" }}>
+                {Formik.errors.subject_codename}
+              </p>
+            )}
+
+          <Button sx={{ width: "120px" }} variant="contained" type="submit">
+            Submit
+          </Button>
+
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ width: "120px" }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </Paper>
       {/* Subjects Table */}
       <TableContainer component={Paper} sx={{ mt: 4 }}>
         <Table sx={{ minWidth: 650 }} aria-label="subjects table">
           <TableHead>
             <TableRow>
-              <TableCell align="right">Subject</TableCell>
-              <TableCell align="right">Standard</TableCell>
+              <TableCell align="left">Subject</TableCell>
+              <TableCell align="center">Standard</TableCell>
               <TableCell align="right">Action</TableCell>
             </TableRow>
           </TableHead>
@@ -200,10 +201,10 @@ export default function Subjects() {
                 key={x._id}
                 sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
               >
-                <TableCell align="right" component="th" scope="row">
+                <TableCell align="left" component="th" scope="row">
                   {x.subject_name} [{x.subject_codename}]
                 </TableCell>
-                <TableCell align="right">default</TableCell>
+                <TableCell align="center">default</TableCell>
                 <TableCell align="right">
                   <Box>
                     <Button

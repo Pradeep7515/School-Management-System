@@ -4,13 +4,16 @@ import Typography from "@mui/material/Typography";
 import axios from "axios";
 import Paper from "@mui/material/Paper";
 import { baseApi } from "../../../environment";
-// 6:23:30
 export default function NoticeTeacher() {
   const [notices, setNotices] = useState([]);
 
   const fetchAllNotices = () => {
     axios
-      .get(`${baseApi}/notice/teacher`)
+      .get(`${baseApi}/notice/all`, {
+        params: {
+          audience: "teacher",
+        },
+      })
       .then((resp) => {
         console.log(resp.data.data);
         setNotices(resp.data.data);

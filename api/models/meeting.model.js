@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const meetingSchema = new mongoose.Schema({
+  school: { type: mongoose.Schema.Types.ObjectId, ref: "School" },
   title: { type: String, required: true },
   meeting_type: {
     type: String,

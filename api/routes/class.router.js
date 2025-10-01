@@ -19,7 +19,7 @@ router.post(
 );
 router.get(
   "/all",
-  authMiddleware(["SCHOOL", "TEACHER", "clerk", "principal"]),
+  authMiddleware(["SCHOOL", "TEACHER", "clerk", "principal", "PARENT"]),
   getAllClasses
 );
 router.get("/single/:id", authMiddleware(["SCHOOL", "clerk"]), getSingleClass);

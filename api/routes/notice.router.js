@@ -18,11 +18,17 @@ router.post(
 );
 router.get(
   "/all",
-  authMiddleware(["SCHOOL", "principal", "clerk"]),
+  authMiddleware([
+    "SCHOOL",
+    "principal",
+    "clerk",
+    "TEACHER",
+    "STUDENT",
+    "PARENT",
+  ]),
   getAllNotices
 );
-router.get("/teacher", authMiddleware(["TEACHER"]), getTeacherNotices);
-router.get("/student", authMiddleware(["STUDENT"]), getStudentNotices);
+
 router.patch(
   "/update/:id",
   authMiddleware(["SCHOOL", "principal"]),

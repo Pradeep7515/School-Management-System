@@ -54,7 +54,6 @@ export default function Assignment() {
         if (editId) {
           URL = `${baseApi}/assignment/update/${editId}`;
         }
-        console.log("Assignment Data", values);
         const response = await axios.post(URL, {
           date: values.date,
           subjectId: values.subject,
@@ -63,7 +62,6 @@ export default function Assignment() {
           classId: selectedClass,
           status: "pending",
         });
-        console.log("Assignment created successfully", response.data);
         if (editId) {
           setMessage("Assignment updated successfully");
         } else {
@@ -171,30 +169,7 @@ export default function Assignment() {
           handleClose={handleMessageClose}
         />
       )}
-      {/* <Paper sx={{ mb: "20px" }}>
-        <Box>
-          <FormControl sx={{ minWidth: "210px", mt: "10px" }}>
-            <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
-            <Select
-              label="Student Class"
-              onChange={(e) => {
-                setSelectedClass(e.target.value);
-              }}
-              value={selectedClass}
-            >
-              <MenuItem value="">Select class</MenuItem>
-              {classes &&
-                classes.map((x) => {
-                  return (
-                    <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
-                    </MenuItem>
-                  );
-                })}
-            </Select>
-          </FormControl>
-        </Box>
-      </Paper> */}
+
       <Paper>
         <Box
           component="form"

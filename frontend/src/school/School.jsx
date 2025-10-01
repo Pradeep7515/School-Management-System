@@ -37,6 +37,8 @@ import { AuthContext } from "../context/AuthContext";
 import GroupsIcon from "@mui/icons-material/Groups";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ListAltIcon from "@mui/icons-material/ListAlt";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
 
 const drawerWidth = 240;
 
@@ -193,6 +195,18 @@ export default function School() {
       roles: ["SCHOOL", "principal"],
     },
     {
+      link: "/school/event",
+      component: "Events",
+      icon: EmojiEventsIcon,
+      roles: ["SCHOOL", "principal", "clerk"],
+    },
+    {
+      link: "/school/parent-status",
+      component: "Parent Status",
+      icon: PublishedWithChangesIcon,
+      roles: ["SCHOOL", "clerk"],
+    },
+    {
       link: "/school/notice",
       component: "Notice",
       icon: NotificationsIcon,
@@ -261,7 +275,7 @@ export default function School() {
             .filter((navItem) => navItem.roles.includes(user.role)) // only items for current role
             .map((navItem, index) => (
               <ListItem
-                component="button"
+                button
                 key={index}
                 onClick={() => handledNavigation(navItem.link)}
               >

@@ -13,6 +13,7 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
+import { Paper } from "@mui/material";
 
 export default function Login() {
   const [role, setRole] = React.useState("student");
@@ -96,64 +97,63 @@ export default function Login() {
           handleClose={handleMessageClose}
         />
       )}
+      <Paper sx={{ width: "50vw", minHeight: "230px", margin: "auto" }}>
+        <Box
+          component="form"
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+          }}
+          onSubmit={Formik.handleSubmit}
+        >
+          <Typography variant="h2" sx={{ textAlign: "center", margin: "20px" }}>
+            Login
+          </Typography>
 
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "50vw",
-          minHeight: "230px",
-          margin: "auto",
-          background: "#fff",
-        }}
-        onSubmit={Formik.handleSubmit}
-      >
-        <Typography variant="h2" sx={{ textAlign: "center", margin: "20px" }}>
-          Login
-        </Typography>
+          {/* Role Selection */}
+          <FormControl>
+            <InputLabel>Role</InputLabel>
+            <Select value={role} onChange={(e) => setRole(e.target.value)}>
+              <MenuItem value="student">Student</MenuItem>
+              <MenuItem value="teacher">Teacher</MenuItem>
+              {/* <MenuItem value="school">School</MenuItem> */}
+              <MenuItem value="clerk">Clerk</MenuItem>
+              <MenuItem value="principal">Principal</MenuItem>
+              <MenuItem value="parent">Parent</MenuItem>
+            </Select>
+          </FormControl>
 
-        {/* Role Selection */}
-        <FormControl fullWidth>
-          <InputLabel>Role</InputLabel>
-          <Select value={role} onChange={(e) => setRole(e.target.value)}>
-            <MenuItem value="student">Student</MenuItem>
-            <MenuItem value="teacher">Teacher</MenuItem>
-            {/* <MenuItem value="school">School</MenuItem> */}
-            <MenuItem value="clerk">Clerk</MenuItem>
-            <MenuItem value="principal">Principal</MenuItem>
-            <MenuItem value="parent">Parent</MenuItem>
-          </Select>
-        </FormControl>
+          {/* Email */}
+          <TextField
+            name="email"
+            label="Email"
+            onChange={Formik.handleChange}
+            value={Formik.values.email}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.email && Formik.touched.email && (
+            <p style={{ color: "red" }}>{Formik.errors.email}</p>
+          )}
 
-        {/* Email */}
-        <TextField
-          name="email"
-          label="Email"
-          onChange={Formik.handleChange}
-          value={Formik.values.email}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.email && Formik.touched.email && (
-          <p style={{ color: "red" }}>{Formik.errors.email}</p>
-        )}
+          {/* Password */}
+          <TextField
+            type="password"
+            name="password"
+            label="Password"
+            onChange={Formik.handleChange}
+            value={Formik.values.password}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.password && Formik.touched.password && (
+            <p style={{ color: "red" }}>{Formik.errors.password}</p>
+          )}
 
-        {/* Password */}
-        <TextField
-          type="password"
-          name="password"
-          label="Password"
-          onChange={Formik.handleChange}
-          value={Formik.values.password}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.password && Formik.touched.password && (
-          <p style={{ color: "red" }}>{Formik.errors.password}</p>
-        )}
-
-        <Button type="submit">Submit</Button>
-      </Box>
+          <Button variant="contained" type="submit">
+            Submit
+          </Button>
+        </Box>
+      </Paper>
     </Box>
   );
 }

@@ -3,7 +3,8 @@ const Submission = require("../models/submission.model");
 const formidable = require("formidable");
 const fs = require("fs");
 const path = require("path");
-const studentModel = require("../models/student.model");
+const Student = require("../models/student.model");
+const StudentAssignmentStatus = require("../models/studentAssignmentStatus.model");
 require("dotenv").config();
 
 // ----------------------
@@ -78,6 +79,52 @@ module.exports = {
       res.status(500).json({
         success: false,
         message: "Failed to fetch assignments",
+      });
+    }
+  },
+
+  checkStudentAssignmentStatus: async (req, res) => {
+    try {
+      const { assignmentId, studentId } = req.params;
+      const { status } = req.body;
+
+      if (!["completed", "pending"].includes(status)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid status value" });
+      }
+
+      // Check if record exists
+      let record = await StudentAssignmentStatus.findOne({
+        assignment: assignmentId,
+        student: studentId,
+      });
+
+      if (!record) {
+        record = new StudentAssignmentStatus({
+          assignment: assignmentId,
+          student: studentId,
+          status,
+          updatedByTeacher: true,
+        });
+      } else {
+        record.status = status;
+        record.updatedByTeacher = true;
+      }
+
+      await record.save();
+
+      res.status(200).json({
+        success: true,
+        message: "Status updated successfully",
+        data: record,
+      });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({
+        success: false,
+        message: "Failed to update status",
+        error: err.message,
       });
     }
   },
@@ -169,6 +216,42 @@ module.exports = {
       res.status(500).json({
         success: false,
         message: "Failed to delete assignment",
+      });
+    }
+  },
+  getStudentWithClassId: async (req, res) => {
+    try {
+      const classId = req.params.id;
+      console.log("ClassId received in backend:", classId);
+      if (!classId) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Class ID is required" });
+      }
+
+      if (!mongoose.Types.ObjectId.isValid(classId)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid Class ID" });
+      }
+
+      const students = await Student.find({
+        student_class: classId,
+        school: req.user.schoolId,
+      })
+        .populate("student_class")
+        .populate("parent");
+
+      res.status(200).json({
+        success: true,
+        message: "Students fetched successfully",
+        data: students,
+      });
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to fetch students",
       });
     }
   },

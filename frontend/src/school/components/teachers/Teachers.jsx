@@ -173,7 +173,7 @@ export default function Teachers() {
   };
 
   return (
-    <Box sx={{ height: "100%", paddingTop: "60px", paddingBottom: "60px" }}>
+    <Box sx={{ height: "100%", paddingTop: "30px", paddingBottom: "60px" }}>
       {message && (
         <MessageSnackbar
           message={message}
@@ -181,162 +181,166 @@ export default function Teachers() {
           handleClose={handleMessageClose}
         />
       )}
-      <Typography variant="h2" sx={{ textAlign: "center", fontWeight: 400 }}>
+      <Typography
+        variant="h2"
+        sx={{ textAlign: "center", fontWeight: 400, mb: 2 }}
+      >
         Teacher Register
       </Typography>
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "50vw",
-          margin: "auto",
-          background: "#fff",
-        }}
-        noValidate
-        autoComplete="off"
-        onSubmit={Formik.handleSubmit}
-      >
-        <Typography variant="h4" sx={{ textAlign: "center", fontWeight: 400 }}>
-          {edit ? "Edit Teacher" : "Add New Teacher"}
-        </Typography>
+      <Paper>
+        <Box
+          component="form"
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "50vw",
+            margin: "auto",
+          }}
+          noValidate
+          autoComplete="off"
+          onSubmit={Formik.handleSubmit}
+        >
+          <Typography
+            variant="h4"
+            sx={{ textAlign: "center", fontWeight: 400 }}
+          >
+            {edit ? "Edit Teacher" : "Add New Teacher"}
+          </Typography>
 
-        <Typography sx={{ textAlign: "left", fontWeight: 400 }}>
-          Add Teacher Picture
-        </Typography>
-        <TextField type="file" inputRef={fileInputRef} onChange={addImage} />
-        {imageUrl && (
-          <CardMedia
-            component="img"
-            height="240px"
-            image={imageUrl}
-            alt="Uploaded"
+          <TextField type="file" inputRef={fileInputRef} onChange={addImage} />
+          {imageUrl && (
+            <CardMedia
+              component="img"
+              height="240px"
+              image={imageUrl}
+              alt="Uploaded"
+            />
+          )}
+
+          <TextField
+            name="name"
+            label="Name"
+            onChange={Formik.handleChange}
+            value={Formik.values.name}
+            onBlur={Formik.handleBlur}
           />
-        )}
+          {Formik.errors.name && Formik.touched.name && (
+            <p style={{ color: "red" }}>{Formik.errors.name}</p>
+          )}
 
-        <TextField
-          name="name"
-          label="Name"
-          onChange={Formik.handleChange}
-          value={Formik.values.name}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.name && Formik.touched.name && (
-          <p style={{ color: "red" }}>{Formik.errors.name}</p>
-        )}
-
-        <TextField
-          name="email"
-          label="Email"
-          onChange={Formik.handleChange}
-          value={Formik.values.email}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.email && Formik.touched.email && (
-          <p style={{ color: "red" }}>{Formik.errors.email}</p>
-        )}
-
-        <TextField
-          name="age"
-          label="Age"
-          onChange={Formik.handleChange}
-          value={Formik.values.age}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.age && Formik.touched.age && (
-          <p style={{ color: "red" }}>{Formik.errors.age}</p>
-        )}
-
-        <FormControl fullWidth>
-          <InputLabel id="gender-select-label">Gender</InputLabel>
-          <Select
-            labelId="gender-select-label"
-            id="gender-select"
-            value={Formik.values.gender}
-            name="gender"
+          <TextField
+            name="email"
+            label="Email"
             onChange={Formik.handleChange}
-          >
-            <MenuItem value={"Male"}>Male</MenuItem>
-            <MenuItem value={"Female"}>Female</MenuItem>
-            <MenuItem value={"Other"}>Other</MenuItem>
-          </Select>
-        </FormControl>
-        {Formik.errors.gender && Formik.touched.gender && (
-          <p style={{ color: "red" }}>{Formik.errors.gender}</p>
-        )}
+            value={Formik.values.email}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.email && Formik.touched.email && (
+            <p style={{ color: "red" }}>{Formik.errors.email}</p>
+          )}
 
-        <TextField
-          name="qualification"
-          label="Qualification"
-          onChange={Formik.handleChange}
-          value={Formik.values.qualification}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.qualification && Formik.touched.qualification && (
-          <p style={{ color: "red" }}>{Formik.errors.qualification}</p>
-        )}
-
-        <FormControl fullWidth>
-          <InputLabel id="proxy-select-label">Proxy Teacher</InputLabel>
-          <Select
-            labelId="proxy-select-label"
-            id="proxy-select"
-            value={Formik.values.proxy_teacher || ""}
-            name="proxy_teacher"
+          <TextField
+            name="age"
+            label="Age"
             onChange={Formik.handleChange}
-          >
-            <MenuItem value="">None</MenuItem>
-            {proxyOptions
-              .filter((t) => t._id !== editId)
-              .filter((t) => t.status === "inactive")
-              .map((teacher) => (
-                <MenuItem key={teacher._id} value={teacher._id}>
-                  {teacher.name} - ({teacher.email})
-                </MenuItem>
-              ))}
-          </Select>
-        </FormControl>
+            value={Formik.values.age}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.age && Formik.touched.age && (
+            <p style={{ color: "red" }}>{Formik.errors.age}</p>
+          )}
 
-        <TextField
-          type="password"
-          name="password"
-          label="Password"
-          onChange={Formik.handleChange}
-          value={Formik.values.password}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.password && Formik.touched.password && (
-          <p style={{ color: "red" }}>{Formik.errors.password}</p>
-        )}
+          <FormControl fullWidth>
+            <InputLabel id="gender-select-label">Gender</InputLabel>
+            <Select
+              labelId="gender-select-label"
+              id="gender-select"
+              value={Formik.values.gender}
+              name="gender"
+              onChange={Formik.handleChange}
+            >
+              <MenuItem value={"Male"}>Male</MenuItem>
+              <MenuItem value={"Female"}>Female</MenuItem>
+              <MenuItem value={"Other"}>Other</MenuItem>
+            </Select>
+          </FormControl>
+          {Formik.errors.gender && Formik.touched.gender && (
+            <p style={{ color: "red" }}>{Formik.errors.gender}</p>
+          )}
 
-        <TextField
-          type="password"
-          name="confirm_password"
-          label="Confirm Password"
-          onChange={Formik.handleChange}
-          value={Formik.values.confirm_password}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.confirm_password && Formik.touched.confirm_password && (
-          <p style={{ color: "red" }}>{Formik.errors.confirm_password}</p>
-        )}
+          <TextField
+            name="qualification"
+            label="Qualification"
+            onChange={Formik.handleChange}
+            value={Formik.values.qualification}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.qualification && Formik.touched.qualification && (
+            <p style={{ color: "red" }}>{Formik.errors.qualification}</p>
+          )}
 
-        <Button type="submit" variant="contained">
-          Submit
-        </Button>
-        {edit && (
-          <Button
-            onClick={cancelEdit}
-            sx={{ width: "120px" }}
-            variant="outlined"
-            type="button"
-          >
-            Cancel
+          <FormControl fullWidth>
+            <InputLabel id="proxy-select-label">Proxy Teacher</InputLabel>
+            <Select
+              labelId="proxy-select-label"
+              id="proxy-select"
+              value={Formik.values.proxy_teacher || ""}
+              name="proxy_teacher"
+              onChange={Formik.handleChange}
+            >
+              <MenuItem value="">None</MenuItem>
+              {proxyOptions
+                .filter((t) => t._id !== editId)
+                .filter((t) => t.status === "inactive")
+                .map((teacher) => (
+                  <MenuItem key={teacher._id} value={teacher._id}>
+                    {teacher.name} - ({teacher.email})
+                  </MenuItem>
+                ))}
+            </Select>
+          </FormControl>
+
+          <TextField
+            type="password"
+            name="password"
+            label="Password"
+            onChange={Formik.handleChange}
+            value={Formik.values.password}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.password && Formik.touched.password && (
+            <p style={{ color: "red" }}>{Formik.errors.password}</p>
+          )}
+
+          <TextField
+            type="password"
+            name="confirm_password"
+            label="Confirm Password"
+            onChange={Formik.handleChange}
+            value={Formik.values.confirm_password}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.confirm_password &&
+            Formik.touched.confirm_password && (
+              <p style={{ color: "red" }}>{Formik.errors.confirm_password}</p>
+            )}
+
+          <Button type="submit" variant="contained">
+            Submit
           </Button>
-        )}
-      </Box>
-
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ width: "120px" }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </Paper>
       <Box
         sx={{ display: "flex", justifyContent: "center", marginTop: "40px" }}
       >

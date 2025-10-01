@@ -7,14 +7,21 @@ const {
   updateAssignmentWithId,
   deleteAssignmentWithId,
   updateAssignmentStatus,
+  checkStudentAssignmentStatus,
+  getStudentWithClassId,
 } = require("../controllers/assignment.controller");
+const {
+  createStatusesForAssignment,
+  checkAssignment,
+  getSingleStudentAssignment,
+} = require("../controllers/assignmentStatus.controller");
 
 const router = express.Router();
 
 router.post("/create", authMiddleware(["SCHOOL", "TEACHER"]), createAssignment);
 router.get(
   "/class/:id",
-  authMiddleware(["SCHOOL", "TEACHER", "STUDENT"]),
+  authMiddleware(["SCHOOL", "TEACHER", "STUDENT", "PARENT"]),
   getAssignmentsByClass
 );
 router.get(
@@ -37,6 +44,28 @@ router.delete(
   "/delete/:id",
   authMiddleware(["SCHOOL", "TEACHER"]),
   deleteAssignmentWithId
+);
+
+router.post(
+  "/mark/:classId/:assignmentId",
+  authMiddleware(["SCHOOL", "TEACHER"]),
+  createStatusesForAssignment
+);
+router.get(
+  "/fetch-class/:id",
+  authMiddleware(["SCHOOL", "TEACHER"]),
+  getStudentWithClassId
+);
+router.get(
+  "/check/:classId/:assignmentId",
+  authMiddleware(["SCHOOL", "TEACHER"]),
+  checkAssignment
+);
+
+router.get(
+  "/fetch-student",
+  authMiddleware(["SCHOOL", "PARENT"]),
+  getSingleStudentAssignment
 );
 
 module.exports = router;

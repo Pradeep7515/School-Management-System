@@ -5,7 +5,6 @@ module.exports = {
     try {
       const schoolId = req.user.schoolId;
       const allStandard = await Standard.find({ school: schoolId });
-      console.log(allStandard);
       res.status(200).json({
         success: true,
         message: "Success in fetching all classes",

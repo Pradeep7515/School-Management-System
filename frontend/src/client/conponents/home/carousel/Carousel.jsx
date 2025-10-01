@@ -99,7 +99,9 @@ export default function Carousel() {
         }}
       >
         <Button variant="contained" onClick={handleNext}>
-          <ArrowForwardIosIcon />
+          <ArrowForwardIosIcon
+            sx={{ color: "white", backgroundColor: "black" }}
+          />
         </Button>
       </Box>
     </Box>

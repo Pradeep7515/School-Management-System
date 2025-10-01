@@ -15,7 +15,7 @@ const noticeSchema = new mongoose.Schema({
   },
   audience: {
     type: String,
-    enum: ["student", "teacher"],
+    enum: ["student", "teacher", "parent"],
     required: true,
   },
   createAt: {

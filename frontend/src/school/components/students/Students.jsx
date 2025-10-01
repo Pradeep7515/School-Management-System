@@ -266,7 +266,6 @@ export default function Students() {
               width: "50vw",
               minHeight: "230px",
               margin: "auto",
-              background: "#fff",
               p: 2,
             }}
             noValidate
@@ -490,12 +489,24 @@ export default function Students() {
 
       <Grid container spacing={2} sx={{ mt: 3 }}>
         {students.map((student) => (
-          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={student._id}>
-            <Card sx={{ height: "100%", width: "100%" }}>
+          <Grid item xs={12} sm={6} md={3} key={student._id}>
+            <Card
+              sx={{
+                height: "100%",
+                width: "100%",
+                borderRadius: 3, // Rounded corners
+                boxShadow: 3, // Shadow
+                transition: "transform 0.3s, box-shadow 0.3s", // Smooth hover
+                "&:hover": {
+                  transform: "translateY(-5px)", // Lift on hover
+                  boxShadow: 6, // Stronger shadow on hover
+                },
+              }}
+            >
               <CardActionArea>
                 <CardMedia
                   component="img"
-                  height="200"
+                  height="220"
                   image={`/images/uploaded/student/${student.student_image}`}
                   alt={student.first_name + " " + student.last_name}
                 />

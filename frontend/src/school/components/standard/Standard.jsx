@@ -115,75 +115,76 @@ export default function Standard() {
           handleClose={handleMessageClose}
         />
       )}
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "50vw",
-          minHeight: "230px",
-          margin: "auto",
-          background: "#fff",
-        }}
-        onSubmit={Formik.handleSubmit}
-      >
-        {edit ? (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Edit Standard
-          </Typography>
-        ) : (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Add New Standard
-          </Typography>
-        )}
+      <Paper>
+        <Box
+          component="form"
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "50vw",
+            minHeight: "230px",
+            margin: "auto",
+          }}
+          onSubmit={Formik.handleSubmit}
+        >
+          {edit ? (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
+            >
+              Edit Standard
+            </Typography>
+          ) : (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
+            >
+              Add New Standard
+            </Typography>
+          )}
 
-        <TextField
-          name="standard"
-          label="Standard"
-          onChange={Formik.handleChange}
-          value={Formik.values.standard}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.standard && Formik.touched.standard ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.standard}
-          </p>
-        ) : null}
+          <TextField
+            name="standard"
+            label="Standard"
+            onChange={Formik.handleChange}
+            value={Formik.values.standard}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.standard && Formik.touched.standard ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.standard}
+            </p>
+          ) : null}
 
-        <TextField
-          name="total_fees"
-          label="Total Fees"
-          onChange={Formik.handleChange}
-          value={Formik.values.total_fees}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.total_fees && Formik.touched.total_fees ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.total_fees}
-          </p>
-        ) : null}
-        <Button sx={{ width: "120px" }} variant="contained" type="submit">
-          Submit
-        </Button>
-
-        {edit && (
-          <Button
-            onClick={cancelEdit}
-            sx={{ width: "120px" }}
-            variant="outlined"
-            type="button"
-          >
-            Cancel
+          <TextField
+            name="total_fees"
+            label="Total Fees"
+            onChange={Formik.handleChange}
+            value={Formik.values.total_fees}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.total_fees && Formik.touched.total_fees ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.total_fees}
+            </p>
+          ) : null}
+          <Button sx={{ width: "120px" }} variant="contained" type="submit">
+            Submit
           </Button>
-        )}
-      </Box>
+
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ width: "120px" }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </Paper>
       <Box sx={{ flexGrow: 1, p: 2 }}>
         <Grid container spacing={2}>
           {standards &&

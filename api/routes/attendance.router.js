@@ -9,7 +9,7 @@ const router = express.Router();
 router.post("/mark", authMiddleware(["TEACHER"]), markAttendance);
 router.get(
   "/:studentId",
-  authMiddleware(["SCHOOL", "STUDENT", "clerk"]),
+  authMiddleware(["SCHOOL", "STUDENT", "clerk", "PARENT"]),
   getAttendance
 );
 router.get(

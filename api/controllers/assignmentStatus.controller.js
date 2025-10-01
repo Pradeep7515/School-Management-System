@@ -1,75 +1,110 @@
-const AssignmentStatus = require("../models/assignmentStatus.model");
-const Student = require("../models/student.model");
+const AssignmentStatus = require("../models/studentAssignmentStatus.model");
+const moment = require("moment");
 
 // Create statuses for all students of a class when assignment is created
-const createStatusesForAssignment = async (assignmentId, classId) => {
+const createStatusesForAssignment = async (req, res) => {
   try {
-    const students = await Student.find({ student_class: classId });
-    const statuses = students.map((s) => ({
-      assignment: assignmentId,
-      student: s._id,
-      status: "pending",
-    }));
-    await AssignmentStatus.insertMany(statuses);
-  } catch (err) {
-    console.error("Error creating assignment statuses", err);
-  }
-};
+    const { statuses } = req.body;
+    const schoolId = req.user.schoolId;
+    const classId = req.params.classId;
+    const assignmentId = req.params.assignmentId;
+    const teacherId = req.user.id;
 
-// Get all statuses for a specific assignment
-const getStatusesByAssignment = async (req, res) => {
-  try {
-    const { assignmentId } = req.params;
-    const statuses = await AssignmentStatus.find({ assignment: assignmentId })
-      .populate("student", "first_name last_name student_id")
-      .populate("assignment", "title subject");
-
-    res.status(200).json({
-      success: true,
-      message: "Fetched assignment statuses",
-      data: statuses,
-    });
-  } catch (err) {
-    console.error("Error fetching statuses", err);
-    res.status(500).json({ success: false, message: "Internal server error" });
-  }
-};
-
-// Update single student status
-const updateStudentStatus = async (req, res) => {
-  try {
-    const { status } = req.body;
-    const statusId = req.params.id;
-
-    const updated = await AssignmentStatus.findByIdAndUpdate(
-      statusId,
-      {
-        status,
-        checkedBy: req.user.id,
-        checkedAt: new Date(),
-      },
-      { new: true }
-    );
-
-    if (!updated) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Assignment status not found" });
+    if (!statuses || !Array.isArray(statuses)) {
+      return res.status(400).json({ message: "Invalid statuses array" });
     }
 
+    // bulkWrite to update existing or insert if not exists
+    const operations = statuses.map(({ studentId, status }) => ({
+      updateOne: {
+        filter: {
+          class: classId,
+          assignment: assignmentId,
+          student: studentId,
+        },
+        update: {
+          $set: {
+            school: schoolId,
+            class: classId,
+            assignment: assignmentId,
+            student: studentId,
+            status,
+            updatedByTeacher: teacherId,
+          },
+        },
+        upsert: true, // create if does not exist
+      },
+    }));
+
+    await AssignmentStatus.bulkWrite(operations);
+
     res.status(200).json({
       success: true,
-      message: "Student assignment status updated",
-      data: updated,
+      message: "Assignment statuses submitted/updated successfully",
+    });
+  } catch (error) {
+    console.error("Error submitting/updating assignment statuses", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Internal server error", error });
+  }
+};
+
+// Check if assignment is already taken (return array)
+
+const checkAssignment = async (req, res) => {
+  try {
+    const { classId, assignmentId } = req.params;
+
+    // Find all statuses for this assignment and class today
+    const assignmentStatuses = await AssignmentStatus.find({
+      class: classId,
+      assignment: assignmentId,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Fetched assignment statuses for today",
+      assignmentStatuses, // ✅ array of all students' statuses
     });
   } catch (err) {
-    console.error("Error updating student status", err);
+    console.error("Error checking assignment", err);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
+};
+
+const getSingleStudentAssignment = async (req, res) => {
+  const { schoolId, studentId } = req.user;
+  const { classId } = req.query;
+
+  const statuses = await AssignmentStatus.find({
+    school: schoolId,
+    student: studentId,
+    ...(classId ? { class: classId } : {}),
+  })
+    .populate({
+      path: "assignment",
+      select: "title description dueDate subject class",
+      populate: { path: "subject", select: "subject_name subject_codename" },
+    })
+    .sort({ "assignment.dueDate": 1 })
+    .lean();
+
+  const data = statuses.map((s) => ({
+    id: s._id,
+    title: s.assignment?.title,
+    description: s.assignment?.description,
+    dueDate: s.assignment?.dueDate,
+    subjectName: s.assignment?.subject?.subject_name,
+    subjectCode: s.assignment?.subject?.subject_codename,
+    status: s.status,
+  }));
+
+  res.json({ success: true, assignments: data });
 };
 
 module.exports = {
+  checkAssignment,
   createStatusesForAssignment,
-  getStatusesByAssignment,
-  updateStudentStatus,
+  getSingleStudentAssignment,
 };

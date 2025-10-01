@@ -1,129 +1,188 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { baseApi } from "../../../environment";
-import { Link, useParams } from "react-router-dom";
-import {
-  Box,
-  Button,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-export default function AssignmentStudentDetails() {
-  const ClassId = useParams().id;
+import Paper from "@mui/material/Paper";
+import Box from "@mui/material/Box";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import InputLabel from "@mui/material/InputLabel";
+import Alert from "@mui/material/Alert";
+import CheckIcon from "@mui/icons-material/Check";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Button from "@mui/material/Button";
+import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import { useParams } from "react-router-dom";
 
-  const [studentDetails, setStudentDetails] = React.useState(null);
-  const fetchStudentDetails = async () => {
-    try {
-      const response = await axios.get(
-        `${baseApi}/student/fetch-class/${ClassId}`
-      );
-      console.log("response.data.data", response.data.data);
-      setStudentDetails(response.data.data);
-    } catch (error) {
-      console.log(error);
-    }
+export default function AssignmentStudentDetails() {
+  const { classId, assignmentId } = useParams();
+
+  const [students, setStudents] = useState([]);
+  const [assignmentStatus, setAssignmentStatus] = useState({}); // current selected
+  const [persistedStatus, setPersistedStatus] = useState({}); // status saved in backend
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+
+  const handleMessageClose = () => setMessage("");
+
+  // Update local selection
+  const handleAssignment = (studentId, status) => {
+    setAssignmentStatus((prev) => ({ ...prev, [studentId]: status }));
   };
 
-  const handleActive = async (studentId, currentStatus) => {
+  // // Submit a single student's assignment status
+  // const singleStudentAssignment = async (studentId, status) => {
+  //   try {
+  //     const response = await axios.post(
+  //       `${baseApi}/assignment/mark/${classId}/${assignmentId}`,
+  //       { studentId, status }
+  //     );
+  //     return response.data.newAssignmentStatus;
+  //   } catch (error) {
+  //     console.error("Error marking assignment:", error);
+  //     throw error;
+  //   }
+  // };
+
+  // Submit all students' statuses
+  const handleSubmitAssignment = async () => {
     try {
-      const newStatus = currentStatus === "completed" ? "pending" : "completed";
-      const resp = await axios.patch(
-        `${baseApi}/assignment/status/${studentId}`,
+      const statuses = students.map((student) => ({
+        studentId: student._id,
+        status: assignmentStatus[student._id],
+      }));
+
+      if (statuses.length === 0) {
+        setMessage("No changes to submit");
+        setMessageType("info");
+        return;
+      }
+
+      await axios.post(
+        `${baseApi}/assignment/mark/${classId}/${assignmentId}`,
         {
-          status: newStatus,
+          statuses,
+          date: new Date(),
         }
       );
-      if (resp.data.success) {
-        setMessage(resp.data.message);
-        setMessageType("success");
-        setStudentDetails((prev) =>
-          prev.map((s) =>
-            s._id === studentId ? { ...s, status: newStatus } : s
-          )
-        );
-      }
+
+      setMessage("Assignment statuses submitted successfully");
+      setMessageType("success");
     } catch (error) {
-      console.error(error);
-      setMessage("Failed to update status");
+      console.log("Error submitting assignment statuses", error);
+      setMessage(
+        error.response?.data?.message || "Error submitting assignment"
+      );
       setMessageType("error");
     }
   };
 
-  React.useEffect(() => {
-    fetchStudentDetails();
-  }, []);
+  // Fetch students and their persisted assignment statuses
+  const fetchStudentsAndStatuses = async () => {
+    try {
+      const studentRes = await axios.get(`${baseApi}/student/all`, {
+        params: { student_class: classId },
+      });
+
+      const statusRes = await axios.get(
+        `${baseApi}/assignment/check/${classId}/${assignmentId}`
+      );
+
+      const existingStatuses = statusRes.data.assignmentStatuses || [];
+
+      setStudents(studentRes.data.data);
+
+      studentRes.data.data.forEach((student) => {
+        const existingStatus = existingStatuses.find(
+          (s) => String(s.student) === String(student._id)
+        );
+        handleAssignment(
+          student._id,
+          existingStatus ? existingStatus.status : "Pending"
+        );
+      });
+    } catch (error) {
+      console.log("error -> checking assignment", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchStudentsAndStatuses();
+  }, [message]);
+
   return (
     <>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "flex-start",
-          alignItems: "center",
-          mb: "20px",
-        }}
-      >
-        <ArrowBackIcon sx={{ mr: "10px" }} />
-        <Link to="/teacher/assignments">Back to Assignment</Link>
-      </Box>
-      <Box sx={{ mt: "20px" }}>
-        <Typography variant="h2" sx={{ textAlign: "center" }}>
-          Student Details
-        </Typography>
+      {message && (
+        <MessageSnackbar
+          message={message}
+          messageType={messageType}
+          handleClose={handleMessageClose}
+        />
+      )}
+
+      {students.length > 0 ? (
         <TableContainer component={Paper}>
-          <Table sx={{ minWidth: 650 }} aria-label="simple table">
+          <Table sx={{ minWidth: 650 }} aria-label="student table">
             <TableHead>
               <TableRow>
-                <TableCell align="left">
+                <TableCell>
                   <b>Student Name</b>
                 </TableCell>
                 <TableCell align="center">
                   <b>Student ID</b>
                 </TableCell>
                 <TableCell align="right">
-                  <b>Action</b>
+                  <b>Status</b>
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {studentDetails &&
-                studentDetails.map((student) => (
-                  <TableRow
-                    key={student._id}
-                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                  >
-                    <TableCell align="left" component="th" scope="row">
+              {students.map((student) => {
+                const status = assignmentStatus[student._id] || "Pending";
+                const isCompleted = status === "Completed";
+
+                return (
+                  <TableRow key={student._id}>
+                    <TableCell>
                       {student.first_name} {student.last_name}
                     </TableCell>
                     <TableCell align="center">{student.student_id}</TableCell>
                     <TableCell align="right">
-                      <Button
-                        variant="contained"
-                        color={
-                          student.status === "completed" ? "success" : "error"
-                        }
-                        onClick={() =>
-                          handleActive(student._id, student.status)
-                        }
-                        sx={{ marginRight: 1 }}
-                      >
-                        {student.status === "completed"
-                          ? "Completed"
-                          : "Pending"}
-                      </Button>
+                      <FormControl sx={{ minWidth: "210px" }}>
+                        <InputLabel>Status</InputLabel>
+                        <Select
+                          value={status}
+                          onChange={(e) =>
+                            handleAssignment(student._id, e.target.value)
+                          }
+                          disabled={isCompleted} // ✅ Disable if Completed
+                        >
+                          <MenuItem value="Completed">Completed</MenuItem>
+                          <MenuItem value="Pending">Pending</MenuItem>
+                        </Select>
+                      </FormControl>
                     </TableCell>
                   </TableRow>
-                ))}
+                );
+              })}
             </TableBody>
           </Table>
+          <Box sx={{ p: 2, textAlign: "center" }}>
+            <Button variant="contained" onClick={handleSubmitAssignment}>
+              Submit Assignment
+            </Button>
+          </Box>
         </TableContainer>
-      </Box>
+      ) : (
+        <Alert icon={<CheckIcon fontSize="inherit" />} severity="error">
+          No students found in this class.
+        </Alert>
+      )}
     </>
   );
 }
