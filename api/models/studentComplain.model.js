@@ -11,22 +11,13 @@ const studentComplainSchema = new mongoose.Schema({
     ref: "School",
     required: true,
   },
-  title: {
-    type: String,
-    required: true,
+  title: { type: String, required: true },
+  message: { type: String, required: true },
+  complain_images: {
+    type: [String], // array of filenames
+    default: [],
   },
-  message: {
-    type: String,
-    required: true,
-  },
-  complain_image: {
-    type: String, // store filename
-    default: null,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
+  createdAt: { type: Date, default: Date.now },
 });
 
 module.exports = mongoose.model("StudentComplain", studentComplainSchema);

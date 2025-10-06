@@ -10,11 +10,35 @@ export default function ShowStudentComplaint() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("success");
 
+  const downloadFile = async (filename) => {
+    try {
+      const token = localStorage.getItem("token");
+      const resp = await axios.get(
+        `${baseApi}/studentcomplain/download/${filename}`,
+        {
+          responseType: "blob",
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+      const url = window.URL.createObjectURL(new Blob([resp.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download failed", err);
+      setMessage("Download failed: Unauthorized or server error");
+      setMessageType("error");
+    }
+  };
+
   const fetchComplaints = async () => {
     try {
-      const resp = await axios.get(`${baseApi}/studentcomplain/mine`, {
-        withCredentials: true, // ensures token cookie is sent
-      });
+      const resp = await axios.get(`${baseApi}/studentcomplain/mine`);
       setComplaints(resp.data.data);
     } catch (err) {
       console.error(err);
@@ -69,16 +93,26 @@ export default function ShowStudentComplaint() {
             <b>Date:</b> {new Date(c.createdAt).toLocaleString()}
           </Typography>
 
-          {c.complain_image && (
-            <Typography>
-              <b>Attachment:</b>{" "}
-              <Link
-                href={`${baseApi}/uploads/complaints/${c.complain_image}`}
-                target="_blank"
-                download
-              >
-                {c.complain_image}
-              </Link>
+          {/* Multiple attachments */}
+          <Typography>
+            <b>Attachments:</b>
+          </Typography>
+          {Array.isArray(c.complain_images) && c.complain_images.length > 0 && (
+            <Typography
+              sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
+            >
+              {c.complain_images.map((img, i) => (
+                <Link
+                  key={i}
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    downloadFile(img);
+                  }}
+                >
+                  {img}
+                </Link>
+              ))}
             </Typography>
           )}
         </Paper>

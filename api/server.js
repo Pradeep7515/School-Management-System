@@ -3,6 +3,7 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
+const path = require("path");
 dotenv.config();
 
 // Routes
@@ -26,11 +27,24 @@ const parentRouter = require("./routes/parent.routes");
 const app = express();
 
 // Middleware
-const corsOption = { exposedHeaders: "Authorization" };
+const corsOption = {
+  origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+  credentials: true,
+  exposedHeaders: ["Authorization"],
+};
 app.use(cors(corsOption));
+// Preflight is handled by cors() automatically; no wildcard options route needed
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// ✅ Serve uploaded complaint files statically
+app.use(
+  "/uploads/studentcomplain",
+  express.static(
+    path.join(__dirname, "../frontend/public/images/uploaded/studentcomplain")
+  )
+);
 
 // Routes
 app.use("/api/school", schoolRouter);

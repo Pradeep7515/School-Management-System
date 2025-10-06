@@ -3,13 +3,16 @@ module.exports = {
   newExamination: async (req, res) => {
     try {
       const schoolId = req.user.schoolId;
-      const { date, subjectId, examtype, classId } = req.body;
+      const { date, subjectId, examtype, classId, total_mark, pass_mark } =
+        req.body;
       const newExamination = new Examination({
         school: schoolId,
         examDate: date,
         subject: subjectId,
         examtype,
         class: classId,
+        total_mark,
+        pass_mark,
       });
       const saveDate = await newExamination.save();
       res.status(200).json({
@@ -71,7 +74,7 @@ module.exports = {
     try {
       const schoolId = req.user.schoolId;
       const examinationId = req.params.id;
-      const { date, subjectId, examtype } = req.body;
+      const { date, subjectId, examtype, total_mark, pass_mark } = req.body;
       await Examination.findOneAndUpdate(
         { _id: examinationId, school: schoolId },
         {
@@ -79,6 +82,8 @@ module.exports = {
             examDate: date,
             subject: subjectId,
             examtype,
+            total_mark,
+            pass_mark,
           },
         }
       );

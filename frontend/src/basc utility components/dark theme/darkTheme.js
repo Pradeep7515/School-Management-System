@@ -74,6 +74,15 @@ let darkTheme = createTheme({
       },
     },
 
+    MuiBox: {
+      styleOverrides: {
+        ".css-13eic7x:hover": {
+          backgroundColor: "#e4e8ec",
+          color: "black",
+        },
+      },
+    },
+
     MuiTypography: {
       styleOverrides: {
         root: { color: "#FFFFFF" },

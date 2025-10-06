@@ -1,26 +1,36 @@
 const jwt = require("jsonwebtoken");
-//SCHOOL, STUDENT, TEACHER
+// Roles: SCHOOL, STUDENT, TEACHER
 const authMiddleware = (roles = []) => {
   return (req, res, next) => {
     try {
-      const token = req.header("Authorization")?.replace("Bearer ", "");
+      // Allow CORS preflight through
+      if (req.method === "OPTIONS") return next();
+
+      const authHeader = req.header("Authorization");
+      const bearerToken = authHeader?.startsWith("Bearer ")
+        ? authHeader.slice(7)
+        : undefined;
+      const cookieToken = req.cookies?.token || req.cookies?.accessToken;
+      const token = bearerToken || cookieToken;
+
       if (!token) {
-        res
+        return res
           .status(401)
           .json({ success: false, message: "No token, Authorization denied" });
       }
+
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      if (decoded) {
-        req.user = decoded;
-        if (roles.length > 0 && !roles.includes(req.user.role)) {
-          return res
-            .status(403)
-            .json({ success: false, message: "Accesss Denied." });
-        }
-        next();
+      req.user = decoded;
+
+      if (roles.length > 0 && !roles.includes(req.user.role)) {
+        return res
+          .status(403)
+          .json({ success: false, message: "Accesss Denied." });
       }
+
+      return next();
     } catch (error) {
-      res.status(401).json({ success: false, message: "Invalid token" });
+      return res.status(401).json({ success: false, message: "Invalid token" });
     }
   };
 };

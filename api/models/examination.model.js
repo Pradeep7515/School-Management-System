@@ -18,6 +18,9 @@ const examinationSchema = new mongoose.Schema({
     type: mongoose.Schema.ObjectId,
     ref: "Class",
   },
+  total_mark: { type: Number, required: true },
+  pass_mark: { type: Number, required: true },
+
   createAt: {
     type: Date,
     default: new Date(),

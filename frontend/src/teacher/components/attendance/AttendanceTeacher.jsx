@@ -17,12 +17,14 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Button from "@mui/material/Button";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import { CircularProgress } from "@mui/material";
 
 export default function AttendanceTeacher() {
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
+  const [loading, setLoading] = React.useState(false);
   const handleMessageClose = () => {
     setMessage("");
   };
@@ -43,35 +45,43 @@ export default function AttendanceTeacher() {
         date: new Date(),
         classId: selectedClass,
       });
-      // console.log(response.data);
     } catch (error) {
       console.log("error -> marking attendance", error);
     }
   };
   const handleSubmitAttendance = async () => {
     try {
+      setLoading(true);
+      if (attendanceChecked) {
+        setMessage("Attendance already marked");
+        setMessageType("error");
+        setLoading(false);
+        return;
+      }
       await Promise.all(
         students.map((student) =>
           singleStudentAttendance(student._id, attendanceStatus[student._id])
         )
       );
-      setMessage("Attendance Submited succes sfully");
+      setMessage("Attendance Submited successfully");
       setMessageType("success");
+      setLoading(false);
     } catch (error) {
       console.log("error -> marking all submit attendance", error);
       setMessage(error.response?.data?.message || "Error marking attendance");
       setMessageType("error");
+      setLoading(false);
     }
   };
 
   const fetchAttendeeClass = async () => {
     try {
       const response = await axios.get(`${baseApi}/class/attendee`);
-      console.log("response.data.data", response.data.data);
+      // console.log("response.data.data", response.data.data);
       setClasses(response.data.data);
       if (response.data.data.length > 0) {
         setSelectedClass(response.data.data[0]._id);
-        console.log("selectedClass", selectedClass);
+        // console.log("selectedClass", selectedClass);
       }
     } catch (error) {
       console.log(error);
@@ -94,10 +104,10 @@ export default function AttendanceTeacher() {
         const responseCheck = await axios.get(
           `${baseApi}/attendance/check/${selectedClass}`
         );
-        console.log("Check attendance", responseCheck.data);
+        // console.log("Check attendance", responseCheck.data);
         if (!responseCheck.data.attendanceTaken) {
           setStudents(responseStudent.data.data);
-          console.log("Students", responseStudent.data.data);
+          // console.log("Students", responseStudent.data.data);
           responseStudent.data.data.forEach((student) => {
             handleAttendance(student._id, "Present");
           });
@@ -158,8 +168,11 @@ export default function AttendanceTeacher() {
           You are not attendee of any classes.
         </Alert>
       )}
-
-      {students.length > 0 ? (
+      {loading ? (
+        <div style={{ textAlign: "center", padding: "20px" }}>
+          <CircularProgress />
+        </div>
+      ) : students.length > 0 ? (
         <TableContainer component={Paper}>
           <Table sx={{ minWidth: 650 }} aria-label="simple table">
             <TableHead>
@@ -188,7 +201,7 @@ export default function AttendanceTeacher() {
                       </InputLabel>
                       <Select
                         label="Attendance"
-                        value={attendanceStatus[student._id] || ""} // ✅ Ensure controlled component
+                        value={attendanceStatus[student._id] || ""}
                         onChange={(e) =>
                           handleAttendance(student._id, e.target.value)
                         }

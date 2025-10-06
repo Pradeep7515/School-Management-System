@@ -64,7 +64,7 @@ router.get(
 
 router.get(
   "/fetch-student",
-  authMiddleware(["SCHOOL", "PARENT"]),
+  authMiddleware(["SCHOOL", "PARENT", "STUDENT"]),
   getSingleStudentAssignment
 );
 

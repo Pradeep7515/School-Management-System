@@ -24,7 +24,6 @@ export default function AssignmentStudentDetails() {
 
   const [students, setStudents] = useState([]);
   const [assignmentStatus, setAssignmentStatus] = useState({}); // current selected
-  const [persistedStatus, setPersistedStatus] = useState({}); // status saved in backend
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("success");
 

@@ -4,6 +4,7 @@ const {
   createComplaint,
   getStudentComplaints,
   getMyComplaints,
+  downloadComplaintFile,
 } = require("../controllers/studentComplain.controller");
 
 const router = express.Router();
@@ -15,5 +16,12 @@ router.get(
   getStudentComplaints
 );
 router.get("/mine", authMiddleware(["STUDENT", "PARENT"]), getMyComplaints);
+
+// ✅ New download route
+router.get(
+  "/download/:filename",
+  authMiddleware(["STUDENT", "PARENT", "TEACHER"]),
+  downloadComplaintFile
+);
 
 module.exports = router;

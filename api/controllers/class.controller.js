@@ -5,8 +5,18 @@ const Schedule = require("../models/schedule.model.js");
 module.exports = {
   getAllClasses: async (req, res) => {
     try {
-      const schoolId = req.user.schoolId;
-      const allClasses = await Class.find({ school: schoolId });
+      // In your controller
+      const query = req.query || {};
+      const filterQuery = { school: req.user.schoolId };
+
+      if (query.class_text) {
+        filterQuery.class_text = { $regex: query.class_text, $options: "i" };
+        // Case-insensitive match
+      }
+
+      const allClasses = await Class.find(filterQuery).sort({
+        class_text: 1,
+      });
       res.status(200).json({
         success: true,
         message: "Success in fetching all classes",
@@ -70,7 +80,7 @@ module.exports = {
       const section = await Class.findOne({
         school: req.user.schoolId,
         class_text: req.body.class_text,
-        class_num: req.body.class_num,
+        class_num: req.body.class_num.toUpperCase(),
       });
       if (section) {
         return res.status(409).json({
@@ -81,7 +91,7 @@ module.exports = {
       const newClass = new Class({
         school: req.user.schoolId,
         class_text: req.body.class_text,
-        class_num: req.body.class_num,
+        class_num: req.body.class_num.toUpperCase(),
         // attendee: req.body.attendee,
       });
 

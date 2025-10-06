@@ -74,7 +74,13 @@ const checkAssignment = async (req, res) => {
 };
 
 const getSingleStudentAssignment = async (req, res) => {
-  const { schoolId, studentId } = req.user;
+  const { schoolId } = req.user;
+  let studentId;
+  if (req.user.role === "PARENT") {
+    studentId = req.user.studentId;
+  } else {
+    studentId = req.user.id;
+  }
   const { classId } = req.query;
 
   const statuses = await AssignmentStatus.find({

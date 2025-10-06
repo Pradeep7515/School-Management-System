@@ -16,7 +16,6 @@ export default function ShowNotices() {
         },
       })
       .then((resp) => {
-        console.log(resp.data.data);
         setNotices(resp.data.data);
       })
       .catch((e) => {

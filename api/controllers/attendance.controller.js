@@ -36,16 +36,15 @@ module.exports = {
   },
 
   checkAttendance: async (req, res) => {
-    // console.log("req.params", req.params);
     try {
-      //   const { studentId, classId, date } = req.params;
-      const today = moment().startOf("day");
+      const today = moment().startOf("day").toDate();
+      const endOfToday = moment(today).endOf("day").toDate();
       const attendanceForToday = await Attendance.findOne({
         class: req.params.classId,
         date: {
           //00:00 hrs to 23:59
-          $gte: today.toDate(),
-          $lt: moment(today).endOf("day").toDate(),
+          $gte: today,
+          $lt: endOfToday,
         },
       });
       if (attendanceForToday) {

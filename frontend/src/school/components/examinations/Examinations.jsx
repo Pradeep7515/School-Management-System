@@ -27,6 +27,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import dayjs from "dayjs";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import { Link } from "react-router-dom";
 
 export default function ExaminationsTable() {
   const [examinations, setExaminations] = useState([]);
@@ -42,7 +43,8 @@ export default function ExaminationsTable() {
     date: "",
     subject: "",
     examtype: "", // not examType
-    // classId: "", // backend expects classId
+    total_mark: "",
+    pass_mark: "",
   };
 
   const Formik = useFormik({
@@ -60,6 +62,8 @@ export default function ExaminationsTable() {
           subjectId: values.subject,
           examtype: values.examtype,
           classId: selectedClass,
+          total_mark: values.total_mark,
+          pass_mark: values.pass_mark,
         });
         console.log("Exam created successfully", response.data);
         if (editId) {
@@ -134,6 +138,8 @@ export default function ExaminationsTable() {
     Formik.setFieldValue("date", selectedExamination[0].examDate);
     Formik.setFieldValue("subject", selectedExamination[0].subject._id);
     Formik.setFieldValue("examtype", selectedExamination[0].examtype);
+    Formik.setFieldValue("total_mark", selectedExamination[0].total_mark);
+    Formik.setFieldValue("pass_mark", selectedExamination[0].pass_mark);
     console.log(selectedExamination);
   };
 
@@ -261,11 +267,44 @@ export default function ExaminationsTable() {
             variant="filled"
             fullWidth
             value={Formik.values.examtype || ""}
+            sx={{ mt: "10px" }}
           />
 
           {Formik.errors.examtype && Formik.touched.examtype ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
               {Formik.errors.examtype}
+            </p>
+          ) : null}
+          <TextField
+            name="total_mark"
+            onChange={Formik.handleChange}
+            onBlur={Formik.handleBlur}
+            label="Total Mark"
+            variant="filled"
+            fullWidth
+            value={Formik.values.total_mark || ""}
+            sx={{ mt: "10px" }}
+          />
+
+          {Formik.errors.total_mark && Formik.touched.total_mark ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.total_mark}
+            </p>
+          ) : null}
+          <TextField
+            name="pass_mark"
+            onChange={Formik.handleChange}
+            onBlur={Formik.handleBlur}
+            label="Pass Mark"
+            variant="filled"
+            fullWidth
+            value={Formik.values.pass_mark || ""}
+            sx={{ mt: "10px" }}
+          />
+
+          {Formik.errors.pass_mark && Formik.touched.pass_mark ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.pass_mark}
             </p>
           ) : null}
           <Button sx={{ mt: "20px" }} type="submit" variant="contained">
@@ -290,7 +329,10 @@ export default function ExaminationsTable() {
               <TableCell align="right">Exam Date</TableCell>
               <TableCell align="right">Subject</TableCell>
               <TableCell align="right">Exam Type</TableCell>
+              <TableCell align="right">Total Mark</TableCell>
+              <TableCell align="right">Pass Mark</TableCell>
               <TableCell align="right">Action</TableCell>
+              <TableCell align="right">Status</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -307,6 +349,8 @@ export default function ExaminationsTable() {
                   {examination.subject?.subject_codename})
                 </TableCell>
                 <TableCell align="right">{examination.examtype}</TableCell>
+                <TableCell align="right">{examination.total_mark}</TableCell>
+                <TableCell align="right">{examination.pass_mark}</TableCell>
                 <TableCell align="right">
                   <Button
                     variant="contained"
@@ -323,6 +367,17 @@ export default function ExaminationsTable() {
                     sx={{ backgroundColor: "tomato", marginRight: "5px" }}
                   >
                     Delete
+                  </Button>
+                </TableCell>
+                <TableCell align="right">
+                  <Button
+                    component={Link}
+                    to={`/school/examinations/${examination.class?._id}/${examination._id}`}
+                    variant="contained"
+                    color="primary"
+                    size="small"
+                  >
+                    View
                   </Button>
                 </TableCell>
               </TableRow>

@@ -1,0 +1,98 @@
+import * as React from "react";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+import axios from "axios";
+import { baseApi } from "../../../environment";
+import { useState, useEffect } from "react";
+import { Typography } from "@mui/material";
+
+export default function AssignmentStudent() {
+  const [assignments, setAssignments] = useState([]);
+  const [selectedClass, setSelectedClass] = useState("");
+
+  const fetchClasses = async () => {
+    try {
+      const response = await axios.get(`${baseApi}/class/all`);
+      setSelectedClass(response.data.data[0]._id);
+      console.log("Classes Data", response.data.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const fetchAssignments = async () => {
+    try {
+      const response = await axios.get(`${baseApi}/assignment/fetch-student`, {
+        params: { classId: selectedClass?._id || selectedClass },
+      });
+      //   console.log("Assignments Data", response.data.assignments);
+      setAssignments(response.data.assignments);
+      console.log("Assignments Data", response.data.assignments);
+    } catch (error) {
+      console.log("ERROR-> Seveing Fetch Assignments", error);
+    }
+  };
+
+  const converDate = (dateData) => {
+    const date = new Date(dateData);
+    return (
+      date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
+    );
+  };
+
+  useEffect(() => {
+    fetchClasses();
+    fetchAssignments();
+  }, [selectedClass]);
+  return (
+    <>
+      <Typography variant="h5" sx={{ mt: 2, mb: 2, textAlign: "center" }}>
+        Assignments Details
+      </Typography>
+      <TableContainer component={Paper}>
+        <Table sx={{ minWidth: 650 }} aria-label="simple table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">Title</TableCell>
+              <TableCell align="center">Description</TableCell>
+              <TableCell align="center">Subject</TableCell>
+              <TableCell align="center">Due Date</TableCell>
+              <TableCell align="right">Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {assignments.map((assignment, index) => (
+              <TableRow
+                key={assignment._id || index}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell align="left" component="th" scope="row">
+                  {assignment.title}
+                </TableCell>
+                <TableCell align="center">{assignment.description}</TableCell>
+                <TableCell align="center">
+                  {assignment.subjectName} ({assignment.subjectCode})
+                </TableCell>
+                <TableCell align="center">
+                  {converDate(assignment.dueDate)}
+                </TableCell>
+                <TableCell align="right">
+                  {assignment.status === "Pending" ? (
+                    <span style={{ color: "red" }}>Pending</span>
+                  ) : (
+                    <span style={{ color: "green" }}>Completed</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </>
+  );
+}

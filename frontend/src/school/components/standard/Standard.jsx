@@ -185,40 +185,57 @@ export default function Standard() {
           )}
         </Box>
       </Paper>
-      <Box sx={{ flexGrow: 1, p: 2 }}>
+      <Box sx={{ flexGrow: 1, p: 2, backgroundColor: "", fullWidth: true }}>
         <Grid container spacing={2}>
           {standards &&
             standards.map((x) => (
               <Grid item xs={12} sm={6} md={4} key={x._id}>
                 <Paper
                   sx={{
-                    p: 2,
+                    p: 3,
                     height: "100%",
                     display: "flex",
                     flexDirection: "column",
-                    justifyContent: "space-between", // pushes buttons down
+                    justifyContent: "space-between",
+                    borderRadius: 3,
+                    boxShadow: 3,
+                    transition: "transform 0.3s, box-shadow 0.3s",
+                    "&:hover": {
+                      transform: "translateY(-5px)",
+                      boxShadow: 6,
+                    },
                   }}
                 >
                   <Box>
-                    <Typography variant="h5" gutterBottom>
-                      Standard: {x.standard}
+                    <Typography
+                      variant="h5"
+                      gutterBottom
+                      sx={{ fontWeight: 600 }}
+                    >
+                      Standard:{" "}
+                      {x.standard.charAt(0).toUpperCase() + x.standard.slice(1)}
                     </Typography>
-                    <Typography variant="body1" color="text.secondary">
+                    <Typography variant="body1">
                       Fees: {x.total_fees}
                     </Typography>
                   </Box>
 
-                  <Box sx={{ mt: 2 }}>
+                  <Box sx={{ mt: 3, display: "flex", gap: 1 }}>
                     <Button
+                      variant="outlined"
+                      color="primary"
                       onClick={() =>
                         handleEdit(x._id, x.standard, x.total_fees)
                       }
+                      sx={{ flex: 1 }}
                     >
                       <EditIcon />
                     </Button>
                     <Button
+                      variant="outlined"
+                      color="error"
                       onClick={() => handleDelete(x._id)}
-                      sx={{ color: "red" }}
+                      sx={{ flex: 1 }}
                     >
                       <DeleteIcon />
                     </Button>

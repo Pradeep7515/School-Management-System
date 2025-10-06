@@ -15,6 +15,7 @@ import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import TablePagination from "@mui/material/TablePagination";
 import axios from "axios";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import { baseApi } from "../../../environment.js";
@@ -40,7 +41,18 @@ export default function Students() {
   const fileInputRef = React.useRef(null);
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
-  const [params, setParams] = React.useState({});
+  const [params, setParams] = React.useState({
+    search: "",
+    student_class: "",
+    page: 1,
+    limit: 8,
+  });
+  const [meta, setMeta] = React.useState({
+    total: 0,
+    page: 1,
+    limit: 8,
+    totalPages: 1,
+  });
 
   const addImage = (e) => {
     const file = e.target.files[0];
@@ -94,7 +106,6 @@ export default function Students() {
     initialValues,
     validationSchema: edit ? studentEditSchema : studentSchema,
     onSubmit: (values) => {
-      console.log("submit values", values);
       if (guardians.length === 0) {
         setMessage("At least one guardian is required");
         setMessageType("error");
@@ -102,19 +113,9 @@ export default function Students() {
       }
 
       const fd = new FormData();
-      fd.append("first_name", values.first_name);
-      fd.append("last_name", values.last_name);
-      fd.append("address", values.address);
-      fd.append("phone", values.phone);
-      fd.append("dob", values.dob);
-      fd.append("email", values.email);
-      fd.append("standard", values.standard);
-      fd.append("student_class", values.student_class);
-      fd.append("age", values.age);
-      fd.append("gender", values.gender);
+      Object.entries(values).forEach(([k, v]) => fd.append(k, v));
       fd.append("guardians", JSON.stringify(guardians));
       if (file) fd.append("image", file, file.name);
-      if (values.password) fd.append("password", values.password);
 
       if (edit) {
         axios
@@ -123,6 +124,7 @@ export default function Students() {
             setMessage(resp.data.message);
             setMessageType("success");
             cancelEdit();
+            fetchStudents();
           })
           .catch((err) => {
             setMessage(err.response?.data?.message || err.message);
@@ -140,6 +142,7 @@ export default function Students() {
             setMessage(resp.data.message);
             setMessageType("success");
             cancelEdit();
+            fetchStudents();
           })
           .catch((err) => {
             setMessage(err.response?.data?.message || err.message);
@@ -152,20 +155,15 @@ export default function Students() {
   const handleEdit = (id) => {
     setEdit(true);
     setEditId(id);
-
     const student = students.find((s) => s._id === id);
     if (!student) return;
 
-    formik.setFieldValue("first_name", student.first_name);
-    formik.setFieldValue("last_name", student.last_name);
-    formik.setFieldValue("address", student.address);
-    formik.setFieldValue("phone", student.phone);
-    formik.setFieldValue("dob", student.dob);
-    formik.setFieldValue("email", student.email);
-    formik.setFieldValue("standard", student.standard?._id || "");
-    formik.setFieldValue("student_class", student.student_class?._id || "");
-    formik.setFieldValue("age", student.age);
-    formik.setFieldValue("gender", student.gender);
+    Object.entries(student).forEach(([key, value]) => {
+      if (formik.values.hasOwnProperty(key)) {
+        formik.setFieldValue(key, value || "");
+      }
+    });
+
     setGuardians(student.parent?.guardians || []);
     if (student.student_image) {
       setImageUrl(`/images/uploaded/student/${student.student_image}`);
@@ -179,6 +177,7 @@ export default function Students() {
       .then((resp) => {
         setMessage(resp.data.message);
         setMessageType("success");
+        fetchStudents();
       })
       .catch((err) => {
         setMessage(err.response?.data?.message || err.message);
@@ -207,16 +206,21 @@ export default function Students() {
   const fetchStudents = () => {
     axios
       .get(`${baseApi}/student/all`, { params })
-      .then((resp) => setStudents(resp.data.data))
+      .then((resp) => {
+        setStudents(resp.data.data);
+        // console.log(resp.data);
+        if (resp.data.meta) setMeta(resp.data.meta);
+      })
       .catch((err) => console.error(err));
   };
+
   const handleStatusChange = (id, newStatus) => {
     axios
       .patch(`${baseApi}/student/status/${id}`, { status: newStatus })
       .then((resp) => {
         setMessage(resp.data.message);
         setMessageType("success");
-        fetchStudents(); // refresh list
+        fetchStudents();
       })
       .catch((err) => {
         setMessage(err.response?.data?.message || err.message);
@@ -231,12 +235,28 @@ export default function Students() {
 
   React.useEffect(() => {
     fetchStudents();
-  }, [message, params]);
+  }, [params.page, params.limit, params.search, params.student_class]);
 
   const handleClass = (e) =>
-    setParams((prev) => ({ ...prev, student_class: e.target.value || "" }));
+    setParams((prev) => ({
+      ...prev,
+      page: 1,
+      student_class: e.target.value || "",
+    }));
   const handleSearch = (e) =>
-    setParams((prev) => ({ ...prev, search: e.target.value || "" }));
+    setParams((prev) => ({ ...prev, page: 1, search: e.target.value || "" }));
+
+  const handleChangePage = (event, newPage) => {
+    setParams((prev) => ({ ...prev, page: newPage + 1 }));
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setParams((prev) => ({
+      ...prev,
+      page: 1,
+      limit: parseInt(event.target.value, 10),
+    }));
+  };
 
   return (
     <Box sx={{ height: "100%", paddingTop: "60px", paddingBottom: "60px" }}>
@@ -247,7 +267,6 @@ export default function Students() {
           handleClose={handleMessageClose}
         />
       )}
-
       {user?.role?.toLowerCase() === "clerk" && (
         <>
           <Typography
@@ -468,13 +487,13 @@ export default function Students() {
         All Students Details
       </Typography>
 
-      <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 3, gap: 2 }}>
         <TextField
           label="Search"
           value={params.search || ""}
           onChange={handleSearch}
         />
-        <FormControl sx={{ width: 180, ml: 1 }}>
+        <FormControl sx={{ width: 180 }}>
           <InputLabel>Student Class</InputLabel>
           <Select value={params.student_class || ""} onChange={handleClass}>
             <MenuItem value="">Select class</MenuItem>
@@ -492,15 +511,11 @@ export default function Students() {
           <Grid item xs={12} sm={6} md={3} key={student._id}>
             <Card
               sx={{
-                height: "100%",
-                width: "100%",
-                borderRadius: 3, // Rounded corners
-                boxShadow: 3, // Shadow
-                transition: "transform 0.3s, box-shadow 0.3s", // Smooth hover
-                "&:hover": {
-                  transform: "translateY(-5px)", // Lift on hover
-                  boxShadow: 6, // Stronger shadow on hover
-                },
+                width: "260px",
+                borderRadius: 3,
+                boxShadow: 3,
+                "&:hover": { boxShadow: 6 },
+                cursor: "pointer",
               }}
             >
               <CardActionArea>
@@ -512,9 +527,6 @@ export default function Students() {
                 />
                 <CardContent>
                   <Typography>
-                    <b>Student ID:</b> {student.student_id}
-                  </Typography>
-                  <Typography>
                     <b>Name:</b> {student.first_name} {student.last_name}
                   </Typography>
                   <Typography>
@@ -524,7 +536,7 @@ export default function Students() {
                     <b>Phone:</b> {student.phone}
                   </Typography>
                   <Typography>
-                    <b>DOB:</b> {student.dob.split("T")[0]}
+                    <b>DOB:</b> {student.dob?.split("T")[0]}
                   </Typography>
                   <Typography>
                     <b>Class:</b> {student.student_class?.class_text}
@@ -576,6 +588,19 @@ export default function Students() {
           </Grid>
         ))}
       </Grid>
+
+      {/* Pagination */}
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+        <TablePagination
+          component="div"
+          count={meta.total}
+          page={params.page - 1}
+          onPageChange={handleChangePage}
+          rowsPerPage={params.limit}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          rowsPerPageOptions={[4, 8, 16, 32]}
+        />
+      </Box>
     </Box>
   );
 }

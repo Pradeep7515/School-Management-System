@@ -21,7 +21,6 @@ export default function ShowExaminations() {
   const fetchStudentDetails = async () => {
     try {
       const response = await axios.get(`${baseApi}/student/fetch-single`);
-      console.log(response.data.student);
       setSelectedClass(response.data.student.student_class._id);
       setClasses(response.data.student.student_class.class_text);
     } catch (error) {

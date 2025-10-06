@@ -29,8 +29,8 @@ export default function ShowAssignments() {
       const response = await axios.get(`${baseApi}/assignment/fetch-student`, {
         params: { classId: selectedClass?._id || selectedClass },
       });
-      console.log("Assignments Data", response.data.assignments);
       setAssignments(response.data.assignments);
+      // console.log(response.data.assignments);
     } catch (error) {
       console.log("ERROR-> Seveing Fetch Assignments", error);
     }

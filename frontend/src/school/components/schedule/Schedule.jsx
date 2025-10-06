@@ -56,12 +56,33 @@ export default function Schedule() {
   useEffect(() => {
     if (!selectedClass) return;
 
+    // const fetchSchedules = async () => {
+    //   try {
+    //     const resp = await axios.get(
+    //       `${baseApi}/schedule/fetch-with-class/${selectedClass}`
+    //     );
+    //     // Map to react-big-calendar events
+    //     const resData = (resp.data.data || []).map((x) => ({
+    //       id: x._id,
+    //       title: `Subject: ${x.subject?.subject_name || "N/A"}, Teacher: ${
+    //         x.teacher?.name || "N/A"
+    //       }`,
+    //       start: new Date(x.startTime),
+    //       end: new Date(x.endTime),
+    //     }));
+    //     setEvents(resData);
+    //   } catch (err) {
+    //     console.error("Error fetching schedules:", err);
+    //   }
+    // };
+
     const fetchSchedules = async () => {
       try {
         const resp = await axios.get(
           `${baseApi}/schedule/fetch-with-class/${selectedClass}`
         );
-        // Map to react-big-calendar events
+
+        // Map DB events
         const resData = (resp.data.data || []).map((x) => ({
           id: x._id,
           title: `Subject: ${x.subject?.subject_name || "N/A"}, Teacher: ${
@@ -69,8 +90,24 @@ export default function Schedule() {
           }`,
           start: new Date(x.startTime),
           end: new Date(x.endTime),
+          type: "class",
         }));
-        setEvents(resData);
+
+        // 👉 Add static Lunch Break (always from 1pm - 2pm same day)
+        const lunchEvents = [];
+        const startOfWeek = moment(date).startOf("week");
+        for (let i = 0; i < 7; i++) {
+          const day = startOfWeek.clone().add(i, "days");
+          lunchEvents.push({
+            id: `lunch-${i}`,
+            title: "🍴 Lunch Break",
+            start: new Date(day.year(), day.month(), day.date(), 13, 0, 0),
+            end: new Date(day.year(), day.month(), day.date(), 14, 0, 0),
+            type: "lunch",
+          });
+        }
+
+        setEvents([...resData, ...lunchEvents]);
       } catch (err) {
         console.error("Error fetching schedules:", err);
       }
@@ -184,7 +221,6 @@ export default function Schedule() {
           <MenuItem value="agenda">Agenda</MenuItem>
         </Select>
       </Box>
-
       <Calendar
         localizer={localizer}
         events={events}
@@ -203,6 +239,18 @@ export default function Schedule() {
         showMultiDayTimes
         toolbar={false}
         style={{ height: "80vh", width: "100%" }}
+        eventPropGetter={(event) => {
+          if (event.type === "lunch") {
+            return {
+              style: {
+                backgroundColor: "#ffe0b2", // light orange
+                color: "black",
+                fontWeight: "bold",
+              },
+            };
+          }
+          return {};
+        }}
       />
     </>
   );

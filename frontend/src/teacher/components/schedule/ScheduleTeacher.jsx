@@ -59,14 +59,29 @@ export default function ScheduleTeacher() {
             start: new Date(x.startTime),
             end: new Date(x.endTime),
           }));
-        setEvents(resData);
+        // 👉 Add static Lunch Break events for this week
+        const lunchEvents = [];
+        const startOfWeek = moment(date).startOf("week");
+        for (let i = 0; i < 7; i++) {
+          const day = startOfWeek.clone().add(i, "days");
+          lunchEvents.push({
+            id: `lunch-${i}`,
+            title: "🍴 Lunch Break",
+            start: new Date(day.year(), day.month(), day.date(), 13, 0, 0),
+            end: new Date(day.year(), day.month(), day.date(), 14, 0, 0),
+            type: "lunch",
+          });
+        }
+
+        // 👉 Merge schedules + lunch
+        setEvents([...resData, ...lunchEvents]);
       })
       .catch((error) => {
         console.log("Error fetching schedules:", error);
         setMessage("Failed to fetch schedules");
         setMessageType("error");
       });
-  }, [selectedClass]);
+  }, [selectedClass, date]);
 
   return (
     <>
@@ -116,6 +131,18 @@ export default function ScheduleTeacher() {
           defaultDate={new Date()}
           showMultiDayTimes
           style={{ height: "100vh", width: "100%" }}
+          eventPropGetter={(event) => {
+            if (event.type === "lunch") {
+              return {
+                style: {
+                  backgroundColor: "#ffe0b2", // light orange
+                  color: "black",
+                  fontWeight: "bold",
+                },
+              };
+            }
+            return {};
+          }}
         />
       </div>
     </>

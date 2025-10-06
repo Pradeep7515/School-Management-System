@@ -57,6 +57,12 @@ import ShowMeetings from "./teacher/components/Meetings/ShowMeetings.jsx";
 import Event from "./school/components/event/Event.jsx";
 import ParentRegisterForm from "./parent/components/parent register/ParentRegisterForm.jsx";
 import ParentStatus from "./school/components/parent status/ParentStatus.jsx";
+import AssignmentStudent from "./student/components/assignments/AssignmentStudent.jsx";
+import ExamStudentDetail from "./school/components/examinations/ExamStudentDetail.jsx";
+import Result from "./student/components/exam result/Result.jsx";
+import StudentResult from "./teacher/components/examinations/StudentResult.jsx";
+import StudentResultDetail from "./parent/components/student result/StudentResultDetail.jsx";
+import ShowStudentComplaint from "./parent/components/student complaint/ShowStudentComplaint.jsx";
 
 function App() {
   const { dark } = useContext(AuthContext);
@@ -93,6 +99,10 @@ function App() {
             <Route path="standard" element={<Standard />} />
             <Route path="event" element={<Event />} />
             <Route path="parent-status" element={<ParentStatus />} />
+            <Route
+              path="examinations/:classId/:examinationId"
+              element={<ExamStudentDetail />}
+            />
           </Route>
 
           {/* Student */}
@@ -110,6 +120,8 @@ function App() {
             <Route path="notice" element={<NoticeStudent />} />
             <Route path="schedule" element={<ScheduleStudent />} />
             <Route path="fees" element={<Fees />} />
+            <Route path="assignments" element={<AssignmentStudent />} />
+            <Route path="examresult" element={<Result />} />
           </Route>
           {/* Teacher */}
           <Route
@@ -132,6 +144,10 @@ function App() {
               path="assignments/:classId/:assignmentId"
               element={<AssignmentStudentDetails />}
             />
+            <Route
+              path="examinations/:classId/:examinationId"
+              element={<StudentResult />}
+            />
           </Route>
 
           {/* Parent */}
@@ -150,6 +166,8 @@ function App() {
             <Route path="assignments" element={<ShowAssignments />} />
             <Route path="fees" element={<ShowFees />} />
             <Route path="schedule" element={<ShowStudentSchedule />} />
+            <Route path="studentresult" element={<StudentResultDetail />} />
+            <Route path="studentcomplain" element={<ShowStudentComplaint />} />
           </Route>
 
           {/* Client */}

@@ -14,6 +14,8 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import { useState, useEffect } from "react";
+import { Button } from "@mui/material";
+import { Link } from "react-router-dom";
 
 export default function ExaminationsTeacher() {
   const [examinations, setExaminations] = useState([]);
@@ -89,33 +91,55 @@ export default function ExaminationsTeacher() {
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
-              <TableCell align="right">
+              <TableCell>
                 <b>Exam Date</b>
               </TableCell>
-              <TableCell align="right">
+              <TableCell>
                 <b>Subject</b>
               </TableCell>
-              <TableCell align="right">
+              <TableCell>
                 <b>Exam Type</b>
+              </TableCell>
+              <TableCell align="right">
+                <b>Views</b>
               </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {examinations.map((examination) => (
-              <TableRow
-                key={examination._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="right" component="th" scope="row">
-                  {converDate(examination.examDate)}
+            {examinations.length <= 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No Examinations Found
                 </TableCell>
-                <TableCell align="right">
-                  {examination.subject?.subject_name} (
-                  {examination.subject?.subject_codename})
-                </TableCell>
-                <TableCell align="right">{examination.examtype}</TableCell>
               </TableRow>
-            ))}
+            ) : (
+              examinations.map((examination) => (
+                <TableRow
+                  key={examination._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell component="th" scope="row">
+                    {converDate(examination.examDate)}
+                  </TableCell>
+                  <TableCell>
+                    {examination.subject?.subject_name} (
+                    {examination.subject?.subject_codename})
+                  </TableCell>
+                  <TableCell>{examination.examtype}</TableCell>
+                  <TableCell align="right">
+                    <Button
+                      component={Link}
+                      to={`/teacher/examinations/${examination.class?._id}/${examination._id}`}
+                      variant="contained"
+                      color="primary"
+                      size="small"
+                    >
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </TableContainer>

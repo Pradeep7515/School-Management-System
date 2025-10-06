@@ -40,7 +40,6 @@ export default function ShowFees() {
       const response = await axios.get(`${baseApi}/fees/student/fees`);
       const data = response.data.data;
       setFees(data);
-
       // Group by student_id and sum amounts
       const grouped = data.reduce((acc, item) => {
         const studentId = item.student_id;

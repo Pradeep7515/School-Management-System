@@ -35,6 +35,11 @@ export default function Carousel() {
       prevIndex === 0 ? carouseItems.length - 1 : prevIndex - 1
     );
   };
+  const navButtonStyle = {
+    backgroundColor: "#2c2f33",
+    color: "#fff",
+    "&:hover": { backgroundColor: "#3a3f44" },
+  };
 
   return (
     <Box sx={{ position: "relative", width: "100%" }}>
@@ -85,9 +90,15 @@ export default function Carousel() {
           zIndex: 1,
         }}
       >
-        <Button variant="contained" onClick={handleBack}>
-          <ArrowBackIosIcon />
-        </Button>
+        {localStorage.getItem("mode") === "true" ? (
+          <Button variant="contained" onClick={handleBack} sx={navButtonStyle}>
+            <ArrowBackIosIcon />
+          </Button>
+        ) : (
+          <Button variant="contained" onClick={handleBack}>
+            <ArrowBackIosIcon />
+          </Button>
+        )}
       </Box>
       <Box
         sx={{
@@ -98,11 +109,15 @@ export default function Carousel() {
           zIndex: 1,
         }}
       >
-        <Button variant="contained" onClick={handleNext}>
-          <ArrowForwardIosIcon
-            sx={{ color: "white", backgroundColor: "black" }}
-          />
-        </Button>
+        {localStorage.getItem("mode") === "true" ? (
+          <Button variant="contained" onClick={handleNext} sx={navButtonStyle}>
+            <ArrowForwardIosIcon />
+          </Button>
+        ) : (
+          <Button variant="contained" onClick={handleNext}>
+            <ArrowForwardIosIcon />
+          </Button>
+        )}
       </Box>
     </Box>
   );

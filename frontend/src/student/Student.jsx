@@ -26,6 +26,8 @@ import EventIcon from "@mui/icons-material/Event";
 import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
+import AssignmentIcon from "@mui/icons-material/Assignment";
+import ViewTimelineIcon from "@mui/icons-material/ViewTimeline";
 
 const drawerWidth = 240;
 
@@ -138,6 +140,16 @@ export default function Student() {
       link: "/student/fees",
       component: "Fees",
       icon: CurrencyRupeeIcon,
+    },
+    {
+      link: "/student/assignments",
+      component: "Assignments",
+      icon: AssignmentIcon,
+    },
+    {
+      link: "/student/examresult",
+      component: "Exam Result",
+      icon: ViewTimelineIcon,
     },
     {
       link: "/student/notice",

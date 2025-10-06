@@ -6,6 +6,11 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const Student = require("../models/student.model.js");
 const Parent = require("../models/parent.model.js");
+const mongoose = require("mongoose");
+
+function escapeRegExp(string = "") {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 module.exports = {
   registerStudent: async (req, res) => {
@@ -62,7 +67,6 @@ module.exports = {
         const salt = bcrypt.genSaltSync(10);
         const hashPassword = bcrypt.hashSync(fields.password[0], salt);
 
-        // Create new student
         // Create new student
         const newStudent = new Student({
           school: req.user.schoolId,
@@ -153,32 +157,94 @@ module.exports = {
     }
   },
 
+  // getStudentsWithQuery: async (req, res) => {
+  //   try {
+  //     const query = Object.fromEntries(Object.entries(req.query || {}));
+  //     const filterQuery = { school: req.user.schoolId };
+
+  //     if (query.search)
+  //       filterQuery["$or"] = [
+  //         { first_name: { $regex: query.search, $options: "i" } },
+  //         { last_name: { $regex: query.search, $options: "i" } },
+  //       ];
+  //     if (query.student_class)
+  //       filterQuery["student_class"] = query.student_class;
+
+  //     const students = await Student.find(filterQuery)
+  //       .populate("student_class")
+  //       .populate("parent")
+  //       .populate("standard");
+
+  //     res
+  //       .status(200)
+  //       .json({ success: true, message: "Success", data: students });
+  //   } catch (error) {
+  //     console.error(error);
+  //     res
+  //       .status(500)
+  //       .json({ success: false, message: "Internal Server Error" });
+  //   }
+  // },
+
   getStudentsWithQuery: async (req, res) => {
     try {
       const query = Object.fromEntries(Object.entries(req.query || {}));
       const filterQuery = { school: req.user.schoolId };
 
-      if (query.search)
+      // Pagination
+      const page = Math.max(1, parseInt(query.page, 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(query.limit, 10) || 20));
+      const skip = (page - 1) * limit;
+
+      // Search by first/last name
+      if (query.search) {
+        const safe = escapeRegExp(query.search);
+        const regex = new RegExp(safe, "i");
         filterQuery["$or"] = [
-          { first_name: { $regex: query.search, $options: "i" } },
-          { last_name: { $regex: query.search, $options: "i" } },
+          { first_name: { $regex: regex } },
+          { last_name: { $regex: regex } },
         ];
-      if (query.student_class)
+      }
+
+      // Filter by class
+      if (
+        query.student_class &&
+        mongoose.Types.ObjectId.isValid(query.student_class)
+      ) {
         filterQuery["student_class"] = query.student_class;
+      }
 
+      // Count for pagination
+      const total = await Student.countDocuments(filterQuery);
+
+      // Query with population
       const students = await Student.find(filterQuery)
+        .select("-password -sensitiveField") // exclude sensitive fields
         .populate("student_class")
-        .populate("parent")
-        .populate("standard");
+        .populate("parent", "first_name last_name phone")
+        .populate("standard", "name total_fees")
+        .sort({ first_name: 1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
 
-      res
-        .status(200)
-        .json({ success: true, message: "Success", data: students });
+      res.status(200).json({
+        success: true,
+        message: "Success",
+        meta: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit),
+        },
+        data: students,
+      });
     } catch (error) {
-      console.error(error);
-      res
-        .status(500)
-        .json({ success: false, message: "Internal Server Error" });
+      console.error("getStudentsWithQuery error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
     }
   },
 

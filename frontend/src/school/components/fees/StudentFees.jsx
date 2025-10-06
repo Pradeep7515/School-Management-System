@@ -65,6 +65,7 @@ export default function StudentFees() {
     try {
       const response = await axios.get(`${baseApi}/student/all`);
       setStudents(response.data.data);
+      console.log(response.data.data);
     } catch (err) {
       console.error(err);
     }
@@ -96,6 +97,9 @@ export default function StudentFees() {
     setStudentPaid(paid);
 
     const totalFees = Number(student?.standard?.total_fees);
+
+    console.log("totalFees", totalFees);
+    console.log("paid", paid);
     setRemainingBalance(totalFees - paid);
     formik.setFieldValue("student_id", studentId);
     formik.setFieldValue("amount", "");
@@ -118,10 +122,16 @@ export default function StudentFees() {
     validationSchema: getFeesSchema(remainingBalance),
     onSubmit: async (values) => {
       try {
+        if (values.amount <= 0) {
+          setMessage("Amount must be greater than 0");
+          setMessageType("error");
+          return;
+        }
         await axios.post(`${baseApi}/fees/create`, {
           studentId: values.student_id,
           amount: values.amount,
         });
+
         setMessage("Fees created successfully");
         setMessageType("success");
         formik.resetForm();
@@ -289,7 +299,13 @@ export default function StudentFees() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredFees &&
+            {filteredFees.length <= 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} align="center">
+                  No fees found
+                </TableCell>
+              </TableRow>
+            ) : (
               filteredFees
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((fee, index) => (
@@ -302,7 +318,8 @@ export default function StudentFees() {
                     <TableCell>{fee.student_id?.student_id}</TableCell>
                     <TableCell>{fee.amount}</TableCell>
                   </TableRow>
-                ))}
+                ))
+            )}
           </TableBody>
         </Table>
         <TablePagination

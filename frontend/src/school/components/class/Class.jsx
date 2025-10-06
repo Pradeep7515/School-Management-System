@@ -7,8 +7,6 @@ import Typography from "@mui/material/Typography";
 import { classSchema } from "../../../yupSchema/classSchema";
 import axios from "axios";
 import { baseApi } from "../../../environment";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import Paper from "@mui/material/Paper";
 import FormControl from "@mui/material/FormControl";
@@ -30,15 +28,13 @@ export default function Class() {
     setEdit(false);
     setEditId(null);
     Formik.resetForm();
-    Formik.setFieldValue("class_text", "");
-    Formik.setFieldValue("class_num", "");
   };
 
   const handleDelete = (id) => {
     axios
       .delete(`${baseApi}/class/delete/${id}`)
       .then((resp) => {
-        console.log(resp);
+        // console.log(resp);
         setMessage(resp.data.message);
         setMessageType("success");
       })
@@ -49,7 +45,7 @@ export default function Class() {
       });
   };
   const handleEdit = (id, class_text, class_num) => {
-    console.log(id);
+    // console.log(id);
     setEdit(true);
     setEditId(id);
     Formik.setFieldValue("class_text", class_text);
@@ -62,14 +58,14 @@ export default function Class() {
     },
     validationSchema: classSchema,
     onSubmit: (values) => {
-      console.log(values);
+      // console.log(values);
       if (edit) {
         axios
           .patch(`${baseApi}/class/update/${editId}`, { ...values })
           .then((resp) => {
             setMessage(resp.data.message);
             setMessageType("success");
-            // cancelEdit();
+            cancelEdit();
           })
           .catch((e) => {
             console.log("Error in updated class", e.response?.data?.message);
@@ -82,9 +78,10 @@ export default function Class() {
         axios
           .post(`${baseApi}/class/create`, { ...values })
           .then((resp) => {
-            console.log("Class added successfully", resp);
+            // console.log("Class added successfully", resp);
             setMessage(resp.data.message);
             setMessageType("success");
+            cancelEdit();
           })
           .catch((e) => {
             console.log("Error in added class", e.response?.data?.message);
@@ -97,13 +94,18 @@ export default function Class() {
     },
   });
 
+  const groupedClasses = classes.reduce((acc, cls) => {
+    if (!acc[cls.class_text]) acc[cls.class_text] = [];
+    acc[cls.class_text].push(cls);
+    return acc;
+  }, {});
   const [standards, setStandards] = useState([]);
 
   const fetchStandard = () => {
     axios
       .get(`${baseApi}/standard/all`)
       .then((resp) => {
-        console.log(resp);
+        // console.log(resp);
         setStandards(resp.data.data);
       })
       .catch((e) => {
@@ -222,35 +224,73 @@ export default function Class() {
           )}
         </Box>
       </Paper>
-      <Box
-        component={"div"}
-        sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
-      >
-        {classes &&
-          classes.map((x) => {
-            return (
-              <Paper key={x._id} sx={{ m: 2, p: 2 }}>
-                <Box component={"div"}>
-                  <Typography variant="h4">
-                    Class: {x.class_text} [{x.class_num}]
+      <Box sx={{ mt: 4 }}>
+        {Object.keys(groupedClasses).map((classText) => (
+          <Paper
+            key={classText}
+            sx={{
+              m: 2,
+              p: 2,
+              borderRadius: 3,
+              boxShadow: 3,
+              transition: "transform 0.3s, box-shadow 0.3s",
+              "&:hover": {
+                transform: "translateY(-3px)",
+                boxShadow: 6,
+              },
+            }}
+          >
+            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+              {classText.charAt(0).toUpperCase() + classText.slice(1)}
+            </Typography>
+            <Box
+              sx={{ ml: 2, display: "flex", flexDirection: "column", gap: 1 }}
+            >
+              {groupedClasses[classText].map((cls) => (
+                <Box
+                  key={cls._id}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1,
+                    p: 1,
+                    borderRadius: 2,
+                    "&:hover": {
+                      backgroundColor: "#f0f8ff12", //#e4e8ec
+                    },
+                  }}
+                >
+                  <Typography sx={{ fontSize: "1rem", fontWeight: 500 }}>
+                    -{" "}
+                    {cls.class_text.charAt(0).toUpperCase() +
+                      cls.class_text.slice(1)}{" "}
+                    [{cls.class_num}]
                   </Typography>
+                  <Box sx={{ display: "flex", gap: 1 }}>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={() =>
+                        handleEdit(cls._id, cls.class_text, cls.class_num)
+                      }
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      size="small"
+                      onClick={() => handleDelete(cls._id)}
+                    >
+                      Delete
+                    </Button>
+                  </Box>
                 </Box>
-                <Box>
-                  <Button
-                    onClick={() => handleEdit(x._id, x.class_text, x.class_num)}
-                  >
-                    <EditIcon />
-                  </Button>
-                  <Button
-                    onClick={() => handleDelete(x._id)}
-                    sx={{ color: "red" }}
-                  >
-                    <DeleteIcon />
-                  </Button>
-                </Box>
-              </Paper>
-            );
-          })}
+              ))}
+            </Box>
+          </Paper>
+        ))}
       </Box>
     </>
   );

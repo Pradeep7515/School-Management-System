@@ -27,6 +27,8 @@ import HomeIcon from "@mui/icons-material/Home";
 import LogoutIcon from "@mui/icons-material/Logout";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import AssignmentIcon from "@mui/icons-material/Assignment";
+import ViewTimelineIcon from "@mui/icons-material/ViewTimeline";
+import NewReleasesIcon from "@mui/icons-material/NewReleases";
 
 const drawerWidth = 240;
 
@@ -141,9 +143,19 @@ export default function Parent() {
       icon: ExplicitIcon,
     },
     {
+      link: "/parent/studentresult",
+      component: "Student Result",
+      icon: ViewTimelineIcon,
+    },
+    {
       link: "/parent/fees",
       component: "Fees",
       icon: CurrencyRupeeIcon,
+    },
+    {
+      link: "/parent/studentcomplain",
+      component: "Student Complaint",
+      icon: NewReleasesIcon,
     },
     {
       link: "/parent/notice",

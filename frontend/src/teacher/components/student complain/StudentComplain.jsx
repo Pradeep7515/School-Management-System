@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useFormik } from "formik";
 import * as yup from "yup";
@@ -28,28 +28,63 @@ export default function StudentComplain() {
   const [complaints, setComplaints] = useState([]);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("success");
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
+  const fileInputRef = useRef(null);
 
+  // Download helper for protected files
+  const downloadFile = async (filename) => {
+    try {
+      const token = localStorage.getItem("token");
+      const resp = await axios.get(
+        `${baseApi}/studentcomplain/download/${filename}`,
+        {
+          responseType: "blob",
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([resp.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download failed", err);
+      setMessage("Download failed: Unauthorized or server error");
+      setMessageType("error");
+    }
+  };
+
+  // 🧠 Fetch all students
   const fetchStudents = async () => {
     try {
       const response = await axios.get(`${baseApi}/student/all`);
       setStudents(response.data.data);
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching students:", err);
+      setMessage("Failed to fetch students");
+      setMessageType("error");
     }
   };
 
+  // 🧠 Fetch complaints list
   const fetchComplaints = async () => {
     try {
       const resp = await axios.get(`${baseApi}/studentcomplain/all`);
       setComplaints(resp.data.data);
+      console.log(resp.data.data);
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching complaints:", err);
       setMessage("Failed to fetch complaints");
       setMessageType("error");
     }
   };
 
+  // 🧾 Formik setup
   const formik = useFormik({
     initialValues: { student: "", title: "", message: "" },
     validationSchema: complainSchema,
@@ -58,7 +93,12 @@ export default function StudentComplain() {
       formData.append("student", values.student);
       formData.append("title", values.title);
       formData.append("message", values.message);
-      if (file) formData.append("file", file);
+
+      if (files && files.length > 0) {
+        for (let i = 0; i < files.length; i++) {
+          formData.append("file", files[i]);
+        }
+      }
 
       try {
         const resp = await axios.post(
@@ -66,13 +106,14 @@ export default function StudentComplain() {
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
+
         setMessage(resp.data.message);
         setMessageType("success");
         resetForm();
-        setFile(null);
+        setFiles([]);
         fetchComplaints();
       } catch (err) {
-        console.error(err);
+        console.error("Error submitting complaint:", err);
         setMessage(err.response?.data?.message || "Error submitting complaint");
         setMessageType("error");
       }
@@ -80,12 +121,13 @@ export default function StudentComplain() {
   });
 
   useEffect(() => {
-    fetchComplaints();
     fetchStudents();
+    fetchComplaints();
   }, []);
 
   return (
     <>
+      {/* Snackbar for messages */}
       {message && (
         <MessageSnackbar
           message={message}
@@ -98,6 +140,7 @@ export default function StudentComplain() {
         Submit Complaint
       </Typography>
 
+      {/* Complaint Form */}
       <Box
         component="form"
         onSubmit={formik.handleSubmit}
@@ -109,6 +152,7 @@ export default function StudentComplain() {
           margin: "auto",
         }}
       >
+        {/* Student Dropdown */}
         <FormControl fullWidth sx={{ mb: 2 }}>
           <InputLabel>Student</InputLabel>
           <Select
@@ -128,6 +172,7 @@ export default function StudentComplain() {
           )}
         </FormControl>
 
+        {/* Title */}
         <TextField
           label="Title"
           name="title"
@@ -137,6 +182,8 @@ export default function StudentComplain() {
           error={formik.touched.title && Boolean(formik.errors.title)}
           helperText={formik.touched.title && formik.errors.title}
         />
+
+        {/* Message */}
         <TextField
           label="Message"
           name="message"
@@ -148,18 +195,49 @@ export default function StudentComplain() {
           error={formik.touched.message && Boolean(formik.errors.message)}
           helperText={formik.touched.message && formik.errors.message}
         />
+
+        {/* File Input */}
         <input
           type="file"
-          onChange={(e) => setFile(e.currentTarget.files[0])}
+          ref={fileInputRef}
+          hidden
+          multiple
+          onChange={(e) => setFiles(e.target.files)}
         />
+
+        <TextField
+          label="Select file(s)"
+          variant="outlined"
+          value={
+            files && files.length > 0
+              ? Array.from(files)
+                  .map((f) => f.name)
+                  .join(", ")
+              : ""
+          }
+          onClick={() => fileInputRef.current.click()}
+          InputProps={{
+            readOnly: true,
+          }}
+          focused={files && files.length > 0}
+        />
+
         <Button type="submit" variant="contained">
           Submit
         </Button>
       </Box>
 
+      {/* Complaints List */}
       <Typography variant="h5" sx={{ mt: 4, mb: 2, textAlign: "center" }}>
         Your Complaints
       </Typography>
+
+      {complaints.length === 0 && (
+        <Typography sx={{ textAlign: "center", mt: 2 }}>
+          No complaints found.
+        </Typography>
+      )}
+
       {complaints.map((c) => (
         <Paper key={c._id} sx={{ p: 2, m: 1 }}>
           <Typography>
@@ -168,17 +246,26 @@ export default function StudentComplain() {
           <Typography>
             <b>Message:</b> {c.message}
           </Typography>
-          {c.complain_image && (
-            <Typography>
-              <b>Attachment:</b>{" "}
-              <Link
-                href={`images/uploaded/studentcomplain/${c.complain_image}`}
-                target="_blank"
-              >
-                {c.complain_image}
-              </Link>
-            </Typography>
-          )}
+          <Typography>
+            <b>Date:</b> {new Date(c.createdAt).toLocaleString()}
+          </Typography>
+
+          {/* Display multiple attachments */}
+          <Typography>
+            <b>Attachments:</b>
+          </Typography>
+          {c.complain_images.map((img, i) => (
+            <Link
+              key={i}
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                downloadFile(img);
+              }}
+            >
+              {img}
+            </Link>
+          ))}
         </Paper>
       ))}
     </>

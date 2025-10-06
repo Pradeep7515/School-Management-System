@@ -25,8 +25,6 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 
 export default function Teachers() {
-  const [edit, setEdit] = React.useState(false);
-  const [editId, setEditId] = React.useState(null);
   const [file, setFile] = React.useState(null);
   const [imageUrl, setImageUrl] = React.useState(null);
   const [teachers, setTeachers] = React.useState([]);
@@ -48,13 +46,9 @@ export default function Teachers() {
     setImageUrl(null);
   };
 
-  const handleSearch = (e) => {
-    setParams((prev) => ({ ...prev, search: e.target.value || "" }));
-  };
-
   const fetchTeachers = () => {
     axios
-      .get(`${baseApi}/teacher/all`, { params: {} })
+      .get(`${baseApi}/teacher/all`, { params })
       .then((resp) => {
         setTeachers(resp.data.data);
         setProxyOptions(resp.data.data);
@@ -65,28 +59,6 @@ export default function Teachers() {
   React.useEffect(() => {
     fetchTeachers();
   }, [message, params]);
-
-  const handleEdit = (id) => {
-    setEdit(true);
-    setEditId(id);
-    const teacher = teachers.find((t) => t._id === id);
-    if (!teacher) return;
-
-    Formik.setFieldValue("name", teacher.name);
-    Formik.setFieldValue("email", teacher.email);
-    Formik.setFieldValue("age", teacher.age);
-    Formik.setFieldValue("gender", teacher.gender);
-    Formik.setFieldValue("qualification", teacher.qualification);
-    Formik.setFieldValue("proxy_teacher", teacher.proxy_teacher || "");
-    setImageUrl("/images/uploaded/teacher/" + teacher.teacher_image);
-  };
-
-  const cancelEdit = () => {
-    setEdit(false);
-    setEditId(null);
-    Formik.resetForm();
-    handleClearFile();
-  };
 
   const initialValues = {
     name: "",
@@ -101,7 +73,7 @@ export default function Teachers() {
 
   const Formik = useFormik({
     initialValues,
-    validationSchema: edit ? teacherEditSchema : teacherSchema,
+    validationSchema: teacherSchema,
     onSubmit: (values) => {
       const fd = new FormData();
       fd.append("name", values.name);
@@ -114,9 +86,7 @@ export default function Teachers() {
       if (file) fd.append("image", file, file.name);
       if (values.password) fd.append("password", values.password);
 
-      const request = edit
-        ? axios.patch(`${baseApi}/teacher/update/${editId}`, fd)
-        : axios.post(`${baseApi}/teacher/register`, fd);
+      const request = axios.post(`${baseApi}/teacher/register`, fd);
 
       request
         .then((resp) => {
@@ -134,21 +104,6 @@ export default function Teachers() {
   });
 
   const handleMessageClose = () => setMessage("");
-
-  const handleDelete = (id) => {
-    if (confirm("Are you sure you want to delete this teacher?")) {
-      axios
-        .delete(`${baseApi}/teacher/delete/${id}`)
-        .then((resp) => {
-          setMessage(resp.data.message);
-          setMessageType("success");
-        })
-        .catch((err) => {
-          setMessage(err.response?.data?.message || err.message);
-          setMessageType("error");
-        });
-    }
-  };
 
   const handleActive = async (teacherId, currentStatus) => {
     try {
@@ -170,6 +125,10 @@ export default function Teachers() {
       setMessage("Failed to update status");
       setMessageType("error");
     }
+  };
+
+  const handleSearch = (e) => {
+    setParams((prev) => ({ ...prev, search: e.target.value || "" }));
   };
 
   return (
@@ -205,7 +164,7 @@ export default function Teachers() {
             variant="h4"
             sx={{ textAlign: "center", fontWeight: 400 }}
           >
-            {edit ? "Edit Teacher" : "Add New Teacher"}
+            Add New Teacher
           </Typography>
 
           <TextField type="file" inputRef={fileInputRef} onChange={addImage} />
@@ -251,7 +210,7 @@ export default function Teachers() {
             <p style={{ color: "red" }}>{Formik.errors.age}</p>
           )}
 
-          <FormControl fullWidth>
+          <FormControl>
             <InputLabel id="gender-select-label">Gender</InputLabel>
             <Select
               labelId="gender-select-label"
@@ -280,7 +239,7 @@ export default function Teachers() {
             <p style={{ color: "red" }}>{Formik.errors.qualification}</p>
           )}
 
-          <FormControl fullWidth>
+          <FormControl>
             <InputLabel id="proxy-select-label">Proxy Teacher</InputLabel>
             <Select
               labelId="proxy-select-label"
@@ -291,7 +250,6 @@ export default function Teachers() {
             >
               <MenuItem value="">None</MenuItem>
               {proxyOptions
-                .filter((t) => t._id !== editId)
                 .filter((t) => t.status === "inactive")
                 .map((teacher) => (
                   <MenuItem key={teacher._id} value={teacher._id}>
@@ -329,16 +287,6 @@ export default function Teachers() {
           <Button type="submit" variant="contained">
             Submit
           </Button>
-          {edit && (
-            <Button
-              onClick={cancelEdit}
-              sx={{ width: "120px" }}
-              variant="outlined"
-              type="button"
-            >
-              Cancel
-            </Button>
-          )}
         </Box>
       </Paper>
       <Box

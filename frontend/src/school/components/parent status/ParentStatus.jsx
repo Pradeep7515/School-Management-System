@@ -14,8 +14,8 @@ import axios from "axios";
 
 export default function ParentStatus() {
   const [parents, setParents] = useState([]);
-  const [loading, setLoading] = useState(false); // overall fetch loading
-  const [updating, setUpdating] = useState({}); // per-guardian loading
+  const [loading, setLoading] = useState(false);
+  const [updating, setUpdating] = useState({});
 
   const fetchParents = async () => {
     setLoading(true);
@@ -68,7 +68,7 @@ export default function ParentStatus() {
         <Grid container spacing={3}>
           {parents.map((parent) => (
             <Grid item xs={12} md={6} key={parent._id}>
-              <Card>
+              <Card sx={{ width: "40vw" }}>
                 <CardHeader
                   title={`Parent ID: ${parent._id}`}
                   subheader={`School: ${parent.school || "N/A"}`}

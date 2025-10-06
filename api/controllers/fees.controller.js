@@ -10,6 +10,7 @@ module.exports = {
     try {
       const schoolId = req.user.schoolId;
       const { amount, studentId } = req.body;
+
       const assignment = new Fees({
         school: schoolId,
         student_id: studentId,
@@ -54,7 +55,12 @@ module.exports = {
   getStudentfeesOwnData: async (req, res) => {
     try {
       const schoolId = req.user.schoolId;
-      const studentId = req.user.id;
+      let studentId;
+      if (req.user.role === "PARENT") {
+        studentId = req.user.studentId;
+      } else {
+        studentId = req.user.id;
+      }
       const assignments = await Fees.find({
         student_id: studentId,
         school: schoolId,

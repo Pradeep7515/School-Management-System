@@ -13,6 +13,8 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { styled } from "@mui/material/styles";
 import { PieChart } from "@mui/x-charts/PieChart";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Button } from "@mui/material";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: "#fff",
@@ -62,6 +64,9 @@ export default function AttendanceDetails() {
   }, []);
   return (
     <>
+      <Button variant="outlined" onClick={() => navigate(-1)}>
+        <ArrowBackIcon /> Back
+      </Button>
       <h1>Attendance Details</h1>
       <Grid container spacing={2}>
         <Grid size={6}>
@@ -99,7 +104,7 @@ export default function AttendanceDetails() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {attendanceData &&
+                  {attendanceData.length > 0 ? (
                     attendanceData.map((attendance) => (
                       <TableRow
                         key={attendance._id}
@@ -114,7 +119,14 @@ export default function AttendanceDetails() {
                           {attendance.status}
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={2} align="center">
+                        No attendance records found
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>
