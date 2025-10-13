@@ -4,6 +4,15 @@ import Typography from "@mui/material/Typography";
 import axios from "axios";
 import Paper from "@mui/material/Paper";
 import { baseApi } from "../../../environment";
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 export default function NoticeTeacher() {
   const [notices, setNotices] = useState([]);
 
@@ -28,31 +37,41 @@ export default function NoticeTeacher() {
   return (
     <>
       <h1>Notice</h1>
-
-      <Box
-        component={"div"}
-        sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
-      >
-        {notices &&
-          notices.map((x) => {
-            return (
-              <Paper key={x._id} sx={{ m: 2, p: 2 }}>
-                <Box component={"div"}>
-                  <Typography variant="h6">
-                    <b>Title:</b> {x.title}
-                  </Typography>
-                  <Typography variant="h6">
-                    <b>Message:</b>
-                    {x.message}
-                  </Typography>
-                  <Typography variant="h6">
-                    <b>Audience:</b> {x.audience}
-                  </Typography>
-                </Box>
-              </Paper>
-            );
-          })}
-      </Box>
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Title</TableCell>
+              <TableCell align="right">Message</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {notices.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={3} align="center">
+                  No notices found
+                </TableCell>
+              </TableRow>
+            ) : (
+              notices.map((x) => (
+                <TableRow
+                  key={x._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left" component="th" scope="row">
+                    {notices.indexOf(x) + 1}
+                  </TableCell>
+                  <TableCell align="center" component="th" scope="row">
+                    {x.title}
+                  </TableCell>
+                  <TableCell align="right">{x.message}</TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }

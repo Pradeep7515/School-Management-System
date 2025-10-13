@@ -11,14 +11,32 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Paper,
 } from "@mui/material";
 import axios from "axios";
 import { baseApi } from "../../../environment.js";
 import { meetingSchema } from "../../../yupSchema/meetingSchema.js";
 import { useFormik } from "formik";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import dayjs from "dayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
+import { AuthContext } from "../../../context/AuthContext";
+import { useContext } from "react";
 
 export default function Meeting() {
+  const { user } = useContext(AuthContext);
+
   const [meetings, setMeetings] = React.useState([]);
   const [edit, setEdit] = React.useState(false);
   const [editId, setEditId] = React.useState(null);
@@ -47,6 +65,12 @@ export default function Meeting() {
       // Combine date + time for backend
       const payload = {
         ...values,
+        // ensure `date` is a plain string in YYYY-MM-DD format, not a Dayjs object
+        date: values.date
+          ? typeof values.date === "string"
+            ? values.date
+            : dayjs(values.date).format("YYYY-MM-DD")
+          : "",
       };
 
       const apiCall = edit
@@ -193,16 +217,26 @@ export default function Meeting() {
           </Select>
         </FormControl>
 
-        <TextField
-          label="Date"
-          name="date"
-          type="date"
-          value={formik.values.date || ""}
-          onChange={formik.handleChange}
-          sx={{ mb: 1 }}
-          InputLabelProps={{ shrink: true }}
-          fullWidth
-        />
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DemoContainer
+            components={["DatePicker"]}
+            sx={{ mb: 2, width: "100%" }}
+          >
+            <DatePicker
+              label="Select Date"
+              onBlur={formik.handleBlur}
+              name="date"
+              value={formik.values.date ? dayjs(formik.values.date) : null}
+              onChange={(newValue) =>
+                formik.setFieldValue(
+                  "date",
+                  newValue ? newValue.format("YYYY-MM-DD") : ""
+                )
+              }
+              sx={{ width: "100%" }}
+            />
+          </DemoContainer>
+        </LocalizationProvider>
 
         <TextField
           label="Start Time"
@@ -285,71 +319,106 @@ export default function Meeting() {
       </Box>
 
       {/* Meetings List */}
-      <Grid container spacing={2}>
-        {meetings.map((meeting) => (
-          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={meeting._id}>
-            <Card>
-              <CardContent>
-                <Typography>
-                  <b>Title:</b> {meeting.title}
-                </Typography>
-                <Typography>
-                  <b>Type:</b> {meeting.meeting_type}
-                </Typography>
-                <Typography>
-                  <b>Date:</b> {new Date(meeting.date).toLocaleDateString()}
-                </Typography>
-                <Typography>
-                  <b>Start:</b>{" "}
-                  {new Date(meeting.start_time).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </Typography>
-                <Typography>
-                  <b>End:</b>{" "}
-                  {new Date(meeting.end_time).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </Typography>
-                <Typography>
-                  <b>
-                    {meeting.meeting_mode === "Offline"
-                      ? "Room Number:"
-                      : "Zoom Link:"}
-                  </b>{" "}
-                  {meeting.location}
-                </Typography>
 
-                <FormControl sx={{ mt: 1, minWidth: 120 }}>
-                  <Select
-                    value={meeting.status}
-                    onChange={(e) =>
-                      handleStatusChange(meeting._id, e.target.value)
-                    }
-                  >
-                    <MenuItem value="Scheduled">Scheduled</MenuItem>
-                    <MenuItem value="Completed">Completed</MenuItem>
-                    <MenuItem value="Cancelled">Cancelled</MenuItem>
-                  </Select>
-                </FormControl>
-              </CardContent>
-              <Box
-                sx={{ display: "flex", justifyContent: "space-between", p: 1 }}
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Title</TableCell>
+              <TableCell align="center">Type</TableCell>
+              <TableCell align="center">Date</TableCell>
+              <TableCell align="center">Start Time</TableCell>
+              <TableCell align="center">End Time</TableCell>
+              <TableCell align="center">Location</TableCell>
+              <TableCell align="center">Status</TableCell>
+              <TableCell align="right">Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {meetings.map((x) => (
+              <TableRow
+                key={x._id}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
               >
-                <Button onClick={() => handleEdit(meeting._id)}>Edit</Button>
-                <Button
-                  onClick={() => handleDelete(meeting._id)}
-                  sx={{ color: "red" }}
-                >
-                  Delete
-                </Button>
-              </Box>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+                <TableCell align="left" component="th" scope="row">
+                  {meetings.indexOf(x) + 1}
+                </TableCell>
+                <TableCell align="center" component="th" scope="row">
+                  {x.title}
+                </TableCell>
+                <TableCell align="center">{x.meeting_type}</TableCell>
+                <TableCell align="center">
+                  {new Date(x.date).toLocaleDateString()}
+                </TableCell>
+                <TableCell align="center">
+                  {" "}
+                  {new Date(x.start_time).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </TableCell>
+                <TableCell align="center">
+                  {new Date(x.end_time).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </TableCell>
+                <TableCell align="center">
+                  {x.meeting_mode === "Offline" ? "Room Number:" : "Zoom Link:"}
+                  {x.location}
+                </TableCell>
+                <TableCell align="center">
+                  <FormControl
+                    sx={{
+                      mt: 1,
+                      minWidth: 140,
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "10px",
+                        fontWeight: 500,
+                        backgroundColor: "#6a6a6acf",
+                        color: "white",
+                        "& fieldset": {
+                          borderColor: "transparent",
+                        },
+                        "&:hover fieldset": {
+                          borderColor: "transparent",
+                        },
+                      },
+                    }}
+                    className="transition-all duration-300"
+                  >
+                    <Select
+                      value={x.status}
+                      onChange={(e) =>
+                        handleStatusChange(x._id, e.target.value)
+                      }
+                      displayEmpty
+                      className="rounded-xl font-medium"
+                    >
+                      <MenuItem value="Scheduled"> Scheduled</MenuItem>
+                      <MenuItem value="Completed"> Completed</MenuItem>
+                      <MenuItem value="Cancelled"> Cancelled</MenuItem>
+                    </Select>
+                  </FormControl>
+                </TableCell>
+
+                <TableCell align="right">
+                  <Box>
+                    <Button onClick={() => handleEdit(x._id)}>Edit</Button>
+                    <Button
+                      onClick={() => handleDelete(x._id)}
+                      sx={{ color: "red" }}
+                    >
+                      Delete
+                    </Button>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Box>
   );
 }

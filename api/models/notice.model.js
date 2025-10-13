@@ -18,6 +18,11 @@ const noticeSchema = new mongoose.Schema({
     enum: ["student", "teacher", "parent"],
     required: true,
   },
+  standard: {
+    type: mongoose.Schema.ObjectId,
+    ref: "Standard",
+    default: null,
+  },
   createAt: {
     type: Date,
     default: new Date(),

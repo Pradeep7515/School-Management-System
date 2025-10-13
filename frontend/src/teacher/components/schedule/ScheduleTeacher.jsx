@@ -104,7 +104,7 @@ export default function ScheduleTeacher() {
         >
           {classes.map((x) => (
             <MenuItem key={x._id} value={x._id}>
-              {x.class_text}
+              {x.class_standard?.standard} ({x.class_section})
             </MenuItem>
           ))}
         </Select>

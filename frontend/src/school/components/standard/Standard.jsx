@@ -12,6 +12,12 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import Paper from "@mui/material/Paper";
 import Grid from "@mui/material/Grid";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 
 export default function Standard() {
   const [standards, setStandards] = useState([]);
@@ -147,10 +153,22 @@ export default function Standard() {
           <TextField
             name="standard"
             label="Standard"
+            type="number"
             onChange={Formik.handleChange}
             value={Formik.values.standard}
             onBlur={Formik.handleBlur}
+            sx={{
+              "& input[type=number]::-webkit-outer-spin-button": {
+                WebkitAppearance: "none",
+                margin: 0,
+              },
+              "& input[type=number]::-webkit-inner-spin-button": {
+                WebkitAppearance: "none",
+                margin: 0,
+              },
+            }}
           />
+
           {Formik.errors.standard && Formik.touched.standard ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
               {Formik.errors.standard}
@@ -160,9 +178,20 @@ export default function Standard() {
           <TextField
             name="total_fees"
             label="Total Fees"
+            type="number"
             onChange={Formik.handleChange}
             value={Formik.values.total_fees}
             onBlur={Formik.handleBlur}
+            sx={{
+              "& input[type=number]::-webkit-outer-spin-button": {
+                WebkitAppearance: "none",
+                margin: 0,
+              },
+              "& input[type=number]::-webkit-inner-spin-button": {
+                WebkitAppearance: "none",
+                margin: 0,
+              },
+            }}
           />
           {Formik.errors.total_fees && Formik.touched.total_fees ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
@@ -185,66 +214,50 @@ export default function Standard() {
           )}
         </Box>
       </Paper>
-      <Box sx={{ flexGrow: 1, p: 2, backgroundColor: "", fullWidth: true }}>
-        <Grid container spacing={2}>
-          {standards &&
-            standards.map((x) => (
-              <Grid item xs={12} sm={6} md={4} key={x._id}>
-                <Paper
-                  sx={{
-                    p: 3,
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    borderRadius: 3,
-                    boxShadow: 3,
-                    transition: "transform 0.3s, box-shadow 0.3s",
-                    "&:hover": {
-                      transform: "translateY(-5px)",
-                      boxShadow: 6,
-                    },
-                  }}
-                >
-                  <Box>
-                    <Typography
-                      variant="h5"
-                      gutterBottom
-                      sx={{ fontWeight: 600 }}
-                    >
-                      Standard:{" "}
-                      {x.standard.charAt(0).toUpperCase() + x.standard.slice(1)}
-                    </Typography>
-                    <Typography variant="body1">
-                      Fees: {x.total_fees}
-                    </Typography>
-                  </Box>
 
-                  <Box sx={{ mt: 3, display: "flex", gap: 1 }}>
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Standard</TableCell>
+              <TableCell align="right">Standard Fees</TableCell>
+              <TableCell align="right">Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {standards.map((x) => (
+              <TableRow
+                key={x._id}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell align="left" component="th" scope="row">
+                  {standards.indexOf(x) + 1}
+                </TableCell>
+                <TableCell align="center">{x.standard}</TableCell>
+                <TableCell align="right">{x.total_fees}</TableCell>
+                <TableCell align="right">
+                  <Box>
                     <Button
-                      variant="outlined"
-                      color="primary"
                       onClick={() =>
                         handleEdit(x._id, x.standard, x.total_fees)
                       }
-                      sx={{ flex: 1 }}
                     >
                       <EditIcon />
                     </Button>
                     <Button
-                      variant="outlined"
-                      color="error"
                       onClick={() => handleDelete(x._id)}
-                      sx={{ flex: 1 }}
+                      sx={{ color: "red" }}
                     >
                       <DeleteIcon />
                     </Button>
                   </Box>
-                </Paper>
-              </Grid>
+                </TableCell>
+              </TableRow>
             ))}
-        </Grid>
-      </Box>
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }

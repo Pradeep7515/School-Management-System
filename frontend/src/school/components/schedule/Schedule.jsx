@@ -11,6 +11,7 @@ import {
   Select,
   MenuItem,
   Typography,
+  Tooltip,
 } from "@mui/material";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import ScheduleEvent from "./ScheduleEvent";
@@ -56,42 +57,33 @@ export default function Schedule() {
   useEffect(() => {
     if (!selectedClass) return;
 
-    // const fetchSchedules = async () => {
-    //   try {
-    //     const resp = await axios.get(
-    //       `${baseApi}/schedule/fetch-with-class/${selectedClass}`
-    //     );
-    //     // Map to react-big-calendar events
-    //     const resData = (resp.data.data || []).map((x) => ({
-    //       id: x._id,
-    //       title: `Subject: ${x.subject?.subject_name || "N/A"}, Teacher: ${
-    //         x.teacher?.name || "N/A"
-    //       }`,
-    //       start: new Date(x.startTime),
-    //       end: new Date(x.endTime),
-    //     }));
-    //     setEvents(resData);
-    //   } catch (err) {
-    //     console.error("Error fetching schedules:", err);
-    //   }
-    // };
-
     const fetchSchedules = async () => {
       try {
         const resp = await axios.get(
           `${baseApi}/schedule/fetch-with-class/${selectedClass}`
         );
 
-        // Map DB events
-        const resData = (resp.data.data || []).map((x) => ({
-          id: x._id,
-          title: `Subject: ${x.subject?.subject_name || "N/A"}, Teacher: ${
-            x.teacher?.name || "N/A"
-          }`,
-          start: new Date(x.startTime),
-          end: new Date(x.endTime),
-          type: "class",
-        }));
+        console.log("resp sample:", (resp.data.data || [])[0]);
+
+        // Map DB events (use effectiveTeacher from server if provided)
+        const resData = (resp.data.data || []).map((x) => {
+          const original = x.teacher;
+          const effective = x.effectiveTeacher || original;
+          const isProxy =
+            effective?._id && original?._id && effective._id !== original._id;
+
+          const teacherLabel = effective?.name || effective?.email || "N/A";
+
+          return {
+            id: x._id,
+            title: `Subject: ${
+              x.subject?.subject_name || "N/A"
+            }, Teacher: ${teacherLabel}`,
+            start: new Date(x.startTime),
+            end: new Date(x.endTime),
+            type: "class",
+          };
+        });
 
         // 👉 Add static Lunch Break (always from 1pm - 2pm same day)
         const lunchEvents = [];
@@ -144,6 +136,28 @@ export default function Schedule() {
     }
   };
 
+  // Custom event component with tooltip
+  const EventWithTooltip = ({ event }) => {
+    const start = moment(event.start).format("hh:mm A");
+    const end = moment(event.end).format("hh:mm A");
+    const tooltip = (
+      <Box>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+          {event.type === "lunch" ? "Lunch Break" : "Class Period"}
+        </Typography>
+        <Typography variant="body2">{event.title}</Typography>
+        <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
+          {start} - {end}
+        </Typography>
+      </Box>
+    );
+    return (
+      <Tooltip arrow title={tooltip} placement="top">
+        <span>{event.title}</span>
+      </Tooltip>
+    );
+  };
+
   return (
     <>
       {message && (
@@ -167,7 +181,7 @@ export default function Schedule() {
         >
           {classes.map((cls) => (
             <MenuItem key={cls._id} value={cls._id}>
-              {cls.class_text} ({cls.class_num})
+              {cls.class_standard?.standard} ({cls.class_section})
             </MenuItem>
           ))}
         </Select>
@@ -239,17 +253,21 @@ export default function Schedule() {
         showMultiDayTimes
         toolbar={false}
         style={{ height: "80vh", width: "100%" }}
+        tooltipAccessor={() => ""}
         eventPropGetter={(event) => {
           if (event.type === "lunch") {
             return {
               style: {
-                backgroundColor: "#ffe0b2", // light orange
+                backgroundColor: "#ffe0b2",
                 color: "black",
                 fontWeight: "bold",
               },
             };
           }
           return {};
+        }}
+        components={{
+          event: EventWithTooltip,
         }}
       />
     </>

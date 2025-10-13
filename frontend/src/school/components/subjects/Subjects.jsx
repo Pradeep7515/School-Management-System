@@ -114,13 +114,6 @@ export default function Subjects() {
         />
       )}
 
-      <Typography
-        variant="h4"
-        sx={{ textAlign: "center", fontWeight: 700, mb: "20px" }}
-      >
-        Subjects
-      </Typography>
-
       {/* Subject Form */}
       <Paper sx={{ mb: "20px" }}>
         <Box
@@ -190,7 +183,8 @@ export default function Subjects() {
         <Table sx={{ minWidth: 650 }} aria-label="subjects table">
           <TableHead>
             <TableRow>
-              <TableCell align="left">Subject</TableCell>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Subject</TableCell>
               <TableCell align="center">Standard</TableCell>
               <TableCell align="right">Action</TableCell>
             </TableRow>
@@ -202,6 +196,9 @@ export default function Subjects() {
                 sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
               >
                 <TableCell align="left" component="th" scope="row">
+                  {subjects.indexOf(x) + 1}
+                </TableCell>
+                <TableCell align="center" component="th" scope="row">
                   {x.subject_name} [{x.subject_codename}]
                 </TableCell>
                 <TableCell align="center">default</TableCell>

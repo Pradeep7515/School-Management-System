@@ -11,7 +11,10 @@ const assignmentSchema = new mongoose.Schema({
   title: { type: String, required: true },
   description: { type: String },
   dueDate: { type: Date, required: true },
-  status: { type: String, enum: ["pending", "completed"], default: "pending" },
+  assignment_images: {
+    type: [String], // array of filenames
+    default: [],
+  },
   createAt: { type: Date, default: new Date() },
 });
 

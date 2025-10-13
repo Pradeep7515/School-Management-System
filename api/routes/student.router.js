@@ -23,12 +23,12 @@ router.post("/login", loginStudent);
 router.patch("/update/:id", authMiddleware(["SCHOOL", "clerk"]), updateStudent);
 router.get(
   "/fetch-single",
-  authMiddleware(["STUDENT", "PARENT"]),
+  authMiddleware(["STUDENT", "PARENT", "clerk", "principal"]),
   getStudentOwnData
 );
 router.get(
   "/fetch/:id",
-  authMiddleware(["SCHOOL", "clerk", "TEACHER"]),
+  authMiddleware(["SCHOOL", "clerk", "TEACHER", "principal"]),
   getStudentWithId
 );
 router.get(

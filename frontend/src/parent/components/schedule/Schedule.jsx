@@ -29,7 +29,7 @@ export default function ShowStudentSchedule() {
   const fetchStudentDetails = async () => {
     try {
       const response = await axios.get(`${baseApi}/student/fetch-single`);
-      setSelectedClass(response.data.student.student_class);
+      setSelectedClass(response.data.student);
     } catch (error) {
       console.log(error);
     }
@@ -79,8 +79,9 @@ export default function ShowStudentSchedule() {
   return (
     <>
       <h1 style={{ textAlign: "center", margin: "20px 0" }}>
-        Schedule of Your Class [{selectedClass.class_text}{" "}
-        {selectedClass.class_num}]
+        Schedule of Your Class [{selectedClass.standard?.standard}
+        {"-"}
+        {selectedClass.student_class?.class_section}]
       </h1>
 
       <div>

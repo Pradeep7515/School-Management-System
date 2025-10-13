@@ -1,9 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import axios from "axios";
 import Paper from "@mui/material/Paper";
 import { baseApi } from "../../../environment";
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 // 6:23:30
 export default function ShowMeetings() {
   const [meetings, setMeetings] = useState([]);
@@ -26,52 +35,83 @@ export default function ShowMeetings() {
     <>
       <h1>Meetings</h1>
 
-      <Box
-        component={"div"}
-        sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
-      >
-        {meetings &&
-          meetings.map((meeting) => {
-            return (
-              <Paper key={meeting._id} sx={{ m: 2, p: 2 }}>
-                <Box component={"div"}>
-                  <Typography>
-                    <b>Date:</b> {new Date(meeting.date).toLocaleDateString()}
-                  </Typography>
-                  <Typography>
-                    <b>Start:</b>{" "}
-                    {new Date(meeting.start_time).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </Typography>
-                  <Typography>
-                    <b>End:</b>{" "}
-                    {new Date(meeting.end_time).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </Typography>
-                  <Typography>
-                    <b>
-                      {meeting.meeting_mode === "Offline"
-                        ? "Room Number:"
-                        : "Zoom Link:"}
-                    </b>{" "}
-                    {meeting.location}
-                  </Typography>
-
-                  <Typography>
-                    <b>Agenda:</b> {meeting.agenda}
-                  </Typography>
-                  <Typography>
-                    <b>Notes:</b> {meeting.notes}
-                  </Typography>
-                </Box>
-              </Paper>
-            );
-          })}
-      </Box>
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Title</TableCell>
+              <TableCell align="center">Type</TableCell>
+              <TableCell align="center">Date</TableCell>
+              <TableCell align="center">Start Time</TableCell>
+              <TableCell align="center">End Time</TableCell>
+              <TableCell align="center">Location</TableCell>
+              <TableCell align="center">Agenda</TableCell>
+              <TableCell align="center">Notes</TableCell>
+              <TableCell align="right">Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {meetings.map((x) => (
+              <TableRow
+                key={x._id}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell align="left" component="th" scope="row">
+                  {meetings.indexOf(x) + 1}
+                </TableCell>
+                <TableCell align="center" component="th" scope="row">
+                  {x.title}
+                </TableCell>
+                <TableCell align="center">{x.meeting_type}</TableCell>
+                <TableCell align="center">
+                  {new Date(x.date).toLocaleDateString()}
+                </TableCell>
+                <TableCell align="center">
+                  {" "}
+                  {new Date(x.start_time).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </TableCell>
+                <TableCell align="center">
+                  {new Date(x.end_time).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </TableCell>
+                <TableCell align="center">
+                  {x.meeting_mode === "Offline" ? "Room Number:" : "Zoom Link:"}
+                  {x.location}
+                </TableCell>
+                <TableCell align="center">{x.agenda}</TableCell>
+                <TableCell align="center">{x.notes}</TableCell>
+                <TableCell align="right">
+                  <Button
+                    sx={{
+                      backgroundColor:
+                        x.status === "Scheduled"
+                          ? "orange"
+                          : x.status === "Completed"
+                          ? "green"
+                          : x.status === "Cancelled"
+                          ? "red"
+                          : "gray",
+                      borderRadius: "5px",
+                      color: "white",
+                      textTransform: "none",
+                      fontWeight: 600,
+                      width: "100px",
+                    }}
+                  >
+                    {x.status}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }

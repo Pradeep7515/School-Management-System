@@ -22,7 +22,7 @@ module.exports = {
       const allNotices = await Notice.find({
         school: schoolId,
         audience: { $in: audiences },
-      });
+      }).populate("standard");
 
       res.status(200).json({
         success: true,
@@ -40,12 +40,13 @@ module.exports = {
 
   createNotice: async (req, res) => {
     try {
-      const { title, message, audience } = req.body;
+      const { title, message, audience, standard } = req.body;
       const newNotice = new Notice({
         school: req.user.schoolId,
         title,
         message,
         audience,
+        standard,
       });
 
       await newNotice.save();

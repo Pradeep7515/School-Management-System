@@ -1,4 +1,5 @@
 const Schedule = require("../models/schedule.model.js");
+const Teacher = require("../models/teacher.model.js");
 
 module.exports = {
   // Fetch schedules by class
@@ -10,12 +11,53 @@ module.exports = {
       const schedules = await Schedule.find({
         school: schoolId,
         class: classId,
-      }).populate(["teacher", "subject"]);
+      })
+        .populate({ path: "teacher", populate: { path: "proxy_teacher" } })
+        .populate("subject");
+
+      // Build reverse proxy map: key = proxy_teacher._id, value = ACTIVE teacher who proxies for them
+      const reverseProxyTeachers = await Teacher.find({
+        school: schoolId,
+        status: "active",
+        proxy_teacher: { $ne: null },
+      })
+        .select("name email status proxy_teacher")
+        .populate("proxy_teacher", "_id");
+
+      const reverseMap = new Map();
+      for (const t of reverseProxyTeachers) {
+        const proxiedId = t.proxy_teacher?._id?.toString();
+
+        if (proxiedId) reverseMap.set(proxiedId, t);
+      }
+
+      // Compute effectiveTeacher: prefer forward proxy; else use reverse proxy if available
+      const data = schedules.map((s) => {
+        const obj = s.toObject();
+        const t = obj.teacher;
+        const status = (t?.status || "").toString().toLowerCase();
+        const forwardProxy = t?.proxy_teacher;
+        let effective = t;
+
+        if (status === "inactive") {
+          if (forwardProxy) {
+            effective = forwardProxy;
+          } else {
+            const reverse = reverseMap.get(t?._id?.toString());
+            if (reverse) effective = reverse;
+          }
+        }
+
+        return {
+          ...obj,
+          effectiveTeacher: effective,
+        };
+      });
 
       res.status(200).json({
         success: true,
         message: "Success in fetching all Schedules",
-        data: schedules,
+        data,
       });
     } catch (error) {
       console.error("Error fetching Schedule with class:", error);

@@ -49,7 +49,11 @@ export default function Attendee({ classId, handleMessage, message }) {
     axios
       .get(`${baseApi}/teacher/all`, { params: {} })
       .then((resp) => {
-        setteachers(resp.data.data);
+        const getactiveTeachers = resp.data.data.filter(
+          (x) => x.status === "active"
+        );
+        console.log("Active teachers", getactiveTeachers);
+        setteachers(getactiveTeachers);
       })
       .catch((error) => {
         console.log(error);

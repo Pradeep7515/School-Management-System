@@ -11,12 +11,21 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Paper,
 } from "@mui/material";
 import axios from "axios";
 import { baseApi } from "../../../environment.js";
 import { eventSchema } from "../../../yupSchema/eventSchema.js";
 import { useFormik } from "formik";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 
 export default function Event() {
   const [events, setEvents] = React.useState([]);
@@ -126,159 +135,198 @@ export default function Event() {
       >
         Event Form
       </Typography>
-      <Box component="form" onSubmit={formik.handleSubmit} sx={{ mb: 4 }}>
-        <TextField
-          label="Title"
-          name="title"
-          value={formik.values.title}
-          onChange={formik.handleChange}
-          fullWidth
-          sx={{ mb: 1 }}
-        />
-
-        <FormControl fullWidth sx={{ mb: 1 }}>
-          <InputLabel>Event Type</InputLabel>
-          <Select
-            name="type"
-            value={formik.values.type}
+      <Paper>
+        <Box
+          component="form"
+          noValidate
+          onSubmit={formik.handleSubmit}
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "50vw",
+            margin: "auto",
+          }}
+        >
+          <TextField
+            label="Title"
+            name="title"
+            value={formik.values.title}
             onChange={formik.handleChange}
-          >
-            <MenuItem value="">Select type</MenuItem>
-            <MenuItem value="Sports">Sports</MenuItem>
-            <MenuItem value="Cultural">Cultural</MenuItem>
-            <MenuItem value="Meeting">Meeting</MenuItem>
-            <MenuItem value="Other">Other</MenuItem>
-          </Select>
-        </FormControl>
+            fullWidth
+            sx={{ mb: 1 }}
+          />
 
-        <TextField
-          label="Date"
-          type="date"
-          name="date"
-          value={formik.values.date}
-          onChange={formik.handleChange}
-          fullWidth
-          sx={{ mb: 1 }}
-          InputLabelProps={{ shrink: true }}
-        />
+          <FormControl fullWidth sx={{ mb: 1 }}>
+            <InputLabel>Event Type</InputLabel>
+            <Select
+              name="type"
+              value={formik.values.type}
+              onChange={formik.handleChange}
+            >
+              <MenuItem value="">Select type</MenuItem>
+              <MenuItem value="Sports">Sports</MenuItem>
+              <MenuItem value="Cultural">Cultural</MenuItem>
+              <MenuItem value="Meeting">Meeting</MenuItem>
+              <MenuItem value="Other">Other</MenuItem>
+            </Select>
+          </FormControl>
 
-        <TextField
-          label="Time"
-          type="time"
-          name="time"
-          value={formik.values.time}
-          onChange={formik.handleChange}
-          fullWidth
-          sx={{ mb: 1 }}
-          InputLabelProps={{ shrink: true }}
-        />
+          <TextField
+            label="Date"
+            type="date"
+            name="date"
+            value={formik.values.date}
+            onChange={formik.handleChange}
+            fullWidth
+            sx={{ mb: 1 }}
+            InputLabelProps={{ shrink: true }}
+          />
 
-        <TextField
-          label="Location"
-          name="location"
-          value={formik.values.location}
-          onChange={formik.handleChange}
-          fullWidth
-          sx={{ mb: 1 }}
-        />
+          <TextField
+            label="Time"
+            type="time"
+            name="time"
+            value={formik.values.time}
+            onChange={formik.handleChange}
+            fullWidth
+            sx={{ mb: 1 }}
+            InputLabelProps={{ shrink: true }}
+          />
 
-        <TextField
-          label="Description"
-          name="description"
-          value={formik.values.description}
-          onChange={formik.handleChange}
-          fullWidth
-          multiline
-          rows={3}
-          sx={{ mb: 1 }}
-        />
+          <TextField
+            label="Location"
+            name="location"
+            value={formik.values.location}
+            onChange={formik.handleChange}
+            fullWidth
+            sx={{ mb: 1 }}
+          />
 
-        <Button type="submit" variant="contained">
-          {edit ? "Update Event" : "Create Event"}
-        </Button>
-        {edit && (
-          <Button
-            onClick={cancelEdit}
-            sx={{ ml: 1 }}
-            variant="outlined"
-            type="button"
-          >
-            Cancel
+          <TextField
+            label="Description"
+            name="description"
+            value={formik.values.description}
+            onChange={formik.handleChange}
+            fullWidth
+            multiline
+            rows={3}
+            sx={{ mb: 1 }}
+          />
+
+          <Button type="submit" variant="contained">
+            {edit ? "Update Event" : "Create Event"}
           </Button>
-        )}
-      </Box>
-
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ ml: 1 }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </Paper>
       {/* Event List */}
-      <Grid container spacing={2}>
-        {events.map((event) => (
-          <Grid item xs={12} sm={6} md={4} key={event._id}>
-            <Card>
-              <CardContent>
-                <Typography>
-                  <b>Title:</b> {event.title}
-                </Typography>
-                <Typography>
-                  <b>Type:</b> {event.type}
-                </Typography>
-                <Typography>
-                  <b>Date:</b> {new Date(event.date).toLocaleDateString()}
-                </Typography>
-                <Typography>
-                  <b>Time:</b> {event.time}
-                </Typography>
-                <Typography>
-                  <b>Location:</b> {event.location}
-                </Typography>
-                <Typography>
-                  <b>Description:</b> {event.description}
-                </Typography>
 
-                {/* Status Dropdown */}
-                <FormControl fullWidth sx={{ mt: 1 }}>
-                  <InputLabel>Status</InputLabel>
-                  <Select
-                    value={event.status}
-                    onChange={(e) => {
-                      axios
-                        .patch(`${baseApi}/event/${event._id}`, {
-                          status: e.target.value,
-                        })
-                        .then((resp) => {
-                          setMessage(resp.data.message);
-                          setMessageType("success");
-                          fetchEvents();
-                        })
-                        .catch((err) => {
-                          setMessage(
-                            err.response?.data?.message || err.message
-                          );
-                          setMessageType("error");
-                        });
-                    }}
-                  >
-                    <MenuItem value="Scheduled">Scheduled</MenuItem>
-                    <MenuItem value="Completed">Completed</MenuItem>
-                    <MenuItem value="Cancelled">Cancelled</MenuItem>
-                  </Select>
-                </FormControl>
-              </CardContent>
-
-              {/* Buttons */}
-              <Box
-                sx={{ display: "flex", justifyContent: "space-between", p: 1 }}
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Title</TableCell>
+              <TableCell align="center">Type</TableCell>
+              <TableCell align="center">Date</TableCell>
+              <TableCell align="center">Time</TableCell>
+              <TableCell align="center">Location</TableCell>
+              <TableCell align="center">Status</TableCell>
+              <TableCell align="right">Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {events.map((x) => (
+              <TableRow
+                key={x._id}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
               >
-                <Button onClick={() => handleEdit(event._id)}>Edit</Button>
-                <Button
-                  onClick={() => handleDelete(event._id)}
-                  sx={{ color: "red" }}
-                >
-                  Delete
-                </Button>
-              </Box>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+                <TableCell align="left" component="th" scope="row">
+                  {events.indexOf(x) + 1}
+                </TableCell>
+                <TableCell align="center" component="th" scope="row">
+                  {x.title}
+                </TableCell>
+                <TableCell align="center">{x.type}</TableCell>
+                <TableCell align="center">
+                  {new Date(x.date).toLocaleDateString()}
+                </TableCell>
+                <TableCell align="center">{x.time}</TableCell>
+
+                <TableCell align="center">{x.location}</TableCell>
+                <TableCell align="center">
+                  <FormControl
+                    sx={{
+                      mt: 1,
+                      minWidth: 140,
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "10px",
+                        fontWeight: 500,
+                        backgroundColor: "#6a6a6acf",
+                        color: "white",
+                        "& fieldset": {
+                          borderColor: "transparent",
+                        },
+                        "&:hover fieldset": {
+                          borderColor: "transparent",
+                        },
+                      },
+                    }}
+                    className="transition-all duration-300"
+                  >
+                    <Select
+                      value={x.status}
+                      onChange={(e) => {
+                        axios
+                          .patch(`${baseApi}/event/${x._id}`, {
+                            status: e.target.value,
+                          })
+                          .then((resp) => {
+                            setMessage(resp.data.message);
+                            setMessageType("success");
+                            fetchEvents();
+                          })
+                          .catch((err) => {
+                            setMessage(
+                              err.response?.data?.message || err.message
+                            );
+                            setMessageType("error");
+                          });
+                      }}
+                    >
+                      <MenuItem value="Scheduled">Scheduled</MenuItem>
+                      <MenuItem value="Completed">Completed</MenuItem>
+                      <MenuItem value="Cancelled">Cancelled</MenuItem>
+                    </Select>
+                  </FormControl>
+                </TableCell>
+
+                <TableCell align="right">
+                  <Box>
+                    <Button onClick={() => handleEdit(x._id)}>Edit</Button>
+                    <Button
+                      onClick={() => handleDelete(x._id)}
+                      sx={{ color: "red" }}
+                    >
+                      Delete
+                    </Button>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Box>
   );
 }

@@ -1,5 +1,6 @@
 const AssignmentStatus = require("../models/studentAssignmentStatus.model");
 const moment = require("moment");
+const Assignment = require("../models/assignment.model");
 
 // Create statuses for all students of a class when assignment is created
 const createStatusesForAssignment = async (req, res) => {
@@ -73,40 +74,78 @@ const checkAssignment = async (req, res) => {
   }
 };
 
+// const getSingleStudentAssignment = async (req, res) => {
+//   const { schoolId } = req.user;
+//   let studentId;
+//   if (req.user.role === "PARENT") {
+//     studentId = req.user.studentId;
+//   } else {
+//     studentId = req.user.id;
+//   }
+//   const { classId } = req.query;
+
+//   const statuses = await AssignmentStatus.find({
+//     school: schoolId,
+//     student: studentId,
+//     ...(classId ? { class: classId } : {}),
+//   })
+
+//   res.json({ success: true, assignments: statuses });
+// };
 const getSingleStudentAssignment = async (req, res) => {
-  const { schoolId } = req.user;
-  let studentId;
-  if (req.user.role === "PARENT") {
-    studentId = req.user.studentId;
-  } else {
-    studentId = req.user.id;
-  }
-  const { classId } = req.query;
+  try {
+    const { schoolId } = req.user;
+    let studentId;
+    if (req.user.role === "PARENT") {
+      studentId = req.user.studentId;
+    } else {
+      studentId = req.user.id;
+    }
 
-  const statuses = await AssignmentStatus.find({
-    school: schoolId,
-    student: studentId,
-    ...(classId ? { class: classId } : {}),
-  })
-    .populate({
-      path: "assignment",
-      select: "title description dueDate subject class",
-      populate: { path: "subject", select: "subject_name subject_codename" },
+    const { classId } = req.query;
+
+    // 1️⃣ Get all assignments for this class
+    const assignments = await Assignment.find({
+      school: schoolId,
+      ...(classId ? { class: classId } : {}),
     })
-    .sort({ "assignment.dueDate": 1 })
-    .lean();
+      .populate({
+        path: "subject",
+        select: "subject_name subject_codename",
+      })
+      .populate("class");
 
-  const data = statuses.map((s) => ({
-    id: s._id,
-    title: s.assignment?.title,
-    description: s.assignment?.description,
-    dueDate: s.assignment?.dueDate,
-    subjectName: s.assignment?.subject?.subject_name,
-    subjectCode: s.assignment?.subject?.subject_codename,
-    status: s.status,
-  }));
+    // 2️⃣ Get all statuses for this student
+    const statuses = await AssignmentStatus.find({
+      school: schoolId,
+      student: studentId,
+    });
 
-  res.json({ success: true, assignments: data });
+    // 3️⃣ Merge — add status info to each assignment
+    const merged = assignments.map((assignment) => {
+      const match = statuses.find(
+        (s) => s.assignment.toString() === assignment._id.toString()
+      );
+      return {
+        _id: assignment._id,
+        title: assignment.title,
+        description: assignment.description,
+        subjectName: assignment.subject?.subject_name || "",
+        subjectCode: assignment.subject?.subject_codename || "",
+        dueDate: assignment.dueDate,
+        assignment_images: assignment.assignment_images,
+        status: match ? match.status : "Pending", // default Pending
+      };
+    });
+
+    res.json({ success: true, assignments: merged });
+  } catch (error) {
+    console.error("Error in getSingleStudentAssignment:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error [Fetch Student Assignments]",
+    });
+  }
 };
 
 module.exports = {

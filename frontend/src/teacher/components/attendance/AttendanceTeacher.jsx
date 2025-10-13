@@ -155,7 +155,7 @@ export default function AttendanceTeacher() {
                   classes.map((x) => {
                     return (
                       <MenuItem key={x.id} value={x._id}>
-                        {x.class_text} ({x.class_num})
+                        {x.class_standard?.standard} ({x.class_section})
                       </MenuItem>
                     );
                   })}

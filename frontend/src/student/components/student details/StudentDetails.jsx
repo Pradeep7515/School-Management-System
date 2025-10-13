@@ -3,7 +3,6 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import axios from "axios";
@@ -15,7 +14,7 @@ export default function StudentDetails() {
   const fetchStudentDetails = async () => {
     try {
       const response = await axios.get(`${baseApi}/student/fetch-single`);
-      console.log(response.data.student);
+      // console.log(response.data.student);
       setStudentDetails(response.data.student);
     } catch (error) {
       console.log(error);
@@ -81,7 +80,9 @@ export default function StudentDetails() {
                     <b>Class :</b>
                   </TableCell>
                   <TableCell align="right">
-                    {studentDetails.student_class.class_text}
+                    {studentDetails.standard?.standard +
+                      "-" +
+                      studentDetails.student_class?.class_section}
                   </TableCell>
                 </TableRow>
                 <TableRow>

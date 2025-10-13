@@ -171,9 +171,15 @@ export default function ScheduleEvent({
           ? axios.get(`${baseApi}/schedule/fetch-with-class/${selectedClass}`)
           : Promise.resolve({ data: { data: [] } }),
       ]);
-      setTeachers(teacherResp.data.data);
+
+      // Filter only active teachers
+      const activeTeachers = teacherResp.data.data.filter(
+        (t) => t.status === "active"
+      );
+      setTeachers(activeTeachers);
       setSubjects(subjectResp.data.data);
       setExistingPeriods(scheduleResp.data.data);
+      console.log("activeTeachers", activeTeachers);
     } catch (err) {
       console.error(err);
     }
@@ -278,25 +284,6 @@ export default function ScheduleEvent({
         </Typography>
 
         <FormControl fullWidth>
-          <InputLabel>Teachers</InputLabel>
-          <Select
-            value={Formik.values.teacher}
-            name="teacher"
-            onChange={Formik.handleChange}
-            onBlur={Formik.handleBlur}
-          >
-            {teachers.map((t) => (
-              <MenuItem key={t._id} value={t._id}>
-                {t.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {Formik.errors.teacher && Formik.touched.teacher && (
-          <p style={{ color: "red" }}>{Formik.errors.teacher}</p>
-        )}
-
-        <FormControl fullWidth>
           <InputLabel>Subjects</InputLabel>
           <Select
             value={Formik.values.subject}
@@ -314,6 +301,42 @@ export default function ScheduleEvent({
         {Formik.errors.subject && Formik.touched.subject && (
           <p style={{ color: "red" }}>{Formik.errors.subject}</p>
         )}
+
+        <FormControl fullWidth>
+          <InputLabel>Teachers</InputLabel>
+          <Select
+            value={Formik.values.teacher}
+            name="teacher"
+            onChange={Formik.handleChange}
+            onBlur={Formik.handleBlur}
+            disabled={!Formik.values.subject}
+          >
+            {teachers
+              .filter((t) =>
+                t.subjects?.some((subj) => subj._id === Formik.values.subject)
+              )
+              .map((t) => (
+                <MenuItem key={t._id} value={t._id}>
+                  {t.name}
+                </MenuItem>
+              ))}
+          </Select>
+        </FormControl>
+        {Formik.errors.teacher && Formik.touched.teacher && (
+          <p style={{ color: "red" }}>{Formik.errors.teacher}</p>
+        )}
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DemoContainer components={["DatePicker"]} sx={{ width: "100%" }}>
+            <DatePicker
+              label="Select Date"
+              name="date"
+              value={Formik.values.date ? dayjs(Formik.values.date) : null}
+              onChange={(newValue) => Formik.setFieldValue("date", newValue)}
+              disablePast
+              sx={{ width: "100%" }} // makes the input field full width
+            />
+          </DemoContainer>
+        </LocalizationProvider>
 
         <FormControl fullWidth>
           <InputLabel>Period</InputLabel>
@@ -343,18 +366,6 @@ export default function ScheduleEvent({
         {Formik.errors.period && Formik.touched.period && (
           <p style={{ color: "red" }}>{Formik.errors.period}</p>
         )}
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DemoContainer components={["DatePicker"]} sx={{ width: "100%" }}>
-            <DatePicker
-              label="Select Date"
-              name="date"
-              value={Formik.values.date ? dayjs(Formik.values.date) : null}
-              onChange={(newValue) => Formik.setFieldValue("date", newValue)}
-              disablePast
-              sx={{ width: "100%" }} // makes the input field full width
-            />
-          </DemoContainer>
-        </LocalizationProvider>
 
         <Button type="submit" variant="contained">
           Submit

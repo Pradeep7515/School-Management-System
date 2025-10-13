@@ -30,15 +30,48 @@ import dayjs from "dayjs";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import { assignmentSchema } from "../../../yupSchema/assignmentSchema";
 import { Link } from "react-router-dom";
+import { AuthContext } from "../../../context/AuthContext";
 
 export default function TeacherAssignment() {
+  const { user } = React.useContext(AuthContext);
   const [assignments, setAssignments] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
 
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
+
   const handleMessageClose = () => {
     setMessage("");
+  };
+
+  const [files, setFiles] = useState([]);
+  const fileInputRef = React.useRef(null);
+
+  const downloadFile = async (filename) => {
+    try {
+      const token = localStorage.getItem("token");
+      const resp = await axios.get(
+        `${baseApi}/assignment/download/${filename}`,
+        {
+          responseType: "blob",
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([resp.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download failed", err);
+      setMessage("Download failed: Unauthorized or server error");
+      setMessageType("error");
+    }
   };
 
   const initialValues = {
@@ -47,25 +80,32 @@ export default function TeacherAssignment() {
     subject: "",
     date: "",
   };
-
   const Formik = useFormik({
     initialValues,
     validationSchema: assignmentSchema,
     onSubmit: async (values) => {
       try {
+        const formData = new FormData();
+        formData.append("title", values.title);
+        formData.append("description", values.description);
+        formData.append("subject", values.subject);
+        formData.append("date", values.date);
+        formData.append("class", selectedClass);
+        if (files && files.length > 0) {
+          for (let i = 0; i < files.length; i++) {
+            formData.append("file", files[i]);
+          }
+        }
+
         let URL = `${baseApi}/assignment/create`;
         if (editId) {
           URL = `${baseApi}/assignment/update/${editId}`;
         }
-        console.log("Assignment Data", values);
-        const response = await axios.post(URL, {
-          date: values.date,
-          subjectId: values.subject,
-          title: values.title,
-          description: values.description,
-          classId: selectedClass,
+        const response = await axios.post(URL, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
         });
-        console.log("Assignment created successfully", response.data);
         if (editId) {
           setMessage("Assignment updated successfully");
         } else {
@@ -116,8 +156,6 @@ export default function TeacherAssignment() {
           `${baseApi}/assignment/class/${selectedClass}`
         );
         setAssignments(response.data.data);
-        console.log("Assignments Data", response.data.data);
-        console.log(selectedClass);
       }
     } catch (error) {
       console.log("ERROR-> Seveing Fetch Assignments", error);
@@ -139,13 +177,11 @@ export default function TeacherAssignment() {
     Formik.setFieldValue("subject", selectedAssignment[0].subject._id);
     Formik.setFieldValue("title", selectedAssignment[0].title);
     Formik.setFieldValue("description", selectedAssignment[0].description);
-    console.log(selectedAssignment);
   };
 
   const handleDelete = async (id) => {
     if (confirm("Are you sure you want to delete this assignment?")) {
       const response = await axios.delete(`${baseApi}/assignment/delete/${id}`);
-      console.log(response.data);
       setMessage("Assignment deleted successfully");
       setMessageType("success");
     }
@@ -180,22 +216,26 @@ export default function TeacherAssignment() {
           noValidate
           autoComplete="off"
           onSubmit={Formik.handleSubmit}
-          sx={{ width: "24vw", minWidth: "310px", margin: "auto" }}
+          sx={{ width: "50vw", margin: "auto" }}
         >
           {editId ? (
-            <Typography variant="h4">Edit Assignment</Typography>
+            <Typography variant="h4" sx={{ textAlign: "center" }}>
+              Edit Assignment
+            </Typography>
           ) : (
-            <Typography variant="h4">Add New Assignment</Typography>
+            <Typography variant="h4" sx={{ textAlign: "center" }}>
+              Add New Assignment
+            </Typography>
           )}
           <LocalizationProvider
             dateAdapter={AdapterDayjs}
             fullWidth
-            sx={{ mt: "10px", width: "24vw" }}
+            sx={{ mt: "15px", width: "50vw" }}
           >
             <DemoContainer
               components={["DatePicker"]}
               fullWidth
-              sx={{ mt: "10px", width: "24vw" }}
+              sx={{ mt: "15px", width: "50vw" }}
             >
               <DatePicker
                 fullWidth
@@ -204,7 +244,7 @@ export default function TeacherAssignment() {
                 name="date"
                 value={Formik.values.date ? dayjs(Formik.values.date) : null}
                 onChange={(newValue) => Formik.setFieldValue("date", newValue)}
-                sx={{ mt: "10px", width: "24vw" }}
+                sx={{ mt: "15px", width: "50vw" }}
               />
             </DemoContainer>
           </LocalizationProvider>
@@ -213,7 +253,7 @@ export default function TeacherAssignment() {
               {Formik.errors.date}
             </p>
           ) : null}
-          <FormControl fullWidth sx={{ mt: "10px" }}>
+          <FormControl fullWidth sx={{ mt: "15px" }}>
             <InputLabel id="demo-simple-select-label">Student Class</InputLabel>
             <Select
               label="Student Class"
@@ -227,32 +267,31 @@ export default function TeacherAssignment() {
                 classes.map((x) => {
                   return (
                     <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
+                      {x.class_standard?.standard} ({x.class_section})
                     </MenuItem>
                   );
                 })}
             </Select>
           </FormControl>
-          <FormControl fullWidth sx={{ mt: "10px" }}>
+          <FormControl fullWidth sx={{ mt: "15px" }}>
             <InputLabel id="demo-simple-select-label">Subject</InputLabel>
             <Select
               name="subject"
               onChange={Formik.handleChange}
               onBlur={Formik.handleBlur}
               label="Subject"
-              variant="filled"
               fullWidth
               value={Formik.values.subject || ""}
             >
               <MenuItem value="">Select subject</MenuItem>
-              {subjects &&
-                subjects.map((x) => {
-                  return (
-                    <MenuItem key={x._id} value={x._id}>
-                      {x.subject_name} ({x.subject_codename})
-                    </MenuItem>
-                  );
-                })}
+
+              {subjects
+                .filter((s) => user.subjects.includes(s._id)) // ✅ Only subjects assigned to this teacher
+                .map((s) => (
+                  <MenuItem key={s._id} value={s._id}>
+                    {s.subject_name}
+                  </MenuItem>
+                ))}
             </Select>
           </FormControl>
 
@@ -267,10 +306,9 @@ export default function TeacherAssignment() {
             onChange={Formik.handleChange}
             onBlur={Formik.handleBlur}
             label="Title"
-            variant="filled"
             fullWidth
             value={Formik.values.title || ""}
-            sx={{ mt: "10px" }}
+            sx={{ mt: "15px" }}
           />
 
           {Formik.errors.title && Formik.touched.title ? (
@@ -284,10 +322,9 @@ export default function TeacherAssignment() {
             onChange={Formik.handleChange}
             onBlur={Formik.handleBlur}
             label="Description"
-            variant="filled"
             fullWidth
             value={Formik.values.description || ""}
-            sx={{ mt: "10px" }}
+            sx={{ mt: "15px" }}
           />
 
           {Formik.errors.description && Formik.touched.description ? (
@@ -295,6 +332,33 @@ export default function TeacherAssignment() {
               {Formik.errors.description}
             </p>
           ) : null}
+
+          {/* File Input */}
+          <input
+            type="file"
+            ref={fileInputRef}
+            hidden
+            multiple
+            onChange={(e) => setFiles(e.target.files)}
+          />
+
+          <TextField
+            label="Select file(s)"
+            variant="outlined"
+            value={
+              files && files.length > 0
+                ? Array.from(files)
+                    .map((f) => f.name)
+                    .join(", ")
+                : ""
+            }
+            onClick={() => fileInputRef.current.click()}
+            InputProps={{
+              readOnly: true,
+            }}
+            focused={files && files.length > 0}
+          />
+
           <Button
             sx={{ mt: "20px" }}
             type="submit"

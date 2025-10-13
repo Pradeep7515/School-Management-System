@@ -192,7 +192,7 @@ export default function ExaminationsTable() {
                 classes.map((x) => {
                   return (
                     <MenuItem key={x.id} value={x._id}>
-                      {x.class_text} ({x.class_num})
+                      {x.class_standard?.standard} ({x.class_section})
                     </MenuItem>
                   );
                 })}
@@ -206,12 +206,22 @@ export default function ExaminationsTable() {
           noValidate
           autoComplete="off"
           onSubmit={Formik.handleSubmit}
-          sx={{ width: "24vw", minWidth: "310px", margin: "auto" }}
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "50vw",
+            margin: "auto",
+          }}
         >
           {editId ? (
-            <Typography variant="h4">Edit Exam</Typography>
+            <Typography variant="h4" sx={{ textAlign: "center" }}>
+              Edit Exam
+            </Typography>
           ) : (
-            <Typography variant="h4">Add New Exam</Typography>
+            <Typography variant="h4" sx={{ textAlign: "center" }}>
+              Add New Exam
+            </Typography>
           )}
           <LocalizationProvider dateAdapter={AdapterDayjs} fullWidth>
             <DemoContainer components={["DatePicker"]} fullWidth>
@@ -222,6 +232,7 @@ export default function ExaminationsTable() {
                 name="date"
                 value={Formik.values.date ? dayjs(Formik.values.date) : null}
                 onChange={(newValue) => Formik.setFieldValue("date", newValue)}
+                sx={{ width: "100%" }}
               />
             </DemoContainer>
           </LocalizationProvider>
@@ -230,15 +241,14 @@ export default function ExaminationsTable() {
               {Formik.errors.date}
             </p>
           ) : null}
-          <FormControl fullWidth sx={{ mt: "10px" }}>
+          <FormControl sx={{ mt: "10px" }}>
             <InputLabel id="demo-simple-select-label">Subject</InputLabel>
             <Select
               name="subject"
               onChange={Formik.handleChange}
               onBlur={Formik.handleBlur}
               label="Subject"
-              variant="filled"
-              fullWidth
+              variant="outlined"
               value={Formik.values.subject || ""}
             >
               <MenuItem value="">Select subject</MenuItem>
@@ -264,8 +274,7 @@ export default function ExaminationsTable() {
             onChange={Formik.handleChange}
             onBlur={Formik.handleBlur}
             label="Exam Type"
-            variant="filled"
-            fullWidth
+            variant="outlined"
             value={Formik.values.examtype || ""}
             sx={{ mt: "10px" }}
           />
@@ -280,8 +289,7 @@ export default function ExaminationsTable() {
             onChange={Formik.handleChange}
             onBlur={Formik.handleBlur}
             label="Total Mark"
-            variant="filled"
-            fullWidth
+            variant="outlined"
             value={Formik.values.total_mark || ""}
             sx={{ mt: "10px" }}
           />
@@ -296,8 +304,7 @@ export default function ExaminationsTable() {
             onChange={Formik.handleChange}
             onBlur={Formik.handleBlur}
             label="Pass Mark"
-            variant="filled"
-            fullWidth
+            variant="outlined"
             value={Formik.values.pass_mark || ""}
             sx={{ mt: "10px" }}
           />
@@ -322,7 +329,7 @@ export default function ExaminationsTable() {
           )}
         </Box>
       </Paper>
-      <TableContainer component={Paper}>
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>

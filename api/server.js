@@ -41,8 +41,18 @@ app.use(cookieParser());
 // ✅ Serve uploaded complaint files statically
 app.use(
   "/uploads/studentcomplain",
+
   express.static(
     path.join(__dirname, "../frontend/public/images/uploaded/studentcomplain")
+  )
+);
+
+// ✅ Serve uploaded assignment files statically
+app.use(
+  "/uploads/assignment",
+
+  express.static(
+    path.join(__dirname, "../frontend/public/images/uploaded/assignment")
   )
 );
 

@@ -22,6 +22,7 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 
 export default function Teachers() {
@@ -32,11 +33,19 @@ export default function Teachers() {
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
   const [params, setParams] = React.useState({});
+  const [subjects, setSubjects] = React.useState([]);
 
   const addImage = (e) => {
     const file = e.target.files[0];
     setImageUrl(URL.createObjectURL(file));
     setFile(file);
+  };
+
+  const fetchSubjects = () => {
+    axios
+      .get(`${baseApi}/subject/all`)
+      .then((resp) => setSubjects(resp.data.data || []))
+      .catch(console.error);
   };
 
   const fileInputRef = React.useRef(null);
@@ -60,6 +69,10 @@ export default function Teachers() {
     fetchTeachers();
   }, [message, params]);
 
+  React.useEffect(() => {
+    fetchSubjects();
+  }, []);
+
   const initialValues = {
     name: "",
     email: "",
@@ -69,6 +82,7 @@ export default function Teachers() {
     password: "",
     confirm_password: "",
     proxy_teacher: "",
+    subjects: [],
   };
 
   const Formik = useFormik({
@@ -83,6 +97,8 @@ export default function Teachers() {
       fd.append("qualification", values.qualification);
       if (values.proxy_teacher)
         fd.append("proxy_teacher", values.proxy_teacher);
+      if (Array.isArray(values.subjects))
+        fd.append("subjects", JSON.stringify(values.subjects));
       if (file) fd.append("image", file, file.name);
       if (values.password) fd.append("password", values.password);
 
@@ -240,6 +256,50 @@ export default function Teachers() {
           )}
 
           <FormControl>
+            <InputLabel id="subjects-multi-select-label">Subjects</InputLabel>
+            <Select
+              labelId="subjects-multi-select-label"
+              id="subjects-multi-select"
+              multiple
+              value={Formik.values.subjects || []}
+              label="Subjects"
+              onChange={(e) =>
+                Formik.setFieldValue(
+                  "subjects",
+                  typeof e.target.value === "string"
+                    ? e.target.value.split(",")
+                    : e.target.value
+                )
+              }
+              renderValue={(selected) => (
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                  {selected.map((id) => {
+                    const subj = subjects.find((s) => s._id === id);
+                    return (
+                      <Chip
+                        key={id}
+                        size="small"
+                        label={
+                          subj
+                            ? `${subj.subject_name} (${subj.subject_codename})`
+                            : id
+                        }
+                      />
+                    );
+                  })}
+                </Box>
+              )}
+              sx={{ minWidth: 240 }}
+            >
+              {subjects.map((s) => (
+                <MenuItem key={s._id} value={s._id}>
+                  {s.subject_name} ({s.subject_codename})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl>
             <InputLabel id="proxy-select-label">Proxy Teacher</InputLabel>
             <Select
               labelId="proxy-select-label"
@@ -289,9 +349,7 @@ export default function Teachers() {
           </Button>
         </Box>
       </Paper>
-      <Box
-        sx={{ display: "flex", justifyContent: "center", marginTop: "40px" }}
-      >
+      <Box sx={{ marginTop: "40px" }}>
         <TextField
           label="Search"
           value={params.search || ""}
@@ -312,6 +370,7 @@ export default function Teachers() {
                 <TableCell>Age</TableCell>
                 <TableCell>Gender</TableCell>
                 <TableCell>Qualification</TableCell>
+                <TableCell>Subjects</TableCell>
                 <TableCell>Proxy Teacher</TableCell>
                 <TableCell>Action</TableCell>
               </TableRow>
@@ -334,6 +393,11 @@ export default function Teachers() {
                   <TableCell>{teacher.age}</TableCell>
                   <TableCell>{teacher.gender}</TableCell>
                   <TableCell>{teacher.qualification}</TableCell>
+                  <TableCell>
+                    {teacher.subjects
+                      ?.map((subject) => subject.subject_name)
+                      .join(", ") || "-"}
+                  </TableCell>
                   <TableCell>{teacher.proxy_teacher?.email || "-"}</TableCell>
                   <TableCell>
                     <Button

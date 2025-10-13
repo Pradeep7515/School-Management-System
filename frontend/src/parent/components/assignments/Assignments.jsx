@@ -9,7 +9,7 @@ import Paper from "@mui/material/Paper";
 import axios from "axios";
 import { baseApi } from "../../../environment";
 import { useState, useEffect } from "react";
-import { Typography } from "@mui/material";
+import { Link, Typography } from "@mui/material";
 
 export default function ShowAssignments() {
   const [assignments, setAssignments] = useState([]);
@@ -30,7 +30,7 @@ export default function ShowAssignments() {
         params: { classId: selectedClass?._id || selectedClass },
       });
       setAssignments(response.data.assignments);
-      // console.log(response.data.assignments);
+      console.log(response.data.assignments);
     } catch (error) {
       console.log("ERROR-> Seveing Fetch Assignments", error);
     }
@@ -41,6 +41,32 @@ export default function ShowAssignments() {
     return (
       date.getDate() + "-" + (+date.getMonth() + 1) + "-" + date.getFullYear()
     );
+  };
+
+  const downloadFile = async (filename) => {
+    try {
+      const token = localStorage.getItem("token");
+      const resp = await axios.get(
+        `${baseApi}/assignment/download/${filename}`,
+        {
+          responseType: "blob",
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+      const url = window.URL.createObjectURL(new Blob([resp.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download failed", err);
+      setMessage("Download failed: Unauthorized or server error");
+      setMessageType("error");
+    }
   };
 
   useEffect(() => {
@@ -60,6 +86,7 @@ export default function ShowAssignments() {
               <TableCell align="center">Description</TableCell>
               <TableCell align="center">Subject</TableCell>
               <TableCell align="center">Due Date</TableCell>
+              <TableCell align="center">File</TableCell>
               <TableCell align="right">Status</TableCell>
             </TableRow>
           </TableHead>
@@ -79,6 +106,28 @@ export default function ShowAssignments() {
                 <TableCell align="center">
                   {converDate(assignment.dueDate)}
                 </TableCell>
+                <TableCell align="center">
+                  {assignment.assignment_images &&
+                  assignment.assignment_images.length > 0 ? (
+                    assignment.assignment_images.map((img, i) => (
+                      <React.Fragment key={i}>
+                        <Link
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            downloadFile(img);
+                          }}
+                        >
+                          {img}
+                        </Link>
+                        <br />
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <span>No files</span>
+                  )}
+                </TableCell>
+
                 <TableCell align="right">
                   {assignment.status === "Pending" ? (
                     <span style={{ color: "red" }}>Pending</span>

@@ -8,6 +8,7 @@ import CardMedia from "@mui/material/CardMedia";
 import Typography from "@mui/material/Typography";
 import axios from "axios";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import { Paper } from "@mui/material";
 
 export default function Register() {
   const [file, setFile] = React.useState(null);
@@ -84,11 +85,15 @@ export default function Register() {
         sx={{
           background:
             "url(https://cdn.pixabay.com/photo/2017/08/12/21/42/back2school-2635456_1280.png)",
-          backgroundSize: "cover",
+          backgroundSize: "cover", // cover the entire viewport
+          backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
+          // width: "100vw", // full width
           height: "100%",
+          display: "flex", // center the content
+          justifyContent: "center",
+          alignItems: "center",
           paddingTop: "60px",
-          paddingBottom: "60px",
         }}
       >
         {message && (
@@ -98,123 +103,134 @@ export default function Register() {
             handleClose={handleMessageClose}
           />
         )}
-        <Typography variant="h2" sx={{ textAlign: "center" }}>
-          Register
-        </Typography>
-        <Box
-          component="form"
+        <Paper
           sx={{
-            "& > :not(style)": { m: 1 },
-            display: "flex",
-            flexDirection: "column",
-            width: "50vw",
-            minHeight: "230px",
-            margin: "auto",
-            background: "#fff",
+            pb: 2,
+            mb: "60px",
+            width: { xs: "90vw", sm: "60vw", md: "40vw" }, // responsive
+            p: 3,
+            borderRadius: 3,
+            boxShadow: 6,
           }}
-          onSubmit={Formik.handleSubmit}
         >
-          <Typography>Add School Picture</Typography>
-          <TextField
-            // helperText="Please enter your name"
-            type="file"
-            inputRef={fileInputRef}
-            onChange={(e) => {
-              addImage(e);
+          <Typography variant="h2" sx={{ textAlign: "center" }}>
+            Register
+          </Typography>
+
+          <Box
+            component="form"
+            sx={{
+              "& > :not(style)": { m: 1 },
+              display: "flex",
+              flexDirection: "column",
+              gap: 1,
             }}
-          />
-
-          {imageUrl && (
-            <Box>
-              <CardMedia
-                component={"img"}
-                height={"240px"}
-                image={imageUrl}
-                alt="Uploaded"
-              />
-            </Box>
-          )}
-
-          <TextField
-            // helperText="Please enter your name"
-            name="school_name"
-            label="School Name"
-            onChange={Formik.handleChange}
-            value={Formik.values.school_name}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.school_name && Formik.touched.school_name ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.school_name}
-            </p>
-          ) : null}
-
-          <TextField
-            // helperText="Please enter your name"
-            name="email"
-            label="Email"
-            onChange={Formik.handleChange}
-            value={Formik.values.email}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.email && Formik.touched.email ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.email}
-            </p>
-          ) : null}
-
-          <TextField
-            // helperText="Please enter your name"
-            name="owner_name"
-            label="Owner Name"
-            onChange={Formik.handleChange}
-            value={Formik.values.owner_name}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.owner_name && Formik.touched.owner_name ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.owner_name}
-            </p>
-          ) : null}
-
-          <TextField
-            // helperText="Please enter your name"
-            type="password"
-            name="password"
-            label="Password"
-            onChange={Formik.handleChange}
-            value={Formik.values.password}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.password && Formik.touched.password ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.password}
-            </p>
-          ) : null}
-
-          <TextField
-            // helperText="Please enter your name"
-            type="password"
-            name="confirm_password"
-            label="Confirm Password"
-            onChange={Formik.handleChange}
-            value={Formik.values.confirm_password}
-            onBlur={Formik.handleBlur}
-          />
-          {Formik.errors.confirm_password && Formik.touched.confirm_password ? (
-            <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.confirm_password}
-            </p>
-          ) : null}
-
-          <Button
-            sx={{ width: "150px", marginTop: "10px", alignSelf: "center" }}
-            type="submit"
-            variant="contained"
+            onSubmit={Formik.handleSubmit}
           >
-            Submit
-          </Button>
-        </Box>
+            <Typography>Add School Picture</Typography>
+            <TextField
+              // helperText="Please enter your name"
+              type="file"
+              inputRef={fileInputRef}
+              onChange={(e) => {
+                addImage(e);
+              }}
+            />
+            {errors?.file && errors.files.message}
+
+            {imageUrl && (
+              <Box>
+                <CardMedia
+                  component={"img"}
+                  height={"240px"}
+                  image={imageUrl}
+                  alt="Uploaded"
+                />
+              </Box>
+            )}
+
+            <TextField
+              // helperText="Please enter your name"
+              name="school_name"
+              label="School Name"
+              onChange={Formik.handleChange}
+              value={Formik.values.school_name}
+              onBlur={Formik.handleBlur}
+            />
+            {Formik.errors.school_name && Formik.touched.school_name ? (
+              <p style={{ color: "red", textTransform: "capitalize" }}>
+                {Formik.errors.school_name}
+              </p>
+            ) : null}
+
+            <TextField
+              // helperText="Please enter your name"
+              name="email"
+              label="Email"
+              onChange={Formik.handleChange}
+              value={Formik.values.email}
+              onBlur={Formik.handleBlur}
+            />
+            {Formik.errors.email && Formik.touched.email ? (
+              <p style={{ color: "red", textTransform: "capitalize" }}>
+                {Formik.errors.email}
+              </p>
+            ) : null}
+
+            <TextField
+              // helperText="Please enter your name"
+              name="owner_name"
+              label="Owner Name"
+              onChange={Formik.handleChange}
+              value={Formik.values.owner_name}
+              onBlur={Formik.handleBlur}
+            />
+            {Formik.errors.owner_name && Formik.touched.owner_name ? (
+              <p style={{ color: "red", textTransform: "capitalize" }}>
+                {Formik.errors.owner_name}
+              </p>
+            ) : null}
+
+            <TextField
+              // helperText="Please enter your name"
+              type="password"
+              name="password"
+              label="Password"
+              onChange={Formik.handleChange}
+              value={Formik.values.password}
+              onBlur={Formik.handleBlur}
+            />
+            {Formik.errors.password && Formik.touched.password ? (
+              <p style={{ color: "red", textTransform: "capitalize" }}>
+                {Formik.errors.password}
+              </p>
+            ) : null}
+
+            <TextField
+              // helperText="Please enter your name"
+              type="password"
+              name="confirm_password"
+              label="Confirm Password"
+              onChange={Formik.handleChange}
+              value={Formik.values.confirm_password}
+              onBlur={Formik.handleBlur}
+            />
+            {Formik.errors.confirm_password &&
+            Formik.touched.confirm_password ? (
+              <p style={{ color: "red", textTransform: "capitalize" }}>
+                {Formik.errors.confirm_password}
+              </p>
+            ) : null}
+
+            <Button
+              sx={{ width: "150px", marginTop: "10px", alignSelf: "center" }}
+              type="submit"
+              variant="contained"
+            >
+              Submit
+            </Button>
+          </Box>
+        </Paper>
       </Box>
     </>
   );

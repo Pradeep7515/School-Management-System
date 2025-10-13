@@ -6,9 +6,9 @@ const {
   getAllAssignments,
   updateAssignmentWithId,
   deleteAssignmentWithId,
-  updateAssignmentStatus,
-  checkStudentAssignmentStatus,
+
   getStudentWithClassId,
+  downloadAssignmentFile,
 } = require("../controllers/assignment.controller");
 const {
   createStatusesForAssignment,
@@ -29,11 +29,11 @@ router.get(
   authMiddleware(["SCHOOL", "TEACHER", "STUDENT"]),
   getAllAssignments
 );
-router.patch(
-  "/status/:id",
-  authMiddleware(["SCHOOL", "principal", "TEACHER"]),
-  updateAssignmentStatus
-);
+// router.patch(
+//   "/status/:id",
+//   authMiddleware(["SCHOOL", "principal", "TEACHER"]),
+//   updateAssignmentStatus
+// );
 router.post(
   "/update/:id",
   authMiddleware(["SCHOOL", "TEACHER"]),
@@ -64,8 +64,13 @@ router.get(
 
 router.get(
   "/fetch-student",
-  authMiddleware(["SCHOOL", "PARENT", "STUDENT"]),
+  authMiddleware(["SCHOOL", "PARENT", "STUDENT", "TEACHER"]),
   getSingleStudentAssignment
+);
+router.get(
+  "/download/:filename",
+  authMiddleware(["STUDENT", "PARENT", "TEACHER"]),
+  downloadAssignmentFile
 );
 
 module.exports = router;

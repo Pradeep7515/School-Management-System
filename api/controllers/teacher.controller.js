@@ -42,6 +42,7 @@ module.exports = {
             proxy_teacher: fields.proxy_teacher
               ? fields.proxy_teacher[0]
               : null,
+            subjects: fields.subjects ? JSON.parse(fields.subjects[0]) : [],
           });
 
           const savedTeacher = await newTeacher.save();
@@ -73,6 +74,7 @@ module.exports = {
               schoolId: teacher.school,
               name: teacher.teacher_name,
               image_url: teacher.teacher_image,
+              subjects: teacher.subjects,
               role: "TEACHER",
             },
             jwtSecret
@@ -86,6 +88,7 @@ module.exports = {
               schoolId: teacher.school,
               teacher_name: teacher.teacher_name,
               image_url: teacher.teacher_image,
+              subjects: teacher.subjects,
               role: "TEACHER",
             },
           });
@@ -121,11 +124,11 @@ module.exports = {
         filterQuery["name"] = { $regex: query.search, $options: "i" }; // case-insensitive
       }
 
-      // Fetch teachers while excluding sensitive fields and populate proxy_teacher
+      // Fetch teachers while excluding sensitive fields and populate proxy_teacher and subjects
       const teachers = await Teacher.find(filterQuery)
         .select("-password") // exclude password
-        .populate("proxy_teacher", "name email");
-      // populate only name and email of proxy teacher
+        .populate("proxy_teacher", "name email")
+        .populate("subjects", "subject_name subject_codename");
 
       res.status(200).json({
         success: true,
@@ -205,10 +208,11 @@ module.exports = {
       const schoolId = req.user.schoolId;
       const teacher = await Teacher.findOne({ _id: id, school: schoolId })
         .select("-password")
-        .populate("proxy_teacher", "name email");
+        .populate("proxy_teacher", "name email")
+        .populate("subjects", "subject_name subject_codename");
 
       if (teacher) {
-        res.status(200).json({ success: true, Teacher });
+        res.status(200).json({ success: true, data: teacher });
       } else {
         res.status(404).json({
           success: false,

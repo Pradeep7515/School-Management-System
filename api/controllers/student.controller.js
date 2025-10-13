@@ -122,6 +122,8 @@ module.exports = {
               first_name: student.first_name,
               last_name: student.last_name,
               image_url: student.student_image,
+              standard: student.standard,
+
               role: "STUDENT",
             },
             jwtSecret
@@ -136,6 +138,7 @@ module.exports = {
               first_name: student.first_name,
               last_name: student.last_name,
               image_url: student.student_image,
+              standard: student.standard,
               role: "STUDENT",
             },
           });
@@ -156,35 +159,6 @@ module.exports = {
       });
     }
   },
-
-  // getStudentsWithQuery: async (req, res) => {
-  //   try {
-  //     const query = Object.fromEntries(Object.entries(req.query || {}));
-  //     const filterQuery = { school: req.user.schoolId };
-
-  //     if (query.search)
-  //       filterQuery["$or"] = [
-  //         { first_name: { $regex: query.search, $options: "i" } },
-  //         { last_name: { $regex: query.search, $options: "i" } },
-  //       ];
-  //     if (query.student_class)
-  //       filterQuery["student_class"] = query.student_class;
-
-  //     const students = await Student.find(filterQuery)
-  //       .populate("student_class")
-  //       .populate("parent")
-  //       .populate("standard");
-
-  //     res
-  //       .status(200)
-  //       .json({ success: true, message: "Success", data: students });
-  //   } catch (error) {
-  //     console.error(error);
-  //     res
-  //       .status(500)
-  //       .json({ success: false, message: "Internal Server Error" });
-  //   }
-  // },
 
   getStudentsWithQuery: async (req, res) => {
     try {
@@ -219,10 +193,21 @@ module.exports = {
 
       // Query with population
       const students = await Student.find(filterQuery)
-        .select("-password -sensitiveField") // exclude sensitive fields
-        .populate("student_class")
-        .populate("parent", "first_name last_name phone")
+        .select("-password") // exclude sensitive fields
+        .populate({
+          path: "student_class",
+          model: "Class",
+          populate: {
+            path: "class_standard",
+            model: "Standard",
+          },
+        })
+        .populate({
+          path: "parent",
+          model: "Parent",
+        })
         .populate("standard", "name total_fees")
+        .populate("school", "school_name")
         .sort({ first_name: 1 })
         .skip(skip)
         .limit(limit)
@@ -260,7 +245,10 @@ module.exports = {
       })
         .select("-password")
         .populate("student_class")
-        .populate("parent")
+        .populate({
+          path: "parent",
+          model: "Parent",
+        })
         .populate("standard");
       if (!student)
         return res
@@ -304,7 +292,10 @@ module.exports = {
         school: schoolId,
       })
         .populate("student_class")
-        .populate("parent");
+        .populate({
+          path: "parent",
+          model: "Parent",
+        });
       res.status(200).json({
         success: true,
         message: "Assignments fetched successfully",
@@ -328,7 +319,10 @@ module.exports = {
         const student = await Student.findOne({
           _id: id,
           school: schoolId,
-        }).populate("parent");
+        }).populate({
+          path: "parent",
+          model: "Parent",
+        });
         if (!student)
           return res
             .status(404)

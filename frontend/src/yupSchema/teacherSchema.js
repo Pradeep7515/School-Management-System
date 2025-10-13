@@ -17,6 +17,7 @@ export const teacherSchema = yup.object({
     .string()
     .min(8, "Password must be at least 8 characters long")
     .oneOf([yup.ref("password"), null], "Passwords must match"),
+  subjects: yup.array().of(yup.string()).default([]),
 });
 
 export const teacherEditSchema = yup.object({
@@ -33,4 +34,5 @@ export const teacherEditSchema = yup.object({
     .string()
     .min(8, "Password must be at least 8 characters long")
     .oneOf([yup.ref("password"), null], "Passwords must match"),
+  subjects: yup.array().of(yup.string()).default([]),
 });

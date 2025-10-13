@@ -9,14 +9,17 @@ module.exports = {
       const query = req.query || {};
       const filterQuery = { school: req.user.schoolId };
 
-      if (query.class_text) {
-        filterQuery.class_text = { $regex: query.class_text, $options: "i" };
+      if (query.class_standard) {
+        filterQuery.class_standard = {
+          $regex: query.class_standard,
+          $options: "i",
+        };
         // Case-insensitive match
       }
 
-      const allClasses = await Class.find(filterQuery).sort({
-        class_text: 1,
-      });
+      const allClasses = await Class.find(filterQuery).populate(
+        "class_standard"
+      );
       res.status(200).json({
         success: true,
         message: "Success in fetching all classes",
@@ -38,7 +41,9 @@ module.exports = {
       const allClasses = await Class.findOne({
         school: schoolId,
         _id: classId,
-      }).populate("attendee");
+      })
+        .populate("attendee")
+        .populate("class_standard");
       res.status(200).json({
         success: true,
         message: "Success in fetching single class",
@@ -60,7 +65,9 @@ module.exports = {
       const Classes = await Class.find({
         school: schoolId,
         attendee: attendeeId,
-      }).populate("attendee");
+      })
+        .populate("attendee")
+        .populate("class_standard");
       res.status(200).json({
         success: true,
         message: "Success in fetching attendee class",
@@ -79,8 +86,8 @@ module.exports = {
     try {
       const section = await Class.findOne({
         school: req.user.schoolId,
-        class_text: req.body.class_text,
-        class_num: req.body.class_num.toUpperCase(),
+        class_standard: req.body.class_standard,
+        class_section: req.body.class_section,
       });
       if (section) {
         return res.status(409).json({
@@ -90,8 +97,8 @@ module.exports = {
       }
       const newClass = new Class({
         school: req.user.schoolId,
-        class_text: req.body.class_text,
-        class_num: req.body.class_num.toUpperCase(),
+        class_standard: req.body.class_standard,
+        class_section: req.body.class_section.toUpperCase(),
         // attendee: req.body.attendee,
       });
 
@@ -190,8 +197,8 @@ module.exports = {
           });
           return {
             _id: cls._id,
-            class_text: cls.class_text,
-            class_num: cls.class_num,
+            class_standard: cls.class_standard,
+            class_section: cls.class_section,
             studentCount: count,
             isFull: count >= 3,
           };

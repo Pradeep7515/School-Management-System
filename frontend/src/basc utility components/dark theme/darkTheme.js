@@ -5,6 +5,9 @@ let darkTheme = createTheme({
     mode: "dark",
     primary: { main: "#1E90EF" },
     secondary: { main: "#ff4081" },
+    background: {
+      footer: "#0D1117",
+    },
   },
   components: {
     MuiCssBaseline: {
@@ -70,15 +73,6 @@ let darkTheme = createTheme({
           color: "black",
           backgroundColor: "#1E90EF",
           borderColor: "#1E90EF",
-        },
-      },
-    },
-
-    MuiBox: {
-      styleOverrides: {
-        ".css-13eic7x:hover": {
-          backgroundColor: "#e4e8ec",
-          color: "black",
         },
       },
     },

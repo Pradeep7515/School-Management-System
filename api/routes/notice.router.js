@@ -31,12 +31,12 @@ router.get(
 
 router.patch(
   "/update/:id",
-  authMiddleware(["SCHOOL", "principal"]),
+  authMiddleware(["SCHOOL", "principal", "clerk"]),
   updateCalssWithId
 );
 router.delete(
   "/delete/:id",
-  authMiddleware(["SCHOOL", "principal"]),
+  authMiddleware(["SCHOOL", "principal", "clerk"]),
   deleteNoticeWithId
 );
 

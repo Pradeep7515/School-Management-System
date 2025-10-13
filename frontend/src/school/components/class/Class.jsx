@@ -44,21 +44,21 @@ export default function Class() {
         setMessageType("error");
       });
   };
-  const handleEdit = (id, class_text, class_num) => {
+  const handleEdit = (id, class_standard, class_section) => {
     // console.log(id);
     setEdit(true);
     setEditId(id);
-    Formik.setFieldValue("class_text", class_text);
-    Formik.setFieldValue("class_num", class_num);
+    Formik.setFieldValue("class_standard", class_standard);
+    Formik.setFieldValue("class_section", class_section);
   };
   const Formik = useFormik({
     initialValues: {
-      class_text: "",
-      class_num: "",
+      class_standard: "",
+      class_section: "",
     },
     validationSchema: classSchema,
     onSubmit: (values) => {
-      // console.log(values);
+      console.log(values);
       if (edit) {
         axios
           .patch(`${baseApi}/class/update/${editId}`, { ...values })
@@ -76,7 +76,10 @@ export default function Class() {
         Formik.resetForm();
       } else {
         axios
-          .post(`${baseApi}/class/create`, { ...values })
+          .post(`${baseApi}/class/create`, {
+            class_standard: values.class_standard,
+            class_section: values.class_section,
+          })
           .then((resp) => {
             // console.log("Class added successfully", resp);
             setMessage(resp.data.message);
@@ -95,10 +98,12 @@ export default function Class() {
   });
 
   const groupedClasses = classes.reduce((acc, cls) => {
-    if (!acc[cls.class_text]) acc[cls.class_text] = [];
-    acc[cls.class_text].push(cls);
+    const key = cls.class_standard?.standard || "Unknown Standard";
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(cls);
     return acc;
   }, {});
+
   const [standards, setStandards] = useState([]);
 
   const fetchStandard = () => {
@@ -117,7 +122,7 @@ export default function Class() {
     axios
       .get(`${baseApi}/class/all`)
       .then((resp) => {
-        // console.log(resp);
+        console.log(resp);
         setClasses(resp.data.data);
       })
       .catch((e) => {
@@ -175,37 +180,37 @@ export default function Class() {
             <Select
               label="Select Standard"
               onChange={(e) => {
-                Formik.setFieldValue("class_text", e.target.value);
+                Formik.setFieldValue("class_standard", e.target.value);
               }}
-              value={Formik.values.class_text}
+              value={Formik.values.class_standard}
             >
               <MenuItem value="">Select class</MenuItem>
               {standards &&
                 standards.map((x) => {
                   return (
-                    <MenuItem key={x.id} value={x.standard}>
+                    <MenuItem key={x._id} value={x._id}>
                       {x.standard}
                     </MenuItem>
                   );
                 })}
             </Select>
           </FormControl>
-          {Formik.errors.class_text && Formik.touched.class_text ? (
+          {Formik.errors.class_standard && Formik.touched.class_standard ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.class_text}
+              {Formik.errors.class_standard}
             </p>
           ) : null}
 
           <TextField
-            name="class_num"
+            name="class_section"
             label="Section"
             onChange={Formik.handleChange}
-            value={Formik.values.class_num.toLocaleUpperCase()}
+            value={Formik.values.class_section.toLocaleUpperCase()}
             onBlur={Formik.handleBlur}
           />
-          {Formik.errors.class_num && Formik.touched.class_num ? (
+          {Formik.errors.class_section && Formik.touched.class_section ? (
             <p style={{ color: "red", textTransform: "capitalize" }}>
-              {Formik.errors.class_num}
+              {Formik.errors.class_section}
             </p>
           ) : null}
           <Button sx={{ width: "120px" }} variant="contained" type="submit">
@@ -240,8 +245,9 @@ export default function Class() {
               },
             }}
           >
+            <Box>button</Box>
             <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-              {classText.charAt(0).toUpperCase() + classText.slice(1)}
+              Standard : {classText}
             </Typography>
             <Box
               sx={{ ml: 2, display: "flex", flexDirection: "column", gap: 1 }}
@@ -262,17 +268,19 @@ export default function Class() {
                   }}
                 >
                   <Typography sx={{ fontSize: "1rem", fontWeight: 500 }}>
-                    -{" "}
-                    {cls.class_text.charAt(0).toUpperCase() +
-                      cls.class_text.slice(1)}{" "}
-                    [{cls.class_num}]
+                    - Class : {cls.class_standard?.standard} [
+                    {cls.class_section}]
                   </Typography>
                   <Box sx={{ display: "flex", gap: 1 }}>
                     <Button
                       variant="outlined"
                       size="small"
                       onClick={() =>
-                        handleEdit(cls._id, cls.class_text, cls.class_num)
+                        handleEdit(
+                          cls._id,
+                          cls.class_standard.standard,
+                          cls.class_section
+                        )
                       }
                     >
                       Edit

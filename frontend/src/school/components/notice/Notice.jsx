@@ -15,6 +15,14 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import InputLabel from "@mui/material/InputLabel";
+import {
+  TableContainer,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 
 export default function Notice() {
   const [notices, setNotices] = useState([]);
@@ -33,43 +41,57 @@ export default function Notice() {
   };
 
   const handleDelete = (id) => {
-    axios
-      .delete(`${baseApi}/notice/delete/${id}`)
-      .then((resp) => {
-        console.log(resp);
-        setMessage(resp.data.message);
-        setMessageType("success");
-      })
-      .catch((e) => {
-        console.log(e);
-        setMessage(e.response?.data?.message || "Error deleting Notice");
-        setMessageType("error");
-      });
+    if (confirm("Are you sure you want to delete this notice?")) {
+      axios
+        .delete(`${baseApi}/notice/delete/${id}`)
+        .then((resp) => {
+          console.log(resp);
+          setMessage(resp.data.message);
+          setMessageType("success");
+        })
+        .catch((e) => {
+          console.log(e);
+          setMessage(e.response?.data?.message || "Error deleting Notice");
+          setMessageType("error");
+        });
+    }
   };
-  const handleEdit = (id, title, message, audience) => {
+  const handleEdit = (id, title, message, audience, standard) => {
     console.log(id);
     setEdit(true);
     setEditId(id);
     Formik.setFieldValue("title", title);
     Formik.setFieldValue("message", message);
     Formik.setFieldValue("audience", audience);
+    Formik.setFieldValue("standard", standard || "");
   };
   const Formik = useFormik({
     initialValues: {
       title: "",
       message: "",
       audience: "",
+      standard: "",
     },
     validationSchema: noticeSchema,
     onSubmit: (values) => {
-      console.log(values);
+      console.log("Form values before processing:", values);
+
+      // Remove empty standard field or set to null
+      const processedValues = { ...values };
+      if (
+        processedValues.standard === "" ||
+        processedValues.standard === "All"
+      ) {
+        processedValues.standard = null;
+      }
+
       if (edit) {
         axios
-          .patch(`${baseApi}/notice/update/${editId}`, { ...values })
+          .patch(`${baseApi}/notice/update/${editId}`, processedValues)
           .then((resp) => {
             setMessage(resp.data.message);
             setMessageType("success");
-            // cancelEdit();
+            cancelEdit();
           })
           .catch((e) => {
             console.log("Error in updated Notice", e.response?.data?.message);
@@ -80,11 +102,12 @@ export default function Notice() {
         Formik.resetForm();
       } else {
         axios
-          .post(`${baseApi}/notice/create`, { ...values })
+          .post(`${baseApi}/notice/create`, processedValues)
           .then((resp) => {
             console.log("Notice added successfully", resp);
-            setMessage(resp.data.data);
+            setMessage(resp.data.message);
             setMessageType("success");
+            cancelEdit();
           })
           .catch((e) => {
             console.log("Error in added Notice", e.response?.data?.message);
@@ -96,6 +119,21 @@ export default function Notice() {
       }
     },
   });
+
+  const [standards, setStandards] = useState([]);
+
+  const fetchAllStandards = () => {
+    axios
+      .get(`${baseApi}/standard/all`)
+      .then((resp) => {
+        // console.log(resp);
+        setStandards(resp.data.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  };
+
   const fetchAllNotices = () => {
     axios
       .get(`${baseApi}/notice/all`, {
@@ -104,7 +142,7 @@ export default function Notice() {
         },
       })
       .then((resp) => {
-        // console.log(resp);
+        console.log(resp);
         setNotices(resp.data.data);
       })
       .catch((e) => {
@@ -114,6 +152,9 @@ export default function Notice() {
   useEffect(() => {
     fetchAllNotices();
   }, [message]);
+  useEffect(() => {
+    fetchAllStandards();
+  }, []);
   return (
     <>
       {message && (
@@ -124,133 +165,181 @@ export default function Notice() {
         />
       )}
       <h1>Notice</h1>
-      <Box
-        component="form"
-        sx={{
-          "& > :not(style)": { m: 1 },
-          display: "flex",
-          flexDirection: "column",
-          width: "50vw",
-          minHeight: "230px",
-          margin: "auto",
-        }}
-        onSubmit={Formik.handleSubmit}
-      >
-        {edit ? (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Edit Notice
-          </Typography>
-        ) : (
-          <Typography
-            variant="h4"
-            sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
-          >
-            Add New Notice
-          </Typography>
-        )}
+      <Paper>
+        <Box
+          component="form"
+          sx={{
+            "& > :not(style)": { m: 1 },
+            display: "flex",
+            flexDirection: "column",
+            width: "50vw",
+            margin: "auto",
+          }}
+          onSubmit={Formik.handleSubmit}
+        >
+          {edit ? (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
+            >
+              Edit Notice
+            </Typography>
+          ) : (
+            <Typography
+              variant="h4"
+              sx={{ textAlign: "center", margin: "20px", fontWeight: "700%" }}
+            >
+              Add New Notice
+            </Typography>
+          )}
 
-        <TextField
-          name="title"
-          label="Title"
-          onChange={Formik.handleChange}
-          value={Formik.values.title}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.title && Formik.touched.title ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.title}
-          </p>
-        ) : null}
-
-        <TextField
-          multiline
-          rows={4}
-          name="message"
-          label="Message"
-          onChange={Formik.handleChange}
-          value={Formik.values.message}
-          onBlur={Formik.handleBlur}
-        />
-        {Formik.errors.message && Formik.touched.message ? (
-          <p style={{ color: "red", textTransform: "capitalize" }}>
-            {Formik.errors.message}
-          </p>
-        ) : null}
-        <FormControl fullWidth sx={{ mt: "10px" }}>
-          <InputLabel id="demo-simple-select-label">Subject</InputLabel>
-          <Select
-            name="audience"
+          <TextField
+            name="title"
+            label="Title"
             onChange={Formik.handleChange}
+            value={Formik.values.title}
             onBlur={Formik.handleBlur}
-            label="Audience"
-            variant="filled"
-            fullWidth
-            value={Formik.values.audience || ""}
-          >
-            <MenuItem value="">Select audience</MenuItem>
-            {/* <MenuItem value="All">All</MenuItem> */}
-            <MenuItem value="student">Students</MenuItem>
-            <MenuItem value="teacher">Teachers</MenuItem>
-            <MenuItem value="parent">Parents</MenuItem>
-          </Select>
-        </FormControl>
+          />
+          {Formik.errors.title && Formik.touched.title ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.title}
+            </p>
+          ) : null}
 
-        <Button sx={{ width: "120px" }} variant="contained" type="submit">
-          Submit
-        </Button>
+          <TextField
+            multiline
+            rows={4}
+            name="message"
+            label="Message"
+            onChange={Formik.handleChange}
+            value={Formik.values.message}
+            onBlur={Formik.handleBlur}
+          />
+          {Formik.errors.message && Formik.touched.message ? (
+            <p style={{ color: "red", textTransform: "capitalize" }}>
+              {Formik.errors.message}
+            </p>
+          ) : null}
+          <FormControl sx={{ mt: "10px" }}>
+            <InputLabel id="demo-simple-select-label">Subject</InputLabel>
+            <Select
+              name="audience"
+              onChange={Formik.handleChange}
+              onBlur={Formik.handleBlur}
+              label="Audience"
+              fullWidth
+              value={Formik.values.audience || ""}
+            >
+              <MenuItem value="">Select audience</MenuItem>
+              {/* <MenuItem value="All">All</MenuItem> */}
+              <MenuItem value="student">Students</MenuItem>
+              <MenuItem value="teacher">Teachers</MenuItem>
+              <MenuItem value="parent">Parents</MenuItem>
+            </Select>
+          </FormControl>
 
-        {edit && (
+          {Formik.values.audience === "student" && (
+            <FormControl fullWidth sx={{ mt: "10px" }}>
+              <InputLabel id="demo-simple-select-label">Standard</InputLabel>
+              <Select
+                name="standard"
+                onChange={Formik.handleChange}
+                onBlur={Formik.handleBlur}
+                label="Standard"
+                fullWidth
+                value={Formik.values.standard || ""}
+              >
+                <MenuItem value="">Select Standard</MenuItem>
+                <MenuItem value="All">All</MenuItem>
+                {standards.map((x) => {
+                  return (
+                    <MenuItem key={x._id} value={x._id}>
+                      {x.standard}{" "}
+                    </MenuItem>
+                  );
+                })}
+              </Select>
+            </FormControl>
+          )}
+
           <Button
-            onClick={cancelEdit}
-            sx={{ width: "120px" }}
-            variant="outlined"
-            type="button"
+            sx={{ width: "100%", mb: 2 }}
+            variant="contained"
+            type="submit"
           >
-            Cancel
+            Submit
           </Button>
-        )}
-      </Box>
+
+          {edit && (
+            <Button
+              onClick={cancelEdit}
+              sx={{ width: "100%", mb: 2 }}
+              variant="outlined"
+              type="button"
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </Paper>
       <Box
         component={"div"}
         sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
       >
-        {notices &&
-          notices.map((x) => {
-            return (
-              <Paper key={x._id} sx={{ m: 2, p: 2, width: "100vw" }}>
-                <Box component={"div"}>
-                  <Typography variant="h4">
-                    <b>Title:</b> {x.title}
-                  </Typography>
-                  <Typography variant="h4">
-                    <b>Message:</b>
-                    {x.message}
-                  </Typography>
-                  <Typography variant="h4">
-                    <b>Audience:</b> {x.audience}
-                  </Typography>
-                </Box>
-                <Box>
-                  <Button
-                    onClick={() => {
-                      handleEdit(x._id, x.title, x.message, x.audience);
-                    }}
-                  >
-                    <EditIcon />
-                  </Button>
-                  <Button
-                    onClick={() => handleDelete(x._id)}
-                    sx={{ color: "red" }}
-                  >
-                    <DeleteIcon />
-                  </Button>
-                </Box>
-              </Paper>
-            );
-          })}
+        <TableContainer component={Paper} sx={{ mt: 4 }}>
+          <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+            <TableHead>
+              <TableRow>
+                <TableCell align="left">No</TableCell>
+                <TableCell align="center">Title</TableCell>
+                <TableCell align="center">Message</TableCell>
+                <TableCell align="center">Audience</TableCell>
+                <TableCell align="right">Action</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {notices.map((x) => (
+                <TableRow
+                  key={x._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left" component="th" scope="row">
+                    {notices.indexOf(x) + 1}
+                  </TableCell>
+                  <TableCell align="center" component="th" scope="row">
+                    {x.title}
+                  </TableCell>
+                  <TableCell align="center">{x.message}</TableCell>
+                  <TableCell align="center">{x.audience}</TableCell>
+
+                  <TableCell align="right">
+                    <Box>
+                      <Button
+                        onClick={() => {
+                          handleEdit(
+                            x._id,
+                            x.title,
+                            x.message,
+                            x.audience,
+                            x.standard?._id
+                          );
+                        }}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        onClick={() => handleDelete(x._id)}
+                        sx={{ color: "red" }}
+                      >
+                        Delete
+                      </Button>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </Box>
     </>
   );

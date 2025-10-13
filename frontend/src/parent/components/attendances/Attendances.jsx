@@ -83,7 +83,16 @@ export default function AttendanceStudent() {
   return (
     <>
       <h1>Attendance Details</h1>
-      <Grid container spacing={2}>
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          display: "flex",
+          justifyContent: "space-around",
+          alignItems: "center",
+          mt: 3,
+        }}
+      >
         <Grid item xs={12} md={6}>
           <Item>
             {attendanceData.length > 0 ? (
@@ -102,6 +111,16 @@ export default function AttendanceStudent() {
             ) : (
               <p>No attendance data to display</p>
             )}
+            <div className="mt-4 flex justify-center gap-4 text-sm text-gray-600">
+              <span className="flex items-center gap-2">
+                <span className="w-3 h-3 bg-green-500 rounded-full"></span>
+                Present: {present}
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="w-3 h-3 bg-red-500 rounded-full"></span>
+                Absent: {absent}
+              </span>
+            </div>
           </Item>
         </Grid>
         <Grid item xs={12} md={6}>

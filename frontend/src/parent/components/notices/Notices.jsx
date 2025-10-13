@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from "react";
-import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import axios from "axios";
 import Paper from "@mui/material/Paper";
 import { baseApi } from "../../../environment";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 // 6:23:30
 export default function ShowNotices() {
   const [notices, setNotices] = useState([]);
@@ -27,32 +34,49 @@ export default function ShowNotices() {
   }, []);
   return (
     <>
-      <h1>Notice</h1>
+      <Typography variant="h5" sx={{ mt: 2, mb: 2, textAlign: "center" }}>
+        Notice Details
+      </Typography>
 
-      <Box
-        component={"div"}
-        sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
-      >
-        {notices &&
-          notices.map((x) => {
-            return (
-              <Paper key={x._id} sx={{ m: 2, p: 2 }}>
-                <Box component={"div"}>
-                  <Typography variant="h6">
-                    <b>Title:</b> {x.title}
-                  </Typography>
-                  <Typography variant="h6">
-                    <b>Message:</b>
-                    {x.message}
-                  </Typography>
-                  <Typography variant="h6">
-                    <b>Audience:</b> {x.audience}
-                  </Typography>
-                </Box>
-              </Paper>
-            );
-          })}
-      </Box>
+      <TableContainer component={Paper} sx={{ mt: 2 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="simple table">
+          <TableHead>
+            <TableRow>
+              <TableCell>No</TableCell>
+              <TableCell align="right">Date</TableCell>
+              <TableCell align="right">Title</TableCell>
+              <TableCell align="right">Message</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {notices.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  No Notice Found
+                </TableCell>
+              </TableRow>
+            ) : (
+              notices.map((notice) => (
+                <TableRow
+                  key={notice._id}
+                  sx={{
+                    "&:last-child td, &:last-child th": { border: 0 },
+                  }}
+                >
+                  <TableCell component="th" scope="row">
+                    {notices.indexOf(notice) + 1}
+                  </TableCell>
+                  <TableCell align="right">
+                    {notice.createAt.split("T")[0]}
+                  </TableCell>
+                  <TableCell align="right">{notice.title}</TableCell>
+                  <TableCell align="right">{notice.message}</TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }

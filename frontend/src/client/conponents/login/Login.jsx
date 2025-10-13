@@ -41,8 +41,18 @@ export default function Login() {
       else if (role === "parent")
         URL = "http://localhost:5000/api/parent/login";
 
+      // For clerk/principal, include role in payload for role-specific validation
+      const payload =
+        role === "clerk" || role === "principal" ? { ...values, role } : values;
+
+      console.log("Login payload being sent:", {
+        email: values.email,
+        passwordLength: values.password.length,
+        passwordFirstChars: values.password.substring(0, 15),
+      });
+
       axios
-        .post(URL, values)
+        .post(URL, payload)
         .then((resp) => {
           // Save JWT token from response
           const token = resp.data.token || resp.headers["authorization"];
@@ -82,12 +92,15 @@ export default function Login() {
       sx={{
         background:
           "url(https://cdn.pixabay.com/photo/2017/08/12/21/42/back2school-2635456_1280.png)",
-        backgroundSize: "cover",
+        backgroundSize: "cover", // cover the entire viewport
+        backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        height: "100%",
-        minHeight: "80vh",
-        paddingTop: "60px",
-        paddingBottom: "60px",
+        width: "100vw", // full width
+        height: "calc(100vh - 125.5px)",
+        overflow: "hidden", // hide scrollbars
+        display: "flex", // center the content
+        justifyContent: "center",
+        alignItems: "center",
       }}
     >
       {message && (
@@ -97,17 +110,25 @@ export default function Login() {
           handleClose={handleMessageClose}
         />
       )}
-      <Paper sx={{ width: "50vw", minHeight: "230px", margin: "auto" }}>
+      <Paper
+        sx={{
+          width: { xs: "90vw", sm: "60vw", md: "40vw" }, // responsive
+          p: 3,
+          borderRadius: 3,
+          boxShadow: 6,
+        }}
+      >
         <Box
           component="form"
           sx={{
             "& > :not(style)": { m: 1 },
             display: "flex",
             flexDirection: "column",
+            gap: 1,
           }}
           onSubmit={Formik.handleSubmit}
         >
-          <Typography variant="h2" sx={{ textAlign: "center", margin: "20px" }}>
+          <Typography variant="h4" sx={{ textAlign: "center", margin: "20px" }}>
             Login
           </Typography>
 

@@ -79,8 +79,7 @@ export default function ExamStudentDetail() {
         error.response?.data?.message || "Error submitting assignment"
       );
       setMessageType("error");
-    }
-    finally {
+    } finally {
       setSubmitting(false);
     }
   };
@@ -163,13 +162,17 @@ export default function ExamStudentDetail() {
                         error={
                           assignmentStatus[student._id] !== undefined &&
                           assignmentStatus[student._id] !== "" &&
-                          (Number.isNaN(Number(assignmentStatus[student._id])) ||
+                          (Number.isNaN(
+                            Number(assignmentStatus[student._id])
+                          ) ||
                             Number(assignmentStatus[student._id]) < 0)
                         }
                         helperText={
                           assignmentStatus[student._id] !== undefined &&
                           assignmentStatus[student._id] !== "" &&
-                          (Number.isNaN(Number(assignmentStatus[student._id])) ||
+                          (Number.isNaN(
+                            Number(assignmentStatus[student._id])
+                          ) ||
                             Number(assignmentStatus[student._id]) < 0)
                             ? "Enter a non-negative number"
                             : ""

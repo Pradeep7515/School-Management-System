@@ -61,13 +61,24 @@ module.exports = {
 
   loginClerk: async (req, res) => {
     try {
-      const { email, password } = req.body;
-      const clerk = await Clerk.findOne({ email }).populate("school");
+      const { email, password, role } = req.body;
+
+      // Ensure role is provided (clerk or principal)
+      if (!role) {
+        return res.status(400).json({
+          success: false,
+          message: "Role is required (clerk or principal)",
+        });
+      }
+
+      // Find by email AND role to ensure correct user type logs in
+      const clerk = await Clerk.findOne({ email, role }).populate("school");
 
       if (!clerk)
-        return res
-          .status(401)
-          .json({ success: false, message: "Email not registered" });
+        return res.status(401).json({
+          success: false,
+          message: "Email not registered",
+        });
 
       const isMatch = bcrypt.compareSync(password, clerk.password);
       if (!isMatch)

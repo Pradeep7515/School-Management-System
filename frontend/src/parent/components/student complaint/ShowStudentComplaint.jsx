@@ -3,6 +3,12 @@ import axios from "axios";
 import { Box, Typography, Paper, Link, CircularProgress } from "@mui/material";
 import { baseApi } from "../../../environment";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 
 export default function ShowStudentComplaint() {
   const [complaints, setComplaints] = useState([]);
@@ -75,48 +81,62 @@ export default function ShowStudentComplaint() {
         My Complaints
       </Typography>
 
-      {complaints.length === 0 && (
-        <Typography sx={{ textAlign: "center", mt: 2 }}>
-          No complaints found.
-        </Typography>
-      )}
-
-      {complaints.map((c) => (
-        <Paper key={c._id} sx={{ p: 2, m: 1 }}>
-          <Typography>
-            <b>Title:</b> {c.title}
-          </Typography>
-          <Typography>
-            <b>Message:</b> {c.message}
-          </Typography>
-          <Typography>
-            <b>Date:</b> {new Date(c.createdAt).toLocaleString()}
-          </Typography>
-
-          {/* Multiple attachments */}
-          <Typography>
-            <b>Attachments:</b>
-          </Typography>
-          {Array.isArray(c.complain_images) && c.complain_images.length > 0 && (
-            <Typography
-              sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
-            >
-              {c.complain_images.map((img, i) => (
-                <Link
-                  key={i}
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    downloadFile(img);
-                  }}
-                >
-                  {img}
-                </Link>
-              ))}
-            </Typography>
-          )}
-        </Paper>
-      ))}
+      <TableContainer component={Paper}>
+        <Table sx={{ minWidth: 650 }} aria-label="exam results table">
+          <TableHead>
+            <TableRow>
+              <TableCell>
+                <b>No</b>
+              </TableCell>
+              <TableCell>
+                <b>Title</b>
+              </TableCell>
+              <TableCell>
+                <b>Message</b>
+              </TableCell>
+              <TableCell>
+                <b>Date</b>
+              </TableCell>
+              <TableCell align="right">
+                <b>Files</b>
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {complaints.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell>{complaints.indexOf(r) + 1}</TableCell>
+                <TableCell>{r.title || "-"}</TableCell>
+                <TableCell>{r.message || "-"}</TableCell>
+                <TableCell>
+                  {new Date(r.createdAt).toLocaleString() || "-"}
+                </TableCell>
+                <TableCell align="right">
+                  {Array.isArray(r.complain_images) &&
+                  r.complain_images.length > 0 ? (
+                    r.complain_images.map((img, i) => (
+                      <React.Fragment key={i}>
+                        <Link
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            downloadFile(img);
+                          }}
+                        >
+                          {img}
+                        </Link>
+                        <br />
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <span>No files</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }

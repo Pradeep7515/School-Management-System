@@ -1,8 +1,10 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import React from "react";
+import { useTheme } from "@mui/material/styles";
 
 export default function Footer() {
+  const theme = useTheme();
   return (
     <>
       <Box
@@ -11,6 +13,7 @@ export default function Footer() {
           justifyContent: "center",
           alignItems: "center",
           flexDirection: "column",
+          backgroundColor: theme.palette.background.footer,
         }}
         component={"div"}
       >

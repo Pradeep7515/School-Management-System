@@ -6,11 +6,11 @@ const standardSchema = new mongoose.Schema({
     ref: "School",
   },
   standard: {
-    type: String,
+    type: Number,
     required: true,
   },
   total_fees: {
-    type: String,
+    type: Number,
     required: true,
   },
 

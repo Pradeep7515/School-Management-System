@@ -79,24 +79,70 @@ module.exports = {
   updateMeetingStatus: async (req, res) => {
     try {
       const { id } = req.params;
-      const { status } = req.body;
+      const { status } = req.body || {};
 
-      if (!["Scheduled", "Completed", "Cancelled"].includes(status)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid status value",
+      // Fetch existing meeting first
+      const existing = await Meeting.findById(id);
+      if (!existing) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Meeting not found" });
+      }
+
+      const validStatuses = ["Scheduled", "Completed", "Cancelled"];
+
+      // If an explicit status is provided, validate and apply it
+      if (typeof status !== "undefined") {
+        if (!validStatuses.includes(status)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid status value",
+          });
+        }
+
+        const updated = await Meeting.findByIdAndUpdate(
+          id,
+          { status },
+          { new: true }
+        );
+
+        return res.status(200).json({
+          success: true,
+          message: "Meeting status updated successfully",
+          data: updated,
+        });
+      }
+
+      // No explicit status provided: auto-compute
+      const now = new Date();
+      let computedStatus = existing.status; // default to current
+
+      if (existing.status !== "Cancelled") {
+        if (existing.end_time instanceof Date && existing.end_time < now) {
+          computedStatus = "Completed";
+        } else {
+          computedStatus = "Scheduled";
+        }
+      }
+
+      // If no change is needed, return existing
+      if (computedStatus === existing.status) {
+        return res.status(200).json({
+          success: true,
+          message: "Meeting status is up-to-date",
+          data: existing,
         });
       }
 
       const meeting = await Meeting.findByIdAndUpdate(
         id,
-        { status },
+        { status: computedStatus },
         { new: true }
       );
 
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
-        message: "Meeting status updated successfully",
+        message: "Meeting status updated automatically",
         data: meeting,
       });
     } catch (error) {

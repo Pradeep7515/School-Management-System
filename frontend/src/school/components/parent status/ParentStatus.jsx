@@ -22,7 +22,18 @@ export default function ParentStatus() {
     try {
       const res = await axios.get(`${baseApi}/parent/parents`);
       const data = await res.data;
-      if (data.success) setParents(data.data);
+
+      if (data.success) {
+        // Filter parents to only include those with at least one approved guardian
+        const approvedParents = data.data.filter((parent) =>
+          parent.guardians?.some(
+            (guardian) =>
+              guardian.approved === true || guardian.approved === false
+          )
+        );
+
+        setParents(approvedParents);
+      }
     } catch (err) {
       console.error("Failed to fetch parents:", err);
     } finally {

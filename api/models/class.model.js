@@ -5,11 +5,11 @@ const classSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "School",
   },
-  class_text: {
-    type: String,
-    required: true,
+  class_standard: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Standard",
   },
-  class_num: {
+  class_section: {
     type: String,
     required: true,
   },

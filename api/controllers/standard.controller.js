@@ -4,7 +4,9 @@ module.exports = {
   getAllStandard: async (req, res) => {
     try {
       const schoolId = req.user.schoolId;
-      const allStandard = await Standard.find({ school: schoolId });
+      const allStandard = await Standard.find({ school: schoolId }).sort({
+        standard: 1,
+      });
       res.status(200).json({
         success: true,
         message: "Success in fetching all classes",
@@ -43,11 +45,23 @@ module.exports = {
 
   createStandard: async (req, res) => {
     try {
+      const standard = await Standard.findOne({
+        school: req.user.schoolId,
+        standard: req.body.standard,
+      });
+
       const newStandard = new Standard({
         school: req.user.schoolId,
         standard: req.body.standard,
         total_fees: req.body.total_fees,
       });
+
+      if (standard) {
+        return res.status(400).json({
+          success: false,
+          message: "Standard already exists",
+        });
+      }
 
       await newStandard.save();
       res.status(200).json({

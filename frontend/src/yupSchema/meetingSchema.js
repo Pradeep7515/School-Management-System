@@ -7,11 +7,6 @@ export const meetingSchema = yup.object({
     .oneOf(["Parent-Teacher", "Parent", "Teacher"])
     .required("Meeting type is required"),
   date: yup.date().required("Date is required"),
-  // start_time: yup.date().required("Start time is required"),
-  // end_time: yup
-  //   .date()
-  //   .min(yup.ref("start_time"), "End time cannot be before start time")
-  //   .required("End time is required"),
   start_time: yup
     .string()
     .matches(

@@ -44,6 +44,11 @@ const teacherSchema = new mongoose.Schema({
     ref: "Teacher", // references another teacher
     default: null,
   },
+  subjects: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Subject", // references subjects taught by the teacher
+    default: [],
+  }],
   createAt: {
     type: Date,
     default: new Date(),

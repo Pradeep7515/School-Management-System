@@ -17,7 +17,8 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Button from "@mui/material/Button";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 export default function AssignmentStudentDetails() {
   const { classId, assignmentId } = useParams();
@@ -28,6 +29,7 @@ export default function AssignmentStudentDetails() {
   const [messageType, setMessageType] = useState("success");
 
   const handleMessageClose = () => setMessage("");
+  const navigate = useNavigate();
 
   // Update local selection
   const handleAssignment = (studentId, status) => {
@@ -123,6 +125,16 @@ export default function AssignmentStudentDetails() {
           handleClose={handleMessageClose}
         />
       )}
+
+      <Box sx={{ p: 2 }}>
+        <Button
+          variant="outlined"
+          startIcon={<ArrowBackIcon />}
+          onClick={() => navigate(-1)}
+        >
+          Back
+        </Button>
+      </Box>
 
       {students.length > 0 ? (
         <TableContainer component={Paper}>

@@ -63,6 +63,7 @@ import Result from "./student/components/exam result/Result.jsx";
 import StudentResult from "./teacher/components/examinations/StudentResult.jsx";
 import StudentResultDetail from "./parent/components/student result/StudentResultDetail.jsx";
 import ShowStudentComplaint from "./parent/components/student complaint/ShowStudentComplaint.jsx";
+import SingleStudentDetail from "./school/components/students/SingleStudentDetail.jsx";
 
 function App() {
   const { dark } = useContext(AuthContext);
@@ -90,6 +91,7 @@ function App() {
             <Route path="notice" element={<Notice />} />
             <Route path="schedule" element={<Schedule />} />
             <Route path="students" element={<Students />} />
+            <Route path="students/:id" element={<SingleStudentDetail />} />
             <Route path="teachers" element={<Teachers />} />
             <Route path="subjects" element={<Subjects />} />
             <Route path="assignments" element={<Assignment />} />

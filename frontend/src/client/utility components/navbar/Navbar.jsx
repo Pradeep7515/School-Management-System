@@ -35,17 +35,24 @@ function Navbar() {
     React.useState(null);
 
   React.useEffect(() => {
-    if (authenticated) {
+    if (authenticated && user) {
+      // ✅ If logged in
       setPages([
         { link: "/logout", component: "Logout" },
         {
           link:
-            user?.role?.toLowerCase() === "clerk" ||
-            user?.role?.toLowerCase() === "principal"
+            user.role?.toLowerCase() === "clerk" ||
+            user.role?.toLowerCase() === "principal"
               ? "/school"
-              : `/${user?.role?.toLowerCase()}`,
+              : `/${user.role?.toLowerCase()}`,
           component: "Dashboard",
         },
+      ]);
+    } else {
+      // ✅ If logged out
+      setPages([
+        { link: "/", component: "Home" },
+        { link: "/login", component: "Login" },
       ]);
     }
   }, [authenticated, user]);

@@ -3,7 +3,6 @@ import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import axios from "axios";
-
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
@@ -11,7 +10,6 @@ import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { baseApi } from "../../../environment.js";
 import TablePagination from "@mui/material/TablePagination"; // add this
-import DeleteIcon from "@mui/icons-material/Delete";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -132,37 +130,6 @@ export default function AttendanceStudentList() {
     }
   };
 
-  // const fetchAttendanceForStudent = async (studentId) => {
-  //   try {
-  //     const response = await axios.get(`${baseApi}/attendance/${studentId}`);
-  //     // Handle both array and wrapped data
-  //     const attendanceRecords = Array.isArray(response.data)
-  //       ? response.data
-  //       : Array.isArray(response.data.attendance)
-  //       ? response.data.attendance
-  //       : [];
-
-  //     const totalClasses = attendanceRecords.length;
-  //     const presentCount = attendanceRecords.filter(
-  //       (records) => records.status === "Present"
-  //     ).length;
-
-  //     const attendancePercentage =
-  //       totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;
-  //     console.log(
-  //       "Attendance Percentage",
-  //       response.data.attendance,
-  //       presentCount,
-  //       totalClasses
-  //     );
-
-  //     return { studentId, attendancePercentage };
-  //   } catch (error) {
-  //     console.log(`Error fetching attendance for student ${studentId}`, error);
-  //     return { studentId, attendancePercentage: 0 };
-  //   }
-  // };
-
   React.useEffect(() => {
     fetchClasses();
   }, []);
@@ -227,13 +194,22 @@ export default function AttendanceStudentList() {
                     onChange={(e) => {
                       handleClass(e);
                     }}
+                    MenuProps={{
+                      PaperProps: {
+                        style: {
+                          maxHeight: 48 * 5.5,
+                          overflowY: "auto",
+                          scrollbarWidth: "none",
+                        },
+                      },
+                    }}
                   >
                     <MenuItem value="">Select class</MenuItem>
                     {classes &&
                       classes.map((x) => {
                         return (
                           <MenuItem key={x.id} value={x._id}>
-                            {x.class_text} ({x.class_num})
+                            {x.class_standard?.standard} ({x.class_section})
                           </MenuItem>
                         );
                       })}
@@ -288,7 +264,8 @@ export default function AttendanceStudentList() {
                             </TableCell>
                             <TableCell align="right">{student.phone}</TableCell>
                             <TableCell align="right">
-                              {student.student_class.class_text}
+                              {student.student_class?.class_standard?.standard}{" "}
+                              ({student.student_class?.class_section})
                             </TableCell>
                             <TableCell align="right">
                               {attendanceData[student._id] !== undefined

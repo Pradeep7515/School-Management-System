@@ -21,9 +21,9 @@ export default function ExaminationsStudent() {
   const fetchStudentDetails = async () => {
     try {
       const response = await axios.get(`${baseApi}/student/fetch-single`);
-      console.log(response.data.student);
+      // console.log(response.data.student);
       setSelectedClass(response.data.student.student_class._id);
-      setClasses(response.data.student.student_class.class_text);
+      setClasses(response.data.student);
     } catch (error) {
       console.log(error);
     }
@@ -59,16 +59,23 @@ export default function ExaminationsStudent() {
   return (
     <>
       <Typography variant="h4">
-        Examinations of Your Class [{classes}]
+        Examinations of Your Class [
+        {classes.standard?.standard +
+          "-" +
+          classes.student_class?.class_section}
+        ]
       </Typography>
       <TableContainer component={Paper}>
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
-              <TableCell align="right">
+              <TableCell align="left">
+                <b>No</b>
+              </TableCell>
+              <TableCell align="center">
                 <b>Exam Date</b>
               </TableCell>
-              <TableCell align="right">
+              <TableCell align="center">
                 <b>Subject</b>
               </TableCell>
               <TableCell align="right">
@@ -89,10 +96,13 @@ export default function ExaminationsStudent() {
                   key={examination._id}
                   sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                 >
-                  <TableCell align="right" component="th" scope="row">
+                  <TableCell align="left" component="th" scope="row">
+                    {examinations.indexOf(examination) + 1}
+                  </TableCell>
+                  <TableCell align="center" component="th" scope="row">
                     {converDate(examination.examDate)}
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     {examination.subject?.subject_name} (
                     {examination.subject?.subject_codename})
                   </TableCell>

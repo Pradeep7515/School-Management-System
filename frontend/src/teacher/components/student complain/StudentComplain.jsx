@@ -16,6 +16,12 @@ import {
 import { baseApi } from "../../../environment";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import FormControl from "@mui/material/FormControl";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 
 const complainSchema = yup.object({
   student: yup.string().required("Student is required"),
@@ -238,36 +244,51 @@ export default function StudentComplain() {
         </Typography>
       )}
 
-      {complaints.map((c) => (
-        <Paper key={c._id} sx={{ p: 2, m: 1 }}>
-          <Typography>
-            <b>Title:</b> {c.title}
-          </Typography>
-          <Typography>
-            <b>Message:</b> {c.message}
-          </Typography>
-          <Typography>
-            <b>Date:</b> {new Date(c.createdAt).toLocaleString()}
-          </Typography>
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table sx={{ minWidth: 650 }} aria-label="subjects table">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left">No</TableCell>
+              <TableCell align="center">Title</TableCell>
+              <TableCell align="center">Message</TableCell>
+              <TableCell align="center">Date</TableCell>
+              <TableCell align="right">Attachments</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {complaints.map((x) => (
+              <TableRow
+                key={x._id}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell align="left" component="th" scope="row">
+                  {complaints.indexOf(x) + 1}
+                </TableCell>
+                <TableCell align="center" component="th" scope="row">
+                  {x.title}
+                </TableCell>
+                <TableCell align="center">{x.message}</TableCell>
+                <TableCell align="center">{x.createdAt.slice(0, 10)}</TableCell>
 
-          {/* Display multiple attachments */}
-          <Typography>
-            <b>Attachments:</b>
-          </Typography>
-          {c.complain_images.map((img, i) => (
-            <Link
-              key={i}
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                downloadFile(img);
-              }}
-            >
-              {img}
-            </Link>
-          ))}
-        </Paper>
-      ))}
+                <TableCell align="right">
+                  {x.complain_images.map((img, i) => (
+                    <Link
+                      key={i}
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        downloadFile(img);
+                      }}
+                    >
+                      {img}
+                    </Link>
+                  ))}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 }
