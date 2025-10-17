@@ -5,6 +5,7 @@ import {
   TableCell,
   TableContainer,
   TableHead,
+  TablePagination,
   TableRow,
   Typography,
 } from "@mui/material";
@@ -14,9 +15,17 @@ import { baseApi } from "../../../environment";
 
 export default function Staff() {
   const [clerk, setClerk] = useState([]);
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
 
-  //
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
 
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
   const fetchStudentFees = async () => {
     try {
       const response = await axios.get(`${baseApi}/clerk/all`);
@@ -59,25 +68,39 @@ export default function Staff() {
           </TableHead>
           <TableBody>
             {clerk &&
-              clerk.map((row) => (
-                <TableRow
-                  key={row._id}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                >
-                  <TableCell align="right">{clerk.indexOf(row) + 1}</TableCell>
-                  <TableCell align="right">{row.name}</TableCell>
-                  <TableCell align="right">{row.email}</TableCell>
-                  <TableCell align="right">{row.age}</TableCell>
-                  <TableCell align="right">{row.gender}</TableCell>
-                  <TableCell align="right">
-                    {row.qualification.toUpperCase()}
-                  </TableCell>
-                  <TableCell align="right">{row.role}</TableCell>
-                  <TableCell align="right">{row.status}</TableCell>
-                </TableRow>
-              ))}
+              clerk
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((row) => (
+                  <TableRow
+                    key={row._id}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell align="right">
+                      {clerk.indexOf(row) + 1}
+                    </TableCell>
+                    <TableCell align="right">{row.name}</TableCell>
+                    <TableCell align="right">{row.email}</TableCell>
+                    <TableCell align="right">{row.age}</TableCell>
+                    <TableCell align="right">{row.gender}</TableCell>
+                    <TableCell align="right">
+                      {row.qualification.toUpperCase()}
+                    </TableCell>
+                    <TableCell align="right">{row.role}</TableCell>
+                    <TableCell align="right">{row.status}</TableCell>
+                  </TableRow>
+                ))}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={clerk.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

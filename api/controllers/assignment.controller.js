@@ -11,33 +11,6 @@ require("dotenv").config();
 // ----------------------
 
 module.exports = {
-  // createAssignment: async (req, res) => {
-  //   try {
-  //     const schoolId = req.user.schoolId;
-  //     const { title, description, classId, subjectId, date } = req.body;
-  //     const assignment = new Assignment({
-  //       school: schoolId,
-  //       class: classId,
-  //       subject: subjectId,
-  //       title,
-  //       description,
-  //       dueDate: date,
-  //     });
-  //     await assignment.save();
-  //     res.status(201).json({
-  //       success: true,
-  //       data: assignment,
-  //       message: "Assignment created successfully",
-  //     });
-  //   } catch (err) {
-  //     res.status(500).json({ success: false, message: err.message });
-  //   }
-  // },
-
-  // ----------------------
-  // Get Assignments
-  // ----------------------
-
   createAssignment: async (req, res) => {
     try {
       const form = new formidable.IncomingForm({ multiples: true });

@@ -22,6 +22,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  TablePagination,
 } from "@mui/material";
 
 export default function Notice() {
@@ -32,6 +33,18 @@ export default function Notice() {
   const [messageType, setMessageType] = React.useState("success");
   const handleMessageClose = () => {
     setMessage("");
+  };
+
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
   };
 
   const cancelEdit = () => {
@@ -298,47 +311,59 @@ export default function Notice() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {notices.map((x) => (
-                <TableRow
-                  key={x._id}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                >
-                  <TableCell align="left" component="th" scope="row">
-                    {notices.indexOf(x) + 1}
-                  </TableCell>
-                  <TableCell align="center" component="th" scope="row">
-                    {x.title}
-                  </TableCell>
-                  <TableCell align="center">{x.message}</TableCell>
-                  <TableCell align="center">{x.audience}</TableCell>
+              {notices
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((x) => (
+                  <TableRow
+                    key={x._id}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell align="left" component="th" scope="row">
+                      {notices.indexOf(x) + 1}
+                    </TableCell>
+                    <TableCell align="center" component="th" scope="row">
+                      {x.title}
+                    </TableCell>
+                    <TableCell align="center">{x.message}</TableCell>
+                    <TableCell align="center">{x.audience}</TableCell>
 
-                  <TableCell align="right">
-                    <Box>
-                      <Button
-                        onClick={() => {
-                          handleEdit(
-                            x._id,
-                            x.title,
-                            x.message,
-                            x.audience,
-                            x.standard?._id
-                          );
-                        }}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        onClick={() => handleDelete(x._id)}
-                        sx={{ color: "red" }}
-                      >
-                        Delete
-                      </Button>
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ))}
+                    <TableCell align="right">
+                      <Box>
+                        <Button
+                          onClick={() => {
+                            handleEdit(
+                              x._id,
+                              x.title,
+                              x.message,
+                              x.audience,
+                              x.standard?._id
+                            );
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(x._id)}
+                          sx={{ color: "red" }}
+                        >
+                          Delete
+                        </Button>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
             </TableBody>
           </Table>
+          {/* ✅ Pagination Controller */}
+          <TablePagination
+            rowsPerPageOptions={[2, 5, 10, 25]}
+            component="div"
+            count={notices.length}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+          />
         </TableContainer>
       </Box>
     </>

@@ -17,6 +17,7 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import { TablePagination } from "@mui/material";
 
 export default function Subjects() {
   const [subjects, setSubjects] = useState([]);
@@ -26,6 +27,17 @@ export default function Subjects() {
   const [messageType, setMessageType] = useState("success");
 
   const handleMessageClose = () => setMessage("");
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   const cancelEdit = () => {
     setEdit(false);
@@ -190,39 +202,51 @@ export default function Subjects() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {subjects.map((x) => (
-              <TableRow
-                key={x._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="left" component="th" scope="row">
-                  {subjects.indexOf(x) + 1}
-                </TableCell>
-                <TableCell align="center" component="th" scope="row">
-                  {x.subject_name} [{x.subject_codename}]
-                </TableCell>
-                <TableCell align="center">default</TableCell>
-                <TableCell align="right">
-                  <Box>
-                    <Button
-                      onClick={() =>
-                        handleEdit(x._id, x.subject_name, x.subject_codename)
-                      }
-                    >
-                      <EditIcon />
-                    </Button>
-                    <Button
-                      onClick={() => handleDelete(x._id)}
-                      sx={{ color: "red" }}
-                    >
-                      <DeleteIcon />
-                    </Button>
-                  </Box>
-                </TableCell>
-              </TableRow>
-            ))}
+            {subjects
+              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .map((x) => (
+                <TableRow
+                  key={x._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left" component="th" scope="row">
+                    {subjects.indexOf(x) + 1}
+                  </TableCell>
+                  <TableCell align="center" component="th" scope="row">
+                    {x.subject_name} [{x.subject_codename}]
+                  </TableCell>
+                  <TableCell align="center">default</TableCell>
+                  <TableCell align="right">
+                    <Box>
+                      <Button
+                        onClick={() =>
+                          handleEdit(x._id, x.subject_name, x.subject_codename)
+                        }
+                      >
+                        <EditIcon />
+                      </Button>
+                      <Button
+                        onClick={() => handleDelete(x._id)}
+                        sx={{ color: "red" }}
+                      >
+                        <DeleteIcon />
+                      </Button>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={subjects.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

@@ -367,11 +367,20 @@ module.exports = {
         }
 
         // Update other fields
-        ["name", "email", "standard", "student_class", "age", "gender"].forEach(
-          (field) => {
-            if (fields[field]) student[field] = fields[field][0];
-          }
-        );
+        [
+          "first_name",
+          "last_name",
+          "email",
+          "dob",
+          "address",
+          "phone",
+          "standard",
+          "student_class",
+          "age",
+          "gender",
+        ].forEach((field) => {
+          if (fields[field]) student[field] = fields[field][0];
+        });
 
         if (fields.password) {
           const salt = bcrypt.genSaltSync(10);

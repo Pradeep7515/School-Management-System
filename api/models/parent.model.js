@@ -31,7 +31,7 @@ const parentSchema = new mongoose.Schema({
   school: {
     type: mongoose.Schema.ObjectId,
     ref: "School",
-    required: true, // optional, depends if all parents must be linked
+    required: true,
   },
   guardians: {
     type: [guardianSchema],
@@ -41,7 +41,7 @@ const parentSchema = new mongoose.Schema({
   students: [
     {
       type: mongoose.Schema.ObjectId,
-      ref: "Student", // reference to Student collection
+      ref: "Student",
     },
   ],
   createdAt: {

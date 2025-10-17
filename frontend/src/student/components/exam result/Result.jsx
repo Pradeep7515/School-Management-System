@@ -12,11 +12,23 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
+import { TablePagination } from "@mui/material";
 
 export default function Result() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   const fetchResults = async () => {
     try {
@@ -86,25 +98,37 @@ export default function Result() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell>{r.subjectName || "-"}</TableCell>
-                  <TableCell>{r.subjectCode || "-"}</TableCell>
-                  <TableCell>{r.examType || "-"}</TableCell>
-                  <TableCell>{r.totalMark || "-"}</TableCell>
-                  <TableCell>{r.passMark || "-"}</TableCell>
-                  <TableCell>{r.mark || "-"}</TableCell>
-                  <TableCell align="right">
-                    {r.mark >= r.passMark ? (
-                      <span style={{ color: "green" }}>Pass</span>
-                    ) : (
-                      <span style={{ color: "red" }}>Fail</span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {rows
+                .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
+                .map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell>{r.subjectName || "-"}</TableCell>
+                    <TableCell>{r.subjectCode || "-"}</TableCell>
+                    <TableCell>{r.examType || "-"}</TableCell>
+                    <TableCell>{r.totalMark || "-"}</TableCell>
+                    <TableCell>{r.passMark || "-"}</TableCell>
+                    <TableCell>{r.mark || "-"}</TableCell>
+                    <TableCell align="right">
+                      {r.mark >= r.passMark ? (
+                        <span style={{ color: "green" }}>Pass</span>
+                      ) : (
+                        <span style={{ color: "red" }}>Fail</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
             </TableBody>
           </Table>
+          {/* ✅ Pagination Controller */}
+          <TablePagination
+            rowsPerPageOptions={[2, 5, 10, 25]}
+            component="div"
+            count={rows.length}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+          />
         </TableContainer>
       )}
     </Box>

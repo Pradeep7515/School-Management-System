@@ -18,15 +18,30 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import TablePagination from "@mui/material/TablePagination";
+import { CircularProgress } from "@mui/material";
 
 export default function Standard() {
   const [standards, setStandards] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [edit, setEdit] = useState(false);
   const [editId, setEditId] = useState(null);
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
   const handleMessageClose = () => {
     setMessage("");
+  };
+
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
   };
 
   const cancelEdit = () => {
@@ -65,20 +80,22 @@ export default function Standard() {
     },
     validationSchema: standardSchema,
     onSubmit: (values) => {
-      console.log(values);
+      setLoading(true);
       if (edit) {
         axios
           .patch(`${baseApi}/standard/update/${editId}`, { ...values })
           .then((resp) => {
             setMessage(resp.data.message);
             setMessageType("success");
+            setLoading(false);
             // cancelEdit();
           })
           .catch((e) => {
             console.log("Error in updated class", e.response?.data?.message);
             setMessage(e.response?.data?.message || "Error updating class");
             setMessageType("error");
-          });
+          })
+          .finally(() => setLoading(false));
 
         Formik.resetForm();
       } else {
@@ -88,18 +105,22 @@ export default function Standard() {
             console.log("Standard added successfully", resp);
             setMessage(resp.data.message);
             setMessageType("success");
+            setLoading(false);
           })
           .catch((e) => {
             console.log("Error in added class", e.response?.data?.message);
             setMessage(e.response?.data?.message || "Error adding class");
             setMessageType("error");
-          });
+          })
+          .finally(() => setLoading(false));
 
         Formik.resetForm();
       }
     },
   });
+
   const fetchAllStandards = async () => {
+    setLoading(true);
     try {
       console.log("Fetching all standards");
       const resp = await axios.get(`${baseApi}/standard/all`);
@@ -107,6 +128,8 @@ export default function Standard() {
       setStandards(resp.data.data);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
   useEffect(() => {
@@ -199,7 +222,7 @@ export default function Standard() {
             </p>
           ) : null}
           <Button sx={{ width: "120px" }} variant="contained" type="submit">
-            Submit
+            {loading ? "Submiting..." : "Submit"}
           </Button>
 
           {edit && (
@@ -225,38 +248,60 @@ export default function Standard() {
               <TableCell align="right">Action</TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
-            {standards.map((x) => (
-              <TableRow
-                key={x._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="left" component="th" scope="row">
-                  {standards.indexOf(x) + 1}
-                </TableCell>
-                <TableCell align="center">{x.standard}</TableCell>
-                <TableCell align="right">{x.total_fees}</TableCell>
-                <TableCell align="right">
-                  <Box>
-                    <Button
-                      onClick={() =>
-                        handleEdit(x._id, x.standard, x.total_fees)
-                      }
-                    >
-                      <EditIcon />
-                    </Button>
-                    <Button
-                      onClick={() => handleDelete(x._id)}
-                      sx={{ color: "red" }}
-                    >
-                      <DeleteIcon />
-                    </Button>
-                  </Box>
+          {loading ? (
+            <TableBody>
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
+            </TableBody>
+          ) : (
+            <TableBody>
+              {standards
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((x) => (
+                  <TableRow
+                    key={x._id}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell align="left" component="th" scope="row">
+                      {standards.indexOf(x) + 1}
+                    </TableCell>
+                    <TableCell align="center">{x.standard}</TableCell>
+                    <TableCell align="right">{x.total_fees}</TableCell>
+                    <TableCell align="right">
+                      <Box>
+                        <Button
+                          onClick={() =>
+                            handleEdit(x._id, x.standard, x.total_fees)
+                          }
+                        >
+                          <EditIcon />
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(x._id)}
+                          sx={{ color: "red" }}
+                        >
+                          <DeleteIcon />
+                        </Button>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          )}
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={standards.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

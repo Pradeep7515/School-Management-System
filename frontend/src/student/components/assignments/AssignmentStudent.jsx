@@ -14,6 +14,17 @@ import { Link, Typography } from "@mui/material";
 export default function AssignmentStudent() {
   const [assignments, setAssignments] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   const fetchClasses = async () => {
     try {
@@ -100,53 +111,65 @@ export default function AssignmentStudent() {
                 </TableCell>
               </TableRow>
             )}
-            {assignments.map((assignment, index) => (
-              <TableRow
-                key={assignment._id || index}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="left" component="th" scope="row">
-                  {assignment.title}
-                </TableCell>
-                <TableCell align="center">{assignment.description}</TableCell>
-                <TableCell align="center">
-                  {assignment.subjectName} ({assignment.subjectCode})
-                </TableCell>
-                <TableCell align="center">
-                  {converDate(assignment.dueDate)}
-                </TableCell>
-                <TableCell align="center">
-                  {assignment.assignment_images &&
-                  assignment.assignment_images.length > 0 ? (
-                    assignment.assignment_images.map((img, i) => (
-                      <React.Fragment key={i}>
-                        <Link
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            downloadFile(img);
-                          }}
-                        >
-                          {img}
-                        </Link>
-                        <br />
-                      </React.Fragment>
-                    ))
-                  ) : (
-                    <span>No files</span>
-                  )}
-                </TableCell>
-                <TableCell align="right">
-                  {assignment.status === "Pending" ? (
-                    <span style={{ color: "red" }}>Pending</span>
-                  ) : (
-                    <span style={{ color: "green" }}>Completed</span>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
+            {assignments
+              .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
+              .map((assignment, index) => (
+                <TableRow
+                  key={assignment._id || index}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left" component="th" scope="row">
+                    {assignment.title}
+                  </TableCell>
+                  <TableCell align="center">{assignment.description}</TableCell>
+                  <TableCell align="center">
+                    {assignment.subjectName} ({assignment.subjectCode})
+                  </TableCell>
+                  <TableCell align="center">
+                    {converDate(assignment.dueDate)}
+                  </TableCell>
+                  <TableCell align="center">
+                    {assignment.assignment_images &&
+                    assignment.assignment_images.length > 0 ? (
+                      assignment.assignment_images.map((img, i) => (
+                        <React.Fragment key={i}>
+                          <Link
+                            href="#"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              downloadFile(img);
+                            }}
+                          >
+                            {img}
+                          </Link>
+                          <br />
+                        </React.Fragment>
+                      ))
+                    ) : (
+                      <span>No files</span>
+                    )}
+                  </TableCell>
+                  <TableCell align="right">
+                    {assignment.status === "Pending" ? (
+                      <span style={{ color: "red" }}>Pending</span>
+                    ) : (
+                      <span style={{ color: "green" }}>Completed</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={assignments.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

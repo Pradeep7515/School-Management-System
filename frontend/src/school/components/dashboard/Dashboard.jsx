@@ -6,8 +6,10 @@ import Typography from "@mui/material/Typography";
 import EditIcon from "@mui/icons-material/Edit";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import Footer from "../../../client/utility components/footer/Footer";
+import { AuthContext } from "../../../context/AuthContext";
 
 export default function Dashboard() {
+  const { user } = React.useContext(AuthContext);
   const [school, setSchool] = useState(null);
   const [schoolName, setSchoolName] = useState(null);
   const [edit, setEdit] = useState(false);
@@ -168,20 +170,22 @@ export default function Dashboard() {
           >
             {school.school_name}
           </Typography>
-          <Box sx={{ position: "absolute", bottom: "10px", right: "10px" }}>
-            <Button
-              variant="outlined"
-              onClick={() => setEdit(true)}
-              sx={{
-                backgroundColor: "white",
-                borderRadius: "50%",
-                height: "60px",
-                color: "black",
-              }}
-            >
-              <EditIcon />
-            </Button>
-          </Box>
+          {user.role === "SCHOOL" && (
+            <Box sx={{ position: "absolute", bottom: "10px", right: "10px" }}>
+              <Button
+                variant="outlined"
+                onClick={() => setEdit(true)}
+                sx={{
+                  backgroundColor: "white",
+                  borderRadius: "50%",
+                  height: "60px",
+                  color: "black",
+                }}
+              >
+                <EditIcon />
+              </Button>
+            </Box>
+          )}
         </Box>
       )}
       <Box sx={{ mt: "2rem" }}>

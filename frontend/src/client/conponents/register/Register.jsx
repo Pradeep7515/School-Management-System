@@ -136,7 +136,7 @@ export default function Register() {
                 addImage(e);
               }}
             />
-            {errors?.file && errors.files.message}
+            {Formik.errors?.file && Formik.errors.files.message}
 
             {imageUrl && (
               <Box>

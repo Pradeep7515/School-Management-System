@@ -64,6 +64,8 @@ import StudentResult from "./teacher/components/examinations/StudentResult.jsx";
 import StudentResultDetail from "./parent/components/student result/StudentResultDetail.jsx";
 import ShowStudentComplaint from "./parent/components/student complaint/ShowStudentComplaint.jsx";
 import SingleStudentDetail from "./school/components/students/SingleStudentDetail.jsx";
+import MultiExam from "./school/components/examinations/MultiExam.jsx";
+import NotFound from "./client/conponents/Page not Found/NotFound.jsx";
 
 function App() {
   const { dark } = useContext(AuthContext);
@@ -88,6 +90,7 @@ function App() {
             <Route path="attendance/:id" element={<AttendanceDetails />} />
             <Route path="class" element={<Class />} />
             <Route path="examinations" element={<Examinations />} />
+            <Route path="multiexam" element={<MultiExam />} />
             <Route path="notice" element={<Notice />} />
             <Route path="schedule" element={<Schedule />} />
             <Route path="students" element={<Students />} />
@@ -180,6 +183,7 @@ function App() {
             <Route path="clerkRegister" element={<ClerkRegister />} />
             <Route path="logout" element={<LogOut />} />
             <Route path="parent/register" element={<ParentRegisterForm />} />
+            <Route path="*" element={<NotFound />} />
 
             {/* <Route path="student/logout" element={<LogOut />} />
             <Route path="teacher/logout" element={<LogOut />} /> */}

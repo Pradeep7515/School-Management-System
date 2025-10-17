@@ -104,7 +104,7 @@ export default function ShowStudentComplaint() {
           </TableHead>
           <TableBody>
             {complaints.map((r) => (
-              <TableRow key={r.id}>
+              <TableRow key={r._id}>
                 <TableCell>{complaints.indexOf(r) + 1}</TableCell>
                 <TableCell>{r.title || "-"}</TableCell>
                 <TableCell>{r.message || "-"}</TableCell>

@@ -14,6 +14,7 @@ import Paper from "@mui/material/Paper";
 import { styled } from "@mui/material/styles";
 import { PieChart } from "@mui/x-charts/PieChart";
 import Alert from "@mui/material/Alert";
+import { TablePagination } from "@mui/material";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: "#fff",
@@ -31,6 +32,17 @@ export default function AttendanceStudent() {
   const [absent, setAbsent] = useState(0);
   const [attendanceData, setAttendanceData] = useState([]);
   const [studentId, setStudentId] = useState("");
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
   const fetchAttendanceData = async () => {
     try {
       const response = await axios.get(`${baseApi}/attendance/${studentId}`);
@@ -138,23 +150,35 @@ export default function AttendanceStudent() {
                   </TableHead>
                   <TableBody>
                     {attendanceData &&
-                      attendanceData.map((attendance) => (
-                        <TableRow
-                          key={attendance._id}
-                          sx={{
-                            "&:last-child td, &:last-child th": { border: 0 },
-                          }}
-                        >
-                          <TableCell component="th" scope="row">
-                            {converDate(attendance.date)}
-                          </TableCell>
-                          <TableCell align="right">
-                            {attendance.status}
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      attendanceData
+                        .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
+                        .map((attendance) => (
+                          <TableRow
+                            key={attendance._id}
+                            sx={{
+                              "&:last-child td, &:last-child th": { border: 0 },
+                            }}
+                          >
+                            <TableCell component="th" scope="row">
+                              {converDate(attendance.date)}
+                            </TableCell>
+                            <TableCell align="right">
+                              {attendance.status}
+                            </TableCell>
+                          </TableRow>
+                        ))}
                   </TableBody>
                 </Table>
+                {/* ✅ Pagination Controller */}
+                <TablePagination
+                  rowsPerPageOptions={[2, 5, 10, 25]}
+                  component="div"
+                  count={attendanceData.length}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                />
               </TableContainer>
             </Item>
           </Grid>

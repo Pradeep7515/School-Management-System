@@ -39,6 +39,8 @@ import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { deleteSchool } from "./unitls/schoolApi";
 
 const drawerWidth = 240;
 
@@ -120,121 +122,180 @@ export default function School() {
   const handleDrawerClose = () => {
     setOpen(false);
   };
+  let navArr = [];
 
-  const navArr = [
-    {
-      link: "/",
-      component: "Home",
-      icon: HomeIcon,
-      roles: ["SCHOOL", "clerk", "principal"],
-    },
-    {
-      link: "/school/",
-      component: "Dashboard",
-      icon: DashboardCustomizeIcon,
-      roles: ["SCHOOL"],
-    },
-    {
-      link: "/school/staff",
-      component: "Staff",
-      icon: AccountCircleIcon,
-      roles: ["SCHOOL"],
-    },
-    {
-      link: "/school/standard",
-      component: "Standard",
-      icon: ListAltIcon,
-      roles: ["SCHOOL", "clerk", "principal"],
-    },
-    {
-      link: "/school/class",
-      component: "Class",
-      icon: FormatListNumberedIcon,
-      roles: ["SCHOOL", "principal"],
-    },
-    {
-      link: "/school/subjects",
-      component: "Subjects",
-      icon: SubjectIcon,
-      roles: ["SCHOOL", "principal"],
-    },
-    {
-      link: "/school/students",
-      component: "Students",
-      icon: PeopleIcon,
-      roles: ["SCHOOL", "clerk", "principal"],
-    },
-    {
-      link: "/school/teachers",
-      component: "Teachers",
-      icon: PeopleAltIcon,
-      roles: ["SCHOOL", "principal"],
-    },
-    {
-      link: "/school/schedule",
-      component: "Schedule",
-      icon: EventIcon,
-      roles: ["SCHOOL", "clerk"],
-    },
-    {
-      link: "/school/attendance",
-      component: "Attendance",
-      icon: RecentActorsIcon,
-      roles: ["SCHOOL", "clerk"],
-    },
-    {
-      link: "/school/assignments",
-      component: "Assignments",
-      icon: AssignmentIcon,
-      roles: ["SCHOOL"],
-    },
-    {
-      link: "/school/examinations",
-      component: "Examinations",
-      icon: ExplicitIcon,
-      roles: ["SCHOOL", "principal"],
-    },
-    {
-      link: "/school/event",
-      component: "Events",
-      icon: EmojiEventsIcon,
-      roles: ["SCHOOL", "principal", "clerk"],
-    },
-    {
-      link: "/school/parent-status",
-      component: "Parent Status",
-      icon: PublishedWithChangesIcon,
-      roles: ["SCHOOL", "clerk"],
-    },
-    {
-      link: "/school/notice",
-      component: "Notice",
-      icon: NotificationsIcon,
-      roles: ["SCHOOL", "clerk", "principal"],
-    },
-    {
-      link: "/school/fees",
-      component: "Fees",
-      icon: CurrencyRupeeIcon,
-      roles: ["SCHOOL", "clerk"],
-    },
-    {
-      link: "/school/meeting",
-      component: "Meetings",
-      icon: GroupsIcon,
-      roles: ["SCHOOL", "clerk", "principal"],
-    },
-    {
-      link: "/logout",
-      component: "Log Out",
-      icon: LogoutIcon,
-      roles: ["SCHOOL", "clerk", "principal"],
-    },
-  ];
+  if (user.role === "SCHOOL") {
+    navArr = [
+      {
+        link: "/",
+        component: "Home",
+        icon: HomeIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/school/",
+        component: "Dashboard",
+        icon: DashboardCustomizeIcon,
+        roles: ["SCHOOL"],
+      },
+      {
+        link: "/logout",
+        component: "Log Out",
+        icon: LogoutIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/delete",
+        component: "Account Delete",
+        icon: DeleteIcon,
+        roles: ["SCHOOL"],
+      },
+    ];
+  } else if (user.role === "clerk" || user.role === "principal") {
+    navArr = [
+      {
+        link: "/",
+        component: "Home",
+        icon: HomeIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/school/",
+        component: "Dashboard",
+        icon: DashboardCustomizeIcon,
+        roles: ["SCHOOL"],
+      },
+
+      {
+        link: "/school/staff",
+        component: "Staff",
+        icon: AccountCircleIcon,
+        roles: ["SCHOOL"],
+      },
+      {
+        link: "/school/standard",
+        component: "Standard",
+        icon: ListAltIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/school/class",
+        component: "Class",
+        icon: FormatListNumberedIcon,
+        roles: ["SCHOOL", "principal"],
+      },
+      {
+        link: "/school/subjects",
+        component: "Subjects",
+        icon: SubjectIcon,
+        roles: ["SCHOOL", "principal"],
+      },
+      {
+        link: "/school/students",
+        component: "Students",
+        icon: PeopleIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/school/teachers",
+        component: "Teachers",
+        icon: PeopleAltIcon,
+        roles: ["SCHOOL", "principal"],
+      },
+      {
+        link: "/school/schedule",
+        component: "Schedule",
+        icon: EventIcon,
+        roles: ["SCHOOL", "clerk"],
+      },
+      {
+        link: "/school/attendance",
+        component: "Attendance",
+        icon: RecentActorsIcon,
+        roles: ["SCHOOL", "clerk"],
+      },
+      {
+        link: "/school/assignments",
+        component: "Assignments",
+        icon: AssignmentIcon,
+        roles: ["SCHOOL"],
+      },
+      {
+        link: "/school/examinations",
+        component: "Examinations",
+        icon: ExplicitIcon,
+        roles: ["SCHOOL", "principal"],
+      },
+      {
+        link: "/school/multiexam",
+        component: "Multi Exam",
+        icon: ExplicitIcon,
+        roles: ["SCHOOL", "principal"],
+      },
+      {
+        link: "/school/event",
+        component: "Events",
+        icon: EmojiEventsIcon,
+        roles: ["SCHOOL", "principal", "clerk"],
+      },
+      {
+        link: "/school/parent-status",
+        component: "Parent Status",
+        icon: PublishedWithChangesIcon,
+        roles: ["SCHOOL", "clerk"],
+      },
+      {
+        link: "/school/notice",
+        component: "Notice",
+        icon: NotificationsIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/school/fees",
+        component: "Fees",
+        icon: CurrencyRupeeIcon,
+        roles: ["SCHOOL", "clerk"],
+      },
+      {
+        link: "/school/meeting",
+        component: "Meetings",
+        icon: GroupsIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+      {
+        link: "/logout",
+        component: "Log Out",
+        icon: LogoutIcon,
+        roles: ["SCHOOL", "clerk", "principal"],
+      },
+    ];
+  }
 
   const navigate = useNavigate();
-  const handledNavigation = (link) => {
-    navigate(link);
+  // const handledNavigation = (link) => {
+  //   navigate(link);
+  // };
+
+  const handledNavigation = async (link) => {
+    if (link === "/delete") {
+      const confirmDelete = window.confirm(
+        "Are you sure you want to delete your school account? This action cannot be undone."
+      );
+      if (!confirmDelete) return;
+
+      try {
+        const token = localStorage.getItem("token");
+        const response = await deleteSchool(token);
+        alert(response.message || "School deleted successfully.");
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+      } catch (err) {
+        alert(err?.message || "Failed to delete school.");
+      }
+    } else {
+      navigate(link);
+    }
   };
 
   return (
@@ -275,7 +336,7 @@ export default function School() {
             .filter((navItem) => navItem.roles.includes(user.role)) // only items for current role
             .map((navItem, index) => (
               <ListItem
-                button
+                button="true"
                 key={index}
                 onClick={() => handledNavigation(navItem.link)}
               >

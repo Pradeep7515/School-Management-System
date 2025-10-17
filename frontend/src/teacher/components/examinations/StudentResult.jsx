@@ -14,7 +14,7 @@ import TableRow from "@mui/material/TableRow";
 import Button from "@mui/material/Button";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import { useParams } from "react-router-dom";
-import { TextField } from "@mui/material";
+import { TablePagination, TextField } from "@mui/material";
 export default function StudentResult() {
   const { classId, examinationId } = useParams();
 
@@ -25,6 +25,17 @@ export default function StudentResult() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleMessageClose = () => setMessage("");
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   // Update local selection
   const handleAssignment = (studentId, mark) => {
@@ -84,6 +95,19 @@ export default function StudentResult() {
     }
   };
 
+  //Fetch exam by subject
+  const fetchExamsBySubject = async () => {
+    try {
+      const examRes = await axios.get(`${baseApi}/examination/subject`, {
+        params: { subjectId: subjectId },
+      });
+      setExams(examRes.data.data);
+      console.log("exams", examRes.data.data);
+    } catch (error) {
+      console.log("Error fetching exams by subject", error);
+    }
+  };
+
   // Fetch students and their persisted assignment statuses
   const fetchStudentsAndStatuses = async () => {
     try {
@@ -115,6 +139,7 @@ export default function StudentResult() {
 
   useEffect(() => {
     fetchStudentsAndStatuses();
+    fetchExamsBySubject();
   }, [message]);
 
   return (
@@ -144,44 +169,46 @@ export default function StudentResult() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {students.map((student) => {
-                return (
-                  <TableRow key={student._id}>
-                    <TableCell>
-                      {student.first_name} {student.last_name}
-                    </TableCell>
-                    <TableCell align="center">{student.student_id}</TableCell>
-                    <TableCell align="right">
-                      <TextField
-                        type="text"
-                        inputProps={{ inputMode: "decimal" }}
-                        value={assignmentStatus[student._id] ?? ""}
-                        onChange={(e) =>
-                          handleAssignment(student._id, e.target.value)
-                        }
-                        error={
-                          assignmentStatus[student._id] !== undefined &&
-                          assignmentStatus[student._id] !== "" &&
-                          (Number.isNaN(
-                            Number(assignmentStatus[student._id])
-                          ) ||
-                            Number(assignmentStatus[student._id]) < 0)
-                        }
-                        helperText={
-                          assignmentStatus[student._id] !== undefined &&
-                          assignmentStatus[student._id] !== "" &&
-                          (Number.isNaN(
-                            Number(assignmentStatus[student._id])
-                          ) ||
-                            Number(assignmentStatus[student._id]) < 0)
-                            ? "Enter a non-negative number"
-                            : ""
-                        }
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+              {students
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((student) => {
+                  return (
+                    <TableRow key={student._id}>
+                      <TableCell>
+                        {student.first_name} {student.last_name}
+                      </TableCell>
+                      <TableCell align="center">{student.student_id}</TableCell>
+                      <TableCell align="right">
+                        <TextField
+                          type="text"
+                          inputProps={{ inputMode: "decimal" }}
+                          value={assignmentStatus[student._id] ?? ""}
+                          onChange={(e) =>
+                            handleAssignment(student._id, e.target.value)
+                          }
+                          error={
+                            assignmentStatus[student._id] !== undefined &&
+                            assignmentStatus[student._id] !== "" &&
+                            (Number.isNaN(
+                              Number(assignmentStatus[student._id])
+                            ) ||
+                              Number(assignmentStatus[student._id]) < 0)
+                          }
+                          helperText={
+                            assignmentStatus[student._id] !== undefined &&
+                            assignmentStatus[student._id] !== "" &&
+                            (Number.isNaN(
+                              Number(assignmentStatus[student._id])
+                            ) ||
+                              Number(assignmentStatus[student._id]) < 0)
+                              ? "Enter a non-negative number"
+                              : ""
+                          }
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
             </TableBody>
           </Table>
           <Box sx={{ p: 2, textAlign: "center" }}>
@@ -193,6 +220,16 @@ export default function StudentResult() {
               {submitting ? "Submitting..." : "Submit Marks"}
             </Button>
           </Box>
+          {/* ✅ Pagination Controller */}
+          <TablePagination
+            rowsPerPageOptions={[5, 10, 25]}
+            component="div"
+            count={students.length}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+          />
         </TableContainer>
       ) : (
         <Alert icon={<CheckIcon fontSize="inherit" />} severity="error">

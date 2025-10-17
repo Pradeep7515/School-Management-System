@@ -24,6 +24,7 @@ const standardRouter = require("./routes/standard.router");
 const studentComplainRouter = require("./routes/studentComplain.routes");
 const eventRouter = require("./routes/event.router");
 const parentRouter = require("./routes/parent.routes");
+const multiExamRouter = require("./routes/multiExam.router");
 const app = express();
 
 // Middleware
@@ -38,7 +39,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// ✅ Serve uploaded complaint files statically
+// Serve uploaded complaint files statically
 app.use(
   "/uploads/studentcomplain",
 
@@ -47,7 +48,7 @@ app.use(
   )
 );
 
-// ✅ Serve uploaded assignment files statically
+// Serve uploaded assignment files statically
 app.use(
   "/uploads/assignment",
 
@@ -74,7 +75,7 @@ app.use("/api/standard", standardRouter);
 app.use("/api/studentcomplain", studentComplainRouter);
 app.use("/api/event", eventRouter);
 app.use("/api/parent", parentRouter);
-
+app.use("/api/multiExam", multiExamRouter);
 // Server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

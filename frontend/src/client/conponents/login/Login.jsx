@@ -18,11 +18,18 @@ import { Paper } from "@mui/material";
 export default function Login() {
   const [role, setRole] = React.useState("student");
   const navigate = useNavigate();
-  const { login } = React.useContext(AuthContext);
+  const { login, authenticated } = React.useContext(AuthContext);
 
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
   const handleMessageClose = () => setMessage("");
+
+  // Redirect authenticated users to home page
+  React.useEffect(() => {
+    if (authenticated) {
+      navigate("/");
+    }
+  }, [authenticated, navigate]);
 
   const initialValues = { email: "", password: "" };
 
@@ -44,12 +51,6 @@ export default function Login() {
       // For clerk/principal, include role in payload for role-specific validation
       const payload =
         role === "clerk" || role === "principal" ? { ...values, role } : values;
-
-      console.log("Login payload being sent:", {
-        email: values.email,
-        passwordLength: values.password.length,
-        passwordFirstChars: values.password.substring(0, 15),
-      });
 
       axios
         .post(URL, payload)
@@ -138,10 +139,10 @@ export default function Login() {
             <Select value={role} onChange={(e) => setRole(e.target.value)}>
               <MenuItem value="student">Student</MenuItem>
               <MenuItem value="teacher">Teacher</MenuItem>
-              {/* <MenuItem value="school">School</MenuItem> */}
               <MenuItem value="clerk">Clerk</MenuItem>
               <MenuItem value="principal">Principal</MenuItem>
               <MenuItem value="parent">Parent</MenuItem>
+              <MenuItem value="school">School</MenuItem>
             </Select>
           </FormControl>
 

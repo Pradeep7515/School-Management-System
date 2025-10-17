@@ -5,6 +5,7 @@ import {
   TableCell,
   TableContainer,
   TableHead,
+  TablePagination,
   TableRow,
   Typography,
 } from "@mui/material";
@@ -18,6 +19,17 @@ export default function Fees() {
   const [fees, setFees] = useState([]);
   const [studentFees, setStudentFees] = useState({});
   const [totalFees, setTotalFees] = useState(0);
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   const converDate = (dateData) => {
     const date = new Date(dateData);
@@ -114,6 +126,7 @@ export default function Fees() {
 
                   return acc;
                 }, [])
+                .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
                 .map((row) => (
                   <TableRow key={row._id}>
                     <TableCell align="right">{row.index}</TableCell>
@@ -139,6 +152,16 @@ export default function Fees() {
             )}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={fees.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

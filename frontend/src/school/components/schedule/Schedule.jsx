@@ -19,8 +19,6 @@ import ScheduleEvent from "./ScheduleEvent";
 const localizer = momentLocalizer(moment);
 
 export default function Schedule() {
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("success");
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
   const [events, setEvents] = useState([]);
@@ -31,7 +29,11 @@ export default function Schedule() {
   const [date, setDate] = useState(new Date());
   const [view, setView] = useState("week");
 
+  // Success and Error Message
+  const [message, setMessage] = React.useState("");
+  const [messageType, setMessageType] = React.useState("success");
   const handleMessageClose = () => setMessage("");
+
   const handleMessageNew = (msg, type) => {
     setMessage(msg);
     setMessageType(type);
@@ -119,6 +121,7 @@ export default function Schedule() {
     setSelectedEventId(e.id);
   };
 
+  // get calendar title
   const getCalendarTitle = () => {
     switch (view) {
       case "day":

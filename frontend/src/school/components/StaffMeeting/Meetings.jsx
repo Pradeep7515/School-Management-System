@@ -12,6 +12,7 @@ import {
   Select,
   MenuItem,
   Paper,
+  TablePagination,
 } from "@mui/material";
 import axios from "axios";
 import { baseApi } from "../../../environment.js";
@@ -44,6 +45,18 @@ export default function Meeting() {
   const [messageType, setMessageType] = React.useState("success");
 
   const handleMessageClose = () => setMessage("");
+
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   const initialValues = {
     title: "",
@@ -336,88 +349,102 @@ export default function Meeting() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {meetings.map((x) => (
-              <TableRow
-                key={x._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="left" component="th" scope="row">
-                  {meetings.indexOf(x) + 1}
-                </TableCell>
-                <TableCell align="center" component="th" scope="row">
-                  {x.title}
-                </TableCell>
-                <TableCell align="center">{x.meeting_type}</TableCell>
-                <TableCell align="center">
-                  {new Date(x.date).toLocaleDateString()}
-                </TableCell>
-                <TableCell align="center">
-                  {" "}
-                  {new Date(x.start_time).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </TableCell>
-                <TableCell align="center">
-                  {new Date(x.end_time).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </TableCell>
-                <TableCell align="center">
-                  {x.meeting_mode === "Offline" ? "Room Number:" : "Zoom Link:"}
-                  {x.location}
-                </TableCell>
-                <TableCell align="center">
-                  <FormControl
-                    sx={{
-                      mt: 1,
-                      minWidth: 140,
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "10px",
-                        fontWeight: 500,
-                        backgroundColor: "#6a6a6acf",
-                        color: "white",
-                        "& fieldset": {
-                          borderColor: "transparent",
+            {meetings
+              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .map((x) => (
+                <TableRow
+                  key={x._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left" component="th" scope="row">
+                    {meetings.indexOf(x) + 1}
+                  </TableCell>
+                  <TableCell align="center" component="th" scope="row">
+                    {x.title}
+                  </TableCell>
+                  <TableCell align="center">{x.meeting_type}</TableCell>
+                  <TableCell align="center">
+                    {new Date(x.date).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell align="center">
+                    {" "}
+                    {new Date(x.start_time).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </TableCell>
+                  <TableCell align="center">
+                    {new Date(x.end_time).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </TableCell>
+                  <TableCell align="center">
+                    {x.meeting_mode === "Offline"
+                      ? "Room Number:"
+                      : "Zoom Link:"}
+                    {x.location}
+                  </TableCell>
+                  <TableCell align="center">
+                    <FormControl
+                      sx={{
+                        mt: 1,
+                        minWidth: 140,
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "10px",
+                          fontWeight: 500,
+                          backgroundColor: "#6a6a6acf",
+                          color: "white",
+                          "& fieldset": {
+                            borderColor: "transparent",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "transparent",
+                          },
                         },
-                        "&:hover fieldset": {
-                          borderColor: "transparent",
-                        },
-                      },
-                    }}
-                    className="transition-all duration-300"
-                  >
-                    <Select
-                      value={x.status}
-                      onChange={(e) =>
-                        handleStatusChange(x._id, e.target.value)
-                      }
-                      displayEmpty
-                      className="rounded-xl font-medium"
+                      }}
+                      className="transition-all duration-300"
                     >
-                      <MenuItem value="Scheduled"> Scheduled</MenuItem>
-                      <MenuItem value="Completed"> Completed</MenuItem>
-                      <MenuItem value="Cancelled"> Cancelled</MenuItem>
-                    </Select>
-                  </FormControl>
-                </TableCell>
+                      <Select
+                        value={x.status}
+                        onChange={(e) =>
+                          handleStatusChange(x._id, e.target.value)
+                        }
+                        displayEmpty
+                        className="rounded-xl font-medium"
+                      >
+                        <MenuItem value="Scheduled"> Scheduled</MenuItem>
+                        <MenuItem value="Completed"> Completed</MenuItem>
+                        <MenuItem value="Cancelled"> Cancelled</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </TableCell>
 
-                <TableCell align="right">
-                  <Box>
-                    <Button onClick={() => handleEdit(x._id)}>Edit</Button>
-                    <Button
-                      onClick={() => handleDelete(x._id)}
-                      sx={{ color: "red" }}
-                    >
-                      Delete
-                    </Button>
-                  </Box>
-                </TableCell>
-              </TableRow>
-            ))}
+                  <TableCell align="right">
+                    <Box>
+                      <Button onClick={() => handleEdit(x._id)}>Edit</Button>
+                      <Button
+                        onClick={() => handleDelete(x._id)}
+                        sx={{ color: "red" }}
+                      >
+                        Delete
+                      </Button>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={meetings.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </Box>
   );

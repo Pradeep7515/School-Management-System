@@ -35,7 +35,6 @@ const Item = styled(Paper)(({ theme }) => ({
 
 export default function AttendanceStudentList() {
   const [classes, setClasses] = React.useState([]);
-
   const [message, setMessage] = React.useState("");
   const [messageType, setMessageType] = React.useState("success");
 

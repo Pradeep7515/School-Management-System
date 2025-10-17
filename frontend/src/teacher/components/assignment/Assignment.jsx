@@ -31,8 +31,11 @@ import MessageSnackbar from "../../../basc utility components/snackbar/MessageSn
 import { assignmentSchema } from "../../../yupSchema/assignmentSchema";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
+import { TablePagination } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 
 export default function TeacherAssignment() {
+  const theme = useTheme();
   const { user } = React.useContext(AuthContext);
   const [assignments, setAssignments] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
@@ -42,6 +45,17 @@ export default function TeacherAssignment() {
 
   const handleMessageClose = () => {
     setMessage("");
+  };
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
   };
 
   const [files, setFiles] = useState([]);
@@ -343,6 +357,7 @@ export default function TeacherAssignment() {
           />
 
           <TextField
+            fullWidth
             label="Select file(s)"
             variant="outlined"
             value={
@@ -357,6 +372,7 @@ export default function TeacherAssignment() {
               readOnly: true,
             }}
             focused={files && files.length > 0}
+            sx={{ mt: "15px" }}
           />
 
           <Button
@@ -384,73 +400,89 @@ export default function TeacherAssignment() {
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
-              <TableCell align="right">Title</TableCell>
-              <TableCell align="right">Description</TableCell>
-              <TableCell align="right">Subject</TableCell>
-              <TableCell align="right">Due Date</TableCell>
-              <TableCell align="right">Action</TableCell>
+              <TableCell align="lift">No</TableCell>
+              <TableCell>Title</TableCell>
+              <TableCell>Description</TableCell>
+              <TableCell>Subject</TableCell>
+              <TableCell>Due Date</TableCell>
+              <TableCell align="center">Action</TableCell>
               <TableCell align="right">View</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {assignments.map((assignment) => (
-              <TableRow
-                key={assignment._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="right" component="th" scope="row">
-                  {assignment.title}
-                </TableCell>
-                <TableCell align="right">{assignment.description}</TableCell>
-                <TableCell align="right">
-                  {assignment.subject?.subject_name} (
-                  {assignment.subject?.subject_codename})
-                </TableCell>
-                <TableCell align="right">
-                  {converDate(assignment.dueDate)}
-                </TableCell>
-                <TableCell align="right">
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      gap: 1, // space between items
-                    }}
-                  >
-                    <EditIcon
-                      onClick={() => handleEdit(assignment._id)}
-                      sx={{ color: "#55d8c1" }}
-                    />
+            {assignments
+              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .map((assignment) => (
+                <TableRow
+                  key={assignment._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left" component="th" scope="row">
+                    {assignments.indexOf(assignment) + 1}
+                  </TableCell>
+                  <TableCell component="th" scope="row">
+                    {assignment.title}
+                  </TableCell>
+                  <TableCell>{assignment.description}</TableCell>
+                  <TableCell>
+                    {assignment.subject?.subject_name} (
+                    {assignment.subject?.subject_codename})
+                  </TableCell>
+                  <TableCell>{converDate(assignment.dueDate)}</TableCell>
+                  <TableCell>
                     <Box
                       sx={{
-                        width: "1px",
-                        height: "27px", // relative to icon height
-                        backgroundColor: "#000",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-end",
+                        gap: 1, // space between items
                       }}
-                    />
-                    <DeleteIcon
-                      onClick={() => handleDelete(assignment._id)}
-                      sx={{ color: "tomato" }}
-                    />
-                  </Box>
-                </TableCell>
+                    >
+                      <EditIcon
+                        onClick={() => handleEdit(assignment._id)}
+                        sx={{ color: "#55d8c1" }}
+                      />
+                      <Box
+                        sx={{
+                          width: "1px",
+                          height: "27px",
+                          backgroundColor:
+                            theme.palette.mode === "dark" ? "#fff" : "#000",
+                        }}
+                      />
 
-                <TableCell align="right">
-                  <Button
-                    component={Link}
-                    to={`/teacher/assignments/${assignment.class?._id}/${assignment._id}`}
-                    variant="contained"
-                    color="primary"
-                    size="small"
-                  >
-                    View
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+                      <DeleteIcon
+                        onClick={() => handleDelete(assignment._id)}
+                        sx={{ color: "tomato" }}
+                      />
+                    </Box>
+                  </TableCell>
+
+                  <TableCell align="right">
+                    <Button
+                      component={Link}
+                      to={`/teacher/assignments/${assignment.class?._id}/${assignment._id}`}
+                      variant="contained"
+                      color="primary"
+                      size="small"
+                    >
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[5, 10, 25]}
+          component="div"
+          count={assignments.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

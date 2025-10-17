@@ -28,6 +28,7 @@ import Typography from "@mui/material/Typography";
 import dayjs from "dayjs";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import { Link } from "react-router-dom";
+import { TablePagination } from "@mui/material";
 
 export default function ExaminationsTable() {
   const [examinations, setExaminations] = useState([]);
@@ -37,6 +38,18 @@ export default function ExaminationsTable() {
   const [messageType, setMessageType] = React.useState("success");
   const handleMessageClose = () => {
     setMessage("");
+  };
+
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
   };
 
   const initialValues = {
@@ -343,54 +356,66 @@ export default function ExaminationsTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {examinations.map((examination) => (
-              <TableRow
-                key={examination._id}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="right" component="th" scope="row">
-                  {converDate(examination.examDate)}
-                </TableCell>
-                <TableCell align="right">
-                  {examination.subject?.subject_name} (
-                  {examination.subject?.subject_codename})
-                </TableCell>
-                <TableCell align="right">{examination.examtype}</TableCell>
-                <TableCell align="right">{examination.total_mark}</TableCell>
-                <TableCell align="right">{examination.pass_mark}</TableCell>
-                <TableCell align="right">
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleEdit(examination._id)}
-                    sx={{ backgroundColor: "#55d8c1", marginRight: "5px" }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleDelete(examination._id)}
-                    sx={{ backgroundColor: "tomato", marginRight: "5px" }}
-                  >
-                    Delete
-                  </Button>
-                </TableCell>
-                <TableCell align="right">
-                  <Button
-                    component={Link}
-                    to={`/school/examinations/${examination.class?._id}/${examination._id}`}
-                    variant="contained"
-                    color="primary"
-                    size="small"
-                  >
-                    View
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+            {examinations
+              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .map((examination) => (
+                <TableRow
+                  key={examination._id}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="right" component="th" scope="row">
+                    {converDate(examination.examDate)}
+                  </TableCell>
+                  <TableCell align="right">
+                    {examination.subject?.subject_name} (
+                    {examination.subject?.subject_codename})
+                  </TableCell>
+                  <TableCell align="right">{examination.examtype}</TableCell>
+                  <TableCell align="right">{examination.total_mark}</TableCell>
+                  <TableCell align="right">{examination.pass_mark}</TableCell>
+                  <TableCell align="right">
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={() => handleEdit(examination._id)}
+                      sx={{ backgroundColor: "#55d8c1", marginRight: "5px" }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={() => handleDelete(examination._id)}
+                      sx={{ backgroundColor: "tomato", marginRight: "5px" }}
+                    >
+                      Delete
+                    </Button>
+                  </TableCell>
+                  <TableCell align="right">
+                    <Button
+                      component={Link}
+                      to={`/school/examinations/${examination.class?._id}/${examination._id}`}
+                      variant="contained"
+                      color="primary"
+                      size="small"
+                    >
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={examinations.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

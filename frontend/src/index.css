@@ -1,4 +1,5 @@
 /* index.css — clean global styles */
+@import "tailwindcss";
 
 * {
   box-sizing: border-box;

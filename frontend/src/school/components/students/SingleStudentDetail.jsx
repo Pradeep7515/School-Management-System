@@ -11,8 +11,11 @@ import { CardMedia, FormControl, MenuItem, Select } from "@mui/material";
 import { useParams } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
-
+import { Button } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { useNavigate } from "react-router-dom";
 export default function SingleStudentDetail() {
+  const navigate = useNavigate();
   const { id } = useParams();
   const { user } = React.useContext(AuthContext);
 
@@ -49,6 +52,9 @@ export default function SingleStudentDetail() {
   }, []);
   return (
     <>
+      <Button variant="outlined" onClick={() => navigate("/school/students")}>
+        <ArrowBackIcon /> Back
+      </Button>
       {studentDetails && (
         <>
           {message && (
@@ -72,6 +78,14 @@ export default function SingleStudentDetail() {
           <TableContainer component={Paper}>
             <Table sx={{ minWidth: 650 }} aria-label="simple table">
               <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <b>Student ID :</b>
+                  </TableCell>
+                  <TableCell align="right">
+                    {studentDetails.student_id}
+                  </TableCell>
+                </TableRow>
                 <TableRow>
                   <TableCell>
                     <b>Name :</b>

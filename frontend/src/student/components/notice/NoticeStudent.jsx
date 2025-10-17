@@ -9,13 +9,26 @@ import {
   TableCell,
   TableContainer,
   TableHead,
+  TablePagination,
   TableRow,
 } from "@mui/material";
 // 6:23:30
 export default function NoticeStudent() {
   const [notices, setNotices] = useState([]);
   const userData = JSON.parse(localStorage.getItem("user"));
-  console.log("user data", userData);
+  // console.log("user data", userData);
+
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0); // reset to first page when rows per page changes
+  };
 
   const fetchAllNotices = () => {
     axios
@@ -71,26 +84,38 @@ export default function NoticeStudent() {
                 </TableCell>
               </TableRow>
             ) : (
-              notices.map((notice) => (
-                <TableRow
-                  key={notice._id}
-                  sx={{
-                    "&:last-child td, &:last-child th": { border: 0 },
-                  }}
-                >
-                  <TableCell component="th" scope="row">
-                    {notices.indexOf(notice) + 1}
-                  </TableCell>
-                  <TableCell align="right">
-                    {notice.createAt.split("T")[0]}
-                  </TableCell>
-                  <TableCell align="right">{notice.title}</TableCell>
-                  <TableCell align="right">{notice.message}</TableCell>
-                </TableRow>
-              ))
+              notices
+                .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
+                .map((notice) => (
+                  <TableRow
+                    key={notice._id}
+                    sx={{
+                      "&:last-child td, &:last-child th": { border: 0 },
+                    }}
+                  >
+                    <TableCell component="th" scope="row">
+                      {notices.indexOf(notice) + 1}
+                    </TableCell>
+                    <TableCell align="right">
+                      {notice.createAt.split("T")[0]}
+                    </TableCell>
+                    <TableCell align="right">{notice.title}</TableCell>
+                    <TableCell align="right">{notice.message}</TableCell>
+                  </TableRow>
+                ))
             )}
           </TableBody>
         </Table>
+        {/* ✅ Pagination Controller */}
+        <TablePagination
+          rowsPerPageOptions={[2, 5, 10, 25]}
+          component="div"
+          count={notices.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
       </TableContainer>
     </>
   );

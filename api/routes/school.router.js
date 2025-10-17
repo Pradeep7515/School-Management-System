@@ -6,6 +6,7 @@ const {
   loginSchool,
   updateSchool,
   getSchoolOwnData,
+  deleteSchool,
 } = require("../controllers/school.controller");
 
 const router = express.Router();
@@ -18,5 +19,6 @@ router.get(
   authMiddleware(["SCHOOL", "clerk", "principal"]),
   getSchoolOwnData
 );
+router.delete("/delete", authMiddleware(["SCHOOL"]), deleteSchool);
 
 module.exports = router;

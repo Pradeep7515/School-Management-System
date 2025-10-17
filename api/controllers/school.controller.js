@@ -206,4 +206,44 @@ module.exports = {
       });
     }
   },
+
+  deleteSchool: async (req, res) => {
+    try {
+      const id = req.user.id; // ✅ Extracted from JWT by authMiddleware
+
+      const school = await School.findById(id);
+      if (!school) {
+        return res.status(404).json({
+          success: false,
+          message: "School not found",
+        });
+      }
+
+      // ✅ Optional: remove school image file if it exists
+      if (school.school_image) {
+        const imagePath = path.join(
+          __dirname,
+          process.env.SCHOOL_IMAGE_PATH,
+          school.school_image
+        );
+        if (fs.existsSync(imagePath)) {
+          fs.unlinkSync(imagePath);
+        }
+      }
+
+      // ✅ Delete school
+      await School.deleteOne({ _id: id });
+
+      res.status(200).json({
+        success: true,
+        message: "School deleted successfully.",
+      });
+    } catch (error) {
+      console.error("Error deleting school:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to delete school",
+      });
+    }
+  },
 };
