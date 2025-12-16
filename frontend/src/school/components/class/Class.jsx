@@ -245,7 +245,7 @@ export default function Class() {
               },
             }}
           >
-            <Box>button</Box>
+            {/* <Box>button</Box> */}
             <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
               Standard : {classText}
             </Typography>

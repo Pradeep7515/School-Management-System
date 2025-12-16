@@ -47,10 +47,8 @@ export default function MultiExam() {
 
   // Fetch all timetables
   const fetchTimeTables = async () => {
-    // console.log("Fetching timetables...");
     const res = await axios.get(`${baseApi}/multiExam/all`);
     setTimeTables(res.data.data);
-    // console.log("Fetched timetables:", res.data.data);
   };
 
   useEffect(() => {

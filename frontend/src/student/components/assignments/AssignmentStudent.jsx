@@ -9,7 +9,7 @@ import Paper from "@mui/material/Paper";
 import axios from "axios";
 import { baseApi } from "../../../environment";
 import { useState, useEffect } from "react";
-import { Link, Typography } from "@mui/material";
+import { Link, TablePagination, Typography } from "@mui/material";
 
 export default function AssignmentStudent() {
   const [assignments, setAssignments] = useState([]);

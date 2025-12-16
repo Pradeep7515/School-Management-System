@@ -30,8 +30,8 @@ export default function Schedule() {
   const [view, setView] = useState("week");
 
   // Success and Error Message
-  const [message, setMessage] = React.useState("");
-  const [messageType, setMessageType] = React.useState("success");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
   const handleMessageClose = () => setMessage("");
 
   const handleMessageNew = (msg, type) => {

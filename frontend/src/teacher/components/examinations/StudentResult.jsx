@@ -95,19 +95,6 @@ export default function StudentResult() {
     }
   };
 
-  //Fetch exam by subject
-  const fetchExamsBySubject = async () => {
-    try {
-      const examRes = await axios.get(`${baseApi}/examination/subject`, {
-        params: { subjectId: subjectId },
-      });
-      setExams(examRes.data.data);
-      console.log("exams", examRes.data.data);
-    } catch (error) {
-      console.log("Error fetching exams by subject", error);
-    }
-  };
-
   // Fetch students and their persisted assignment statuses
   const fetchStudentsAndStatuses = async () => {
     try {

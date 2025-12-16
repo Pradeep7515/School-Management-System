@@ -26,7 +26,7 @@ export default function ShowExaminations() {
   const [selectedClass, setSelectedClass] = useState("");
   const [student, setStudent] = useState({});
   const [multiExaminations, setMultiExaminations] = useState([]);
-  const [examType, setExamType] = useState(""); // ✅ Added state for examType
+  const [examType, setExamType] = useState("Class Exam"); // ✅ Added state for examType
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
@@ -112,9 +112,7 @@ export default function ShowExaminations() {
           onChange={handleExamTypeChange}
         >
           {/* <MenuItem value="">Select Exam</MenuItem> */}
-          <MenuItem value="Class Exam" defaultChecked>
-            Class Exam
-          </MenuItem>
+          <MenuItem value="Class Exam">Class Exam</MenuItem>
           <MenuItem value="Multi Exam">Multi Exam</MenuItem>
         </Select>
       </FormControl>
@@ -131,16 +129,16 @@ export default function ShowExaminations() {
             <Table sx={{ minWidth: 650 }} aria-label="single exam table">
               <TableHead>
                 <TableRow>
-                  <TableCell>
+                  <TableCell align="center">
                     <b>No</b>
                   </TableCell>
-                  <TableCell>
+                  <TableCell align="center">
                     <b>Exam Date</b>
                   </TableCell>
-                  <TableCell>
+                  <TableCell align="center">
                     <b>Subject</b>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <b>Exam Type</b>
                   </TableCell>
                 </TableRow>
@@ -158,15 +156,15 @@ export default function ShowExaminations() {
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map((examination, index) => (
                       <TableRow key={examination._id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>
+                        <TableCell align="center">{index + 1}</TableCell>
+                        <TableCell align="center">
                           {convertDate(examination.examDate)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {examination.subject?.subject_name} (
                           {examination.subject?.subject_codename})
                         </TableCell>
-                        <TableCell align="right">
+                        <TableCell align="center">
                           {examination.examtype?.charAt(0).toUpperCase() +
                             examination.examtype?.slice(1).toLowerCase()}
                         </TableCell>
@@ -175,6 +173,7 @@ export default function ShowExaminations() {
                 )}
               </TableBody>
             </Table>
+
             {/* ✅ Pagination Controller */}
             <TablePagination
               rowsPerPageOptions={[2, 5, 10, 25]}
@@ -219,22 +218,24 @@ export default function ShowExaminations() {
                 <Table>
                   <TableHead>
                     <TableRow>
-                      <TableCell>Subject</TableCell>
-                      <TableCell>Exam Date</TableCell>
-                      <TableCell>Total Mark</TableCell>
-                      <TableCell>Pass Mark</TableCell>
+                      <TableCell align="center">Subject</TableCell>
+                      <TableCell align="center">Exam Date</TableCell>
+                      <TableCell align="center">Total Mark</TableCell>
+                      <TableCell align="center">Pass Mark</TableCell>
                     </TableRow>
                   </TableHead>
 
                   <TableBody>
                     {t.exams.map((e, idx) => (
                       <TableRow key={`${t._id}-${idx}`}>
-                        <TableCell>{e.subject?.subject_name}</TableCell>
-                        <TableCell>
+                        <TableCell align="center">
+                          {e.subject?.subject_name}
+                        </TableCell>
+                        <TableCell align="center">
                           {dayjs(e.exam_date).format("DD-MM-YYYY")}
                         </TableCell>
-                        <TableCell>{e.total_mark}</TableCell>
-                        <TableCell>{e.pass_mark}</TableCell>
+                        <TableCell align="center">{e.total_mark}</TableCell>
+                        <TableCell align="center">{e.pass_mark}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

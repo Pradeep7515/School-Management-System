@@ -320,4 +320,18 @@ module.exports = {
         .json({ success: false, message: "Error downloading the file" });
     }
   },
+
+  createAssignments: async (req, res) => {
+    try {
+      const form = new formidable.IncomingForm({ multiples: true });
+      form.parse(req, async (err, fields, files) => {
+        if (err) {
+          return res.status(400).json({
+            success: false,
+            message: "Error parsing form data",
+          });
+        }
+      });
+    } catch (error) {}
+  },
 };

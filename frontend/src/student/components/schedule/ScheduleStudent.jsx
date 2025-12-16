@@ -2,13 +2,8 @@ import { Calendar, momentLocalizer } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import moment from "moment";
 import { useState } from "react";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import React from "react";
 import axios from "axios";
 import { baseApi } from "../../../environment";
-import Typography from "@mui/material/Typography";
 import MessageSnackbar from "../../../basc utility components/snackbar/MessageSnackbar";
 import { useEffect } from "react";
 
@@ -42,12 +37,9 @@ export default function ScheduleStudent() {
       console.log(error);
     }
   };
-  // const [studentDetails, setStudentDetails] = React.useState(null);
   const fetchStudentDetails = async () => {
     try {
       const response = await axios.get(`${baseApi}/student/fetch-single`);
-      // console.log(response.data.student);
-      // setStudentDetails(response.data.student);
       setSelectedClass(response.data.student.student_class);
     } catch (error) {
       console.log(error);
